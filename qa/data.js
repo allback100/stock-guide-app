@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ let h=fs.readFileSync(require('path').resolve(__dirname,'../index.html'),'utf8');const i=h.lastIndexOf('</script>');const j=h.lastIndexOf('}',i);
+ h=h.slice(0,j)+'window.__T={EV,SRC,TERM,CNAME,evAt};'+h.slice(j);await p.setContent(h);
+ const r=await p.evaluate(()=>{const {EV,SRC,TERM,CNAME,evAt}=window.__T;const ids=EV.map(e=>e.id);
+  const bad=EV.filter(e=>isNaN(evAt(e))||!SRC[e.src]||!(e.one||e.nonum||(e.hi&&e.lo&&e.hi.txt&&e.lo.txt))||(e.term&&!TERM[e.term])||!CNAME[e.c]||!e.name||!e.cat).map(e=>e.id);
+  const sorted=EV.every((e,i)=>!i||(EV[i-1].d+(EV[i-1].t||'00:00'))<=(e.d+(e.t||'00:00')));
+  const wk=EV.filter(e=>e.cat!=='휴장'&&e.id!=='us-ces-2027').filter(e=>{const w=new Date(e.d+'T12:00:00').getDay();return w===0||w===6}).map(e=>e.id+' '+e.d);
+  const bySrc={};EV.forEach(e=>{(bySrc[e.src]=bySrc[e.src]||[]).push(e.id)});
+  return {n:EV.length,dup:ids.length-new Set(ids).size,bad,sorted,weekend:wk,imp3:EV.filter(e=>e.imp===3).map(e=>e.id),bySrc}});
+ console.log(JSON.stringify(r,null,1));console.log('ERRORS:',errs.length?errs:'none');await b.close()})();

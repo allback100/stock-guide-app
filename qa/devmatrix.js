@@ -1,0 +1,62 @@
+const {chromium,devices:D}=require('playwright');
+const GROUP=+process.argv[2];
+const URL='file://'+require('path').resolve(__dirname,'../index.html');
+(async()=>{
+ const b=await chromium.launch();let total=0,bad=[];const errs=[];
+ const screens=[
+  ['home',async p=>{}],
+  ['find',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]')}],
+  ['addmenu',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=addc]')}],
+  ['results',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]')}],
+  ['detail',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0')}],
+  ['market',async p=>{await p.click('.tabs [data-act=tab][data-tab=market]')}],
+  ['inst',async p=>{await p.click('.tabs [data-act=tab][data-tab=market]');await p.click('.item[data-act=inst] >> nth=3')}],
+  ['alertsheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=newalert]')}],
+  ['words',async p=>{await p.click('.tabs [data-act=tab][data-tab=words]')}],
+  ['cal',async p=>{await p.click('.tabs [data-tab=cal]');await p.click('[data-act=calpast]')}],
+  ['calsheet',async p=>{await p.click('.tabs [data-tab=cal]');await p.click('[data-act=calm][data-m="2027-01"]');await p.click('.ev[data-id=us-cpi-2612]')}],
+  ['briefsheet',async p=>{await p.click('.brow >> nth=0')}],
+  ['alertnews',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=news]')}],
+  ['alertbrief',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=brief]')}],
+  ['isssheet',async p=>{await p.click('.iss >> nth=0')}],
+  ['settings',async p=>{await p.click('[data-act=settings]')}],
+  ['sigsheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');await p.click('[data-act=sig]')}],
+  ['alertcond',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=cond]')}],
+  ['casheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('.preset >> nth=1');await p.click('[data-act=newca]')}],
+  ['watchpicker',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=news]');await p.click('[data-act=watchpick]')}],
+ ];
+ const DEV=[['플립6 커버',D['Galaxy Z Flip 6 Cover']],['플립7 커버',D['Galaxy Z Flip 7 Cover']],['플립7',D['Galaxy Z Flip 7']],['플립6 가로',D['Galaxy Z Flip 6 landscape']],['폴드7 커버',D['Galaxy Z Fold 7 Cover']],
+  ['폴드6 커버',D['Galaxy Z Fold 6 Cover']],['폴드7 펼침',D['Galaxy Z Fold 7']],['폴드6 펼침 가로',D['Galaxy Z Fold 6 landscape']],['S24',D['Galaxy S24']],
+  ['S 울트라(S20 Ultra 크기)',{viewport:{width:412,height:915},deviceScaleFactor:3.5,isMobile:true,hasTouch:true}],['A55',D['Galaxy A55']],['탭 S9 세로',D['Galaxy Tab S9']],['탭 S9 가로',D['Galaxy Tab S9 landscape']],['탭 S4 세로',D['Galaxy Tab S4']],
+  ['탭 울트라 가로(추정)',{viewport:{width:1232,height:770},deviceScaleFactor:2.4,isMobile:true,hasTouch:true}]].filter((_,i)=>i%3===GROUP);
+ let minFont=99,minWhere='';
+ for(const [dn,dev] of DEV)for(const f of [0,1,3]){
+  const w=dn;const ctx=await b.newContext({...dev});
+  await ctx.addInitScript(f=>{localStorage.setItem('jusik-gilljabi-v1',JSON.stringify({font:f,sim:false,conds:[['cap',1],['per',1],['roe',1],['foreign',1],['div',1]],alerts:[{id:'x',t:'usd',dir:'up',v:1400,on:true},{id:'y',t:'s:000010',dir:'down',v:70000,on:true}],calerts:[{id:'c1',name:'싸고 돈 잘 버는 회사',mkt:'all',conds:[['per',1],['roe',1],['pbr',1]],on:true,out:true,last:['000010','000020'],hist:[{at:'12/18 16:30',add:['000010','000020','000030','000040'],out:['000130']}]}]}))},f);
+  for(const [name,fn] of screens){
+   const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
+   await p.goto(URL);await fn(p);await p.waitForTimeout(150);
+   const r=await p.evaluate(()=>{const W=innerWidth,out=[];
+     if(document.documentElement.scrollWidth>W)out.push('page scrollWidth '+document.documentElement.scrollWidth);
+     for(const el of document.querySelectorAll('body *')){if(el.closest('.hscroll,.chips,svg'))continue;const r=el.getBoundingClientRect();if(!r.width)continue;
+       if(r.right>W+1||r.left<-1)out.push((el.className||el.tagName)+' '+Math.round(r.left)+'..'+Math.round(r.right));
+       const cs=getComputedStyle(el);if(el.matches('button,.tag,.pill')&&el.scrollWidth>el.clientWidth+1&&cs.overflow!=='visible')out.push('clipped '+el.textContent.trim().slice(0,20));}
+     for(const el of document.querySelectorAll('.tabs button,.seg button,.chip,.btn,.pill,.tag')){const er=el.getBoundingClientRect();if(!er.width)continue;const rg=document.createRange();rg.selectNodeContents(el);const cr=rg.getBoundingClientRect();if(cr.width&&(cr.left<er.left-1||cr.right>er.right+1))out.push('text overflow '+el.textContent.trim().slice(0,12)+' '+Math.round(cr.width)+'>'+Math.round(er.width))}
+     // small touch targets
+     for(const el of document.querySelectorAll('button:not(.term)')){const r=el.getBoundingClientRect();if(r.width&&(r.height<32||r.width<32)&&!el.closest('.hscroll'))out.push('small target '+(el.getAttribute('aria-label')||el.textContent.trim().slice(0,15))+' '+Math.round(r.width)+'x'+Math.round(r.height))}
+     // 탭이 내용을 가리는지
+     if(document.querySelector('#sheet').hidden){const tb=document.querySelector('.tabs').getBoundingClientRect(),m=document.querySelector('#main');
+       if(tb.height>innerHeight/2){if(m.getBoundingClientRect().left<tb.right-1)out.push('rail covers main')}
+       else{scrollTo(0,1e7);const l=m.lastElementChild.getBoundingClientRect();if(!m.lastElementChild.classList.contains('cta')&&l.bottom>tb.top+1)out.push('tabs cover last '+Math.round(l.bottom)+'>'+Math.round(tb.top));scrollTo(0,0)}}
+     // 버튼 글자 줄바꿈
+     for(const el of document.querySelectorAll('.tabs button,.seg button,.btn,.chip:not(.daychip),.pill,.tag,.imp')){const r=el.getBoundingClientRect();if(!r.width||el.closest('.hscroll'))continue;const fs=parseFloat(getComputedStyle(el).fontSize);const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,ys=[];while(n=tw.nextNode()){if(!n.textContent.trim()||n.parentElement.closest('svg'))continue;const rg=document.createRange();rg.selectNodeContents(n);for(const x of rg.getClientRects())ys.push((x.top+x.bottom)/2)}ys.sort((a,b)=>a-b);let lines=ys.length?1:0;for(let i=1;i<ys.length;i++)if(ys[i]-ys[i-1]>fs*.6)lines++;if(lines>1)out.push('wrapped '+el.textContent.trim().slice(0,14))}
+     let mf=99;for(const el of document.querySelectorAll('main *,.tabs *,.sheet *')){if(el.closest('svg'))continue;if(!el.childNodes.length||![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;const r=el.getBoundingClientRect();if(!r.width)continue;mf=Math.min(mf,parseFloat(getComputedStyle(el).fontSize))}
+     return {o:[...new Set(out)].slice(0,6),mf}});
+   if(r.mf<minFont){minFont=r.mf;minWhere=`${w} f${f} ${name}`}
+   total++;if(r.o.length)bad.push(`${w} f${f} ${name}: ${r.o.join(' | ')}`);
+   await p.close();
+  }
+  await ctx.close();
+ }
+ console.log('group',GROUP,DEV.map(x=>x[0]+' '+x[1].viewport.width+'x'+x[1].viewport.height).join(', '));console.log('smallest text',minFont.toFixed(1)+'px at',minWhere);console.log('checked',total,'combos; problems',bad.length);bad.slice(0,40).forEach(x=>console.log(' ',x));console.log('errors',errs.length?[...new Set(errs)]:'none');await b.close();
+})();

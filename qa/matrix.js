@@ -1,0 +1,48 @@
+const {chromium}=require('playwright');
+const URL='file://'+require('path').resolve(__dirname,'../index.html');
+(async()=>{
+ const b=await chromium.launch();let total=0,bad=[];const errs=[];
+ const screens=[
+  ['home',async p=>{}],
+  ['find',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]')}],
+  ['addmenu',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=addc]')}],
+  ['results',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]')}],
+  ['detail',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0')}],
+  ['market',async p=>{await p.click('.tabs [data-act=tab][data-tab=market]')}],
+  ['inst',async p=>{await p.click('.tabs [data-act=tab][data-tab=market]');await p.click('.item[data-act=inst] >> nth=3')}],
+  ['alertsheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=newalert]')}],
+  ['words',async p=>{await p.click('.tabs [data-act=tab][data-tab=words]')}],
+  ['cal',async p=>{await p.click('.tabs [data-tab=cal]');await p.click('[data-act=calpast]')}],
+  ['calsheet',async p=>{await p.click('.tabs [data-tab=cal]');await p.click('[data-act=calm][data-m="2027-01"]');await p.click('.ev[data-id=us-cpi-2612]')}],
+  ['briefsheet',async p=>{await p.click('.brow >> nth=0')}],
+  ['alertnews',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=news]')}],
+  ['alertbrief',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=brief]')}],
+  ['isssheet',async p=>{await p.click('.iss >> nth=0')}],
+  ['settings',async p=>{await p.click('[data-act=settings]')}],
+  ['sigsheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');await p.click('[data-act=sig]')}],
+  ['alertcond',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=cond]')}],
+  ['casheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('.preset >> nth=1');await p.click('[data-act=newca]')}],
+  ['watchpicker',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=news]');await p.click('[data-act=watchpick]')}],
+ ];
+ for(const w of [320,360,390,412])for(const f of [0,1,2,3]){
+  const ctx=await b.newContext({viewport:{width:w,height:740}});
+  await ctx.addInitScript(f=>{localStorage.setItem('jusik-gilljabi-v1',JSON.stringify({font:f,sim:false,conds:[['cap',1],['per',1],['roe',1],['foreign',1],['div',1]],alerts:[{id:'x',t:'usd',dir:'up',v:1400,on:true},{id:'y',t:'s:000010',dir:'down',v:70000,on:true}],calerts:[{id:'c1',name:'싸고 돈 잘 버는 회사',mkt:'all',conds:[['per',1],['roe',1],['pbr',1]],on:true,out:true,last:['000010','000020'],hist:[{at:'12/18 16:30',add:['000010','000020','000030','000040'],out:['000130']}]}]}))},f);
+  for(const [name,fn] of screens){
+   const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
+   await p.goto(URL);await fn(p);await p.waitForTimeout(150);
+   const r=await p.evaluate(()=>{const W=innerWidth,out=[];
+     if(document.documentElement.scrollWidth>W)out.push('page scrollWidth '+document.documentElement.scrollWidth);
+     for(const el of document.querySelectorAll('body *')){if(el.closest('.hscroll,.chips,svg'))continue;const r=el.getBoundingClientRect();if(!r.width)continue;
+       if(r.right>W+1||r.left<-1)out.push((el.className||el.tagName)+' '+Math.round(r.left)+'..'+Math.round(r.right));
+       const cs=getComputedStyle(el);if(el.matches('button,.tag,.pill')&&el.scrollWidth>el.clientWidth+1&&cs.overflow!=='visible')out.push('clipped '+el.textContent.trim().slice(0,20));}
+     for(const el of document.querySelectorAll('.tabs button,.seg button,.chip,.btn,.pill,.tag')){const er=el.getBoundingClientRect();if(!er.width)continue;const rg=document.createRange();rg.selectNodeContents(el);const cr=rg.getBoundingClientRect();if(cr.width&&(cr.left<er.left-1||cr.right>er.right+1))out.push('text overflow '+el.textContent.trim().slice(0,12)+' '+Math.round(cr.width)+'>'+Math.round(er.width))}
+     // small touch targets
+     for(const el of document.querySelectorAll('button:not(.term)')){const r=el.getBoundingClientRect();if(r.width&&(r.height<32||r.width<32)&&!el.closest('.hscroll'))out.push('small target '+(el.getAttribute('aria-label')||el.textContent.trim().slice(0,15))+' '+Math.round(r.width)+'x'+Math.round(r.height))}
+     return [...new Set(out)].slice(0,6)});
+   total++;if(r.length)bad.push(`${w}px f${f} ${name}: ${r.join(' | ')}`);
+   await p.close();
+  }
+  await ctx.close();
+ }
+ console.log('checked',total,'combos; problems',bad.length);bad.slice(0,40).forEach(x=>console.log(' ',x));console.log('errors',errs.length?[...new Set(errs)]:'none');await b.close();
+})();

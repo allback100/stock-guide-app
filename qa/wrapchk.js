@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const out=[];
+for(const w of [320,360]){for(const f of [0,1,2,3]){const p=await b.newPage({viewport:{width:w,height:740}});
+await p.addInitScript(f=>localStorage.setItem('jusik-gilljabi-v1',JSON.stringify({font:f,sim:false,calerts:[{id:'c1',name:'싸고 돈 잘 버는 회사',mkt:'all',conds:[['per',1],['roe',1]],on:true,out:true,last:[],hist:[{at:'12/18 16:30',add:['000010'],out:[]}]}]})),f);
+await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));
+const SC={home:[".tabs [data-tab=home]"],find:[".tabs [data-tab=find]"],detail:[".tabs [data-tab=find]","[data-act=results]","[data-act=partial]",".item[data-act=stock] >> nth=0"],sigsheet:["[data-act=sig]"],market:[".tabs [data-tab=market]"],cal:[".tabs [data-tab=cal]"],alert:[".tabs [data-tab=alert]"],alertnews:[".tabs [data-tab=alert]","[data-act=aseg][data-s=news]"],alertbrief:[".tabs [data-tab=alert]","[data-act=aseg][data-s=brief]"],words:[".tabs [data-tab=words]"],briefsheet:[".tabs [data-tab=home]",".brow >> nth=0"],settings:[".tabs [data-tab=home]","[data-act=settings]"],alertcond:[".tabs [data-tab=alert]","[data-act=aseg][data-s=cond]"]};
+for(const [tab,clicks] of Object.entries(SC)){await p.keyboard.press('Escape');for(const c of clicks)await p.click(c);
+ const r=await p.evaluate(()=>[...document.querySelectorAll('.tabs button,.seg button,.btn,.chip:not(.daychip),.pill,.tag,.imp')].filter(el=>{const r=el.getBoundingClientRect();if(!r.width)return false;const lh=parseFloat(getComputedStyle(el).fontSize)*1.6;const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,ys=[];while(n=tw.nextNode()){if(!n.textContent.trim()||n.parentElement.closest('svg'))continue;const range=document.createRange();range.selectNodeContents(n);for(const x of range.getClientRects())ys.push((x.top+x.bottom)/2)}ys.sort((a,b)=>a-b);let lines=ys.length?1:0;for(let i=1;i<ys.length;i++)if(ys[i]-ys[i-1]>parseFloat(getComputedStyle(el).fontSize)*0.6)lines++;return lines>1&&!el.closest('.hscroll')}).map(el=>el.textContent.trim().slice(0,14)));
+ if(r.length)out.push(`${w} f${f} ${tab}: ${[...new Set(r)].join(', ')}`)}
+await p.close()}}
+console.log(out.length?out.join('\n'):'no wrapped buttons/chips/tags');await b.close()})();
