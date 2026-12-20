@@ -11,7 +11,15 @@
 - 주소가 아직 안 열렸거나 인터넷이 없으면, 앱 안에 들어 있는 같은 화면(`page.js`)을 대신 보여 줘요(주소 응답 없음·오류·8초 넘게 걸릴 때).
 - **새 APK를 빌드하는 경우**는 `App.js`, `app.json`, 플러그인, 아이콘을 바꿀 때만이에요.
 
-## 폰에 설치하기 (APK)
+## 컴퓨터 없이 APK 만들기 (GitHub Actions)
+
+1. GitHub 저장소 → **Actions** 탭 → 왼쪽 **APK 만들기** → **Run workflow** → 초록 **Run workflow** 버튼
+2. 15~25분 뒤 초록 체크가 뜨면, 저장소 첫 화면 오른쪽 **Releases**의 맨 위 항목에서 `jusik-gilljabi.apk`를 폰으로 내려받아 설치해요.
+3. 실패(빨간 X)하면 해당 실행을 눌러 오류 메시지를 알려 주세요.
+
+Expo 계정이나 비밀번호가 필요 없어요. 빌드할 때 최신 `index.html`이 앱 안(내장 화면)에도 들어가요.
+
+## 폰에 설치하기 (APK) (컴퓨터에서 EAS로)
 
 처음 한 번만 준비해요: Node.js LTS(https://nodejs.org), Expo 계정(https://expo.dev/signup), 그리고 `npm install -g eas-cli`.
 저장소는 GitHub에서 **Code → Download ZIP**으로 받아 바탕화면에 풀어요.
