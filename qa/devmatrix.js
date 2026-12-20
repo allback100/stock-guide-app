@@ -35,7 +35,7 @@ const URL='file://'+require('path').resolve(__dirname,'../index.html');
   ['alertcond',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=cond]')}],
   ['casheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('.preset >> nth=1');await p.click('[data-act=newca]')}],
   ['watchpicker',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=news]');await p.click('[data-act=watchpick]')}],
- ];
+ ].filter(([n])=>!process.env.SCREENS||process.env.SCREENS.split(',').includes(n));
  const DEV=[['플립6 커버',D['Galaxy Z Flip 6 Cover']],['플립7 커버',D['Galaxy Z Flip 7 Cover']],['플립7',D['Galaxy Z Flip 7']],['플립6 가로',D['Galaxy Z Flip 6 landscape']],['폴드7 커버',D['Galaxy Z Fold 7 Cover']],
   ['폴드6 커버',D['Galaxy Z Fold 6 Cover']],['폴드7 펼침',D['Galaxy Z Fold 7']],['폴드6 펼침 가로',D['Galaxy Z Fold 6 landscape']],['S24',D['Galaxy S24']],
   ['S 울트라(S20 Ultra 크기)',{viewport:{width:412,height:915},deviceScaleFactor:3.5,isMobile:true,hasTouch:true}],['A55',D['Galaxy A55']],['탭 S9 세로',D['Galaxy Tab S9']],['탭 S9 가로',D['Galaxy Tab S9 landscape']],['탭 S4 세로',D['Galaxy Tab S4']],

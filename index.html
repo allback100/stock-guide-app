@@ -1718,7 +1718,7 @@ function pfSave(){
 }
 
 /* ───────────── 투자 계산기 (평균단가 · 수익률·목표가 · 세금·수수료) ───────────── */
-const ICM=[['avg','평균단가'],['ret','수익률·목표가'],['tax','세금·수수료']];
+const ICM=[['avg','평균단가'],['ret','수익률'],['tax','세금']];
 const icn=k=>fxNum(S.ic[k]);
 function icField(k,label,unit,dec=2,hint=''){return `<label class="icf" for="ic-${k}"><span class="icl">${label}${hint?`<span class="small muted">${hint}</span>`:''}</span><span class="fxin icin"><input id="ic-${k}" data-ic="${k}" data-dec="${dec}" class="num" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(S.ic[k]||'')}"><span class="icu">${unit}</span></span></label>`}
 const wn=v=>`${v<0?'−':''}${nf(Math.abs(v))}`;
