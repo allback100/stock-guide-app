@@ -64,6 +64,9 @@ const p4=await b.newPage({viewport:{width:390,height:844}});p4.on('pageerror',e=
 await p4.click('.tabs [data-act=tab][data-tab=market]');await p4.click('.item[data-act=inst][data-id=kospi]');
 const q4=sel=>p4.$$eval(sel,e=>e.length);
 ok(await q4('.chart.dchart[data-ix=kospi]')===2,'inst chart + investor chart');
+ok(await p4.$eval('[data-act=iper][aria-pressed=true]',e=>e.dataset.p)==='1W','default period 1W');
+ok(+(await p4.$eval('.chart.dchart',e=>e.dataset.n))===5,'1W = 5 candles window');
+await p4.click('[data-act=iper][data-p="3M"]');
 ok(await q4('.chart.dchart svg.pp polyline')===4,'inst candle mode: 4 MA lines');
 ok(await q4('.chart.dchart svg.pp rect')===66,'inst 3M 66 candles');
 ok(await q4('.chart.dchart svg.vv rect')===66,'kospi volume bars');
@@ -87,4 +90,26 @@ const it=await p4.$eval('.chart.dchart .tip',t=>t.textContent).catch(()=>'');ok(
 const chk=await p4.evaluate(()=>{const t=document.querySelector('.chart.dchart').getAttribute('aria-label');return t});ok(/기간 [+-]?[\d.]+%/.test(chk),'aria '+chk);
 await p4.click('[data-act=instback]');await p4.click('.item[data-act=inst][data-id=usd]');
 ok(await q4('.chart.dchart svg.vv')===0&&await q4('.rtab thead th')===3,'usd no volume/investor');
+// 4) 기간 끌기·벌리기·당일
+await p4.click('[data-act=instback]');await p4.click('.item[data-act=inst][data-id=kospi]');await p4.click('[data-act=iper][data-p="1M"]');
+await p4.evaluate(()=>document.querySelector('#ixwrap .navb').scrollIntoView({block:'center'}));
+const wst=()=>p4.$eval('#ixwrap .chart.dchart',c=>({n:+c.dataset.n,end:+c.dataset.end}));
+let w0=await wst(),bx=await (await p4.$('#ixwrap .navw')).boundingBox();
+await p4.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await p4.mouse.down();await p4.mouse.move(bx.x+bx.width/2-100,bx.y+bx.height/2,{steps:5});await p4.mouse.up();await p4.waitForTimeout(80);
+let w1=await wst();ok(w1.n===w0.n&&w1.end<w0.end,'nav move '+JSON.stringify(w1));
+ok(!(await p4.$('#ixwrap [data-act=iper][aria-pressed=true]')),'custom period: no button pressed');
+bx=await (await p4.$('#ixwrap .navw')).boundingBox();
+await p4.mouse.move(bx.x+bx.width-3,bx.y+bx.height/2);await p4.mouse.down();await p4.mouse.move(bx.x+bx.width+57,bx.y+bx.height/2,{steps:5});await p4.mouse.up();await p4.waitForTimeout(80);
+let w2=await wst();ok(w2.n>w1.n&&w2.end>w1.end,'nav stretch right '+JSON.stringify(w2));
+await p4.evaluate(async()=>{const c=document.querySelector('#ixwrap .chart.dchart'),r=c.getBoundingClientRect(),y=r.top+60,cx=r.left+r.width/2;
+  c.dispatchEvent(new PointerEvent('pointerdown',{pointerId:21,clientX:cx-20,clientY:y,bubbles:true}));c.dispatchEvent(new PointerEvent('pointerdown',{pointerId:22,clientX:cx+20,clientY:y,bubbles:true}));
+  for(let k=1;k<=5;k++){document.dispatchEvent(new PointerEvent('pointermove',{pointerId:21,clientX:cx-20+k*3,clientY:y,bubbles:true}));document.dispatchEvent(new PointerEvent('pointermove',{pointerId:22,clientX:cx+20-k*3,clientY:y,bubbles:true}));await new Promise(r=>requestAnimationFrame(r))}
+  document.dispatchEvent(new PointerEvent('pointerup',{pointerId:21,bubbles:true}));document.dispatchEvent(new PointerEvent('pointerup',{pointerId:22,bubbles:true}))});
+await p4.waitForTimeout(80);let w3=await wst();ok(w3.n>w2.n,'pinch in -> more days '+JSON.stringify(w3));
+await p4.click('#ixwrap [data-act=wzoom][data-z=".5"]');let w4=await wst();ok(Math.abs(w4.n-Math.max(5,w3.n/2))<=1,'좁게 '+JSON.stringify(w4));
+await p4.click('#ixwrap [data-act=wmove][data-d="-1"]');let w5=await wst();ok(w5.end<w4.end,'◀ '+JSON.stringify(w5));
+for(let k=0;k<6;k++)await p4.click('#ixwrap [data-act=wzoom][data-z="2"]');let w6=await wst();ok(w6.n===250,'max 250 '+JSON.stringify(w6));
+await p4.click('#ixwrap [data-act=iper][data-p="1D"]');
+ok(!!(await p4.$('#ixwrap .chart.dchart[data-dd="i:kospi"]'))&&!(await p4.$('#ixwrap .navb')),'1D: intraday, no range bar');
+const dd=await p4.evaluate(()=>{const c=document.querySelector('#ixwrap .chart.dchart[data-dd]');return c.getAttribute('aria-label')});ok(/전일보다 [+-]?[\d.]+%/.test(dd),'1D aria '+dd);
 console.log('ui+data bad',bad,'errors',errs.length?errs:'none');await b.close();process.exit(bad||errs.length?1:0)})();
