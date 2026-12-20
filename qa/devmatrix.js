@@ -25,6 +25,13 @@ const URL='file://'+require('path').resolve(__dirname,'../index.html');
   ['fxsheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=market]');await p.click('.fxentry');await p.click('[data-act=fxmode][data-v=two]');await p.click('[data-act=fxpick][data-w=to]')}],
   ['fxmulti',async p=>{await p.click('.tabs [data-act=tab][data-tab=market]');await p.click('.fxentry');await p.click('[data-act=fxmode][data-v=multi]')}],
   ['fxus',async p=>{await p.click('.tabs [data-act=tab][data-tab=market]');await p.click('.fxentry');await p.click('[data-act=fxmode][data-v=us]')}],
+  ['search',async p=>{await p.click('.hero [data-act=search]');await p.type('#sq','ㅎ')}],
+  ['port',async p=>{await p.click('.pfcard')}],
+  ['portform',async p=>{await p.click('.pfcard');await p.click('.pfrow >> nth=2')}],
+  ['calcmenu',async p=>{await p.click('.hero [data-act=calcmenu]')}],
+  ['icavg',async p=>{await p.click('.hero [data-act=calcmenu]');await p.click('.cm[data-act=icavg]')}],
+  ['ictax',async p=>{await p.click('.hero [data-act=calcmenu]');await p.click('.cm[data-act=ictaxo]')}],
+  ['mkthours',async p=>{await p.click('.mstat')}],
   ['alertcond',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=cond]')}],
   ['casheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('.preset >> nth=1');await p.click('[data-act=newca]')}],
   ['watchpicker',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=news]');await p.click('[data-act=watchpick]')}],
@@ -36,7 +43,7 @@ const URL='file://'+require('path').resolve(__dirname,'../index.html');
  let minFont=99,minWhere='';
  for(const [dn,dev] of DEV)for(const f of [0,1,3]){
   const w=dn;const ctx=await b.newContext({...dev});
-  await ctx.addInitScript(f=>{localStorage.setItem('jusik-gilljabi-v1',JSON.stringify({font:f,sim:false,conds:[['cap',1],['per',1],['roe',1],['foreign',1],['div',1]],alerts:[{id:'x',t:'usd',dir:'up',v:1400,on:true},{id:'y',t:'s:000010',dir:'down',v:70000,on:true}],calerts:[{id:'c1',name:'싸고 돈 잘 버는 회사',mkt:'all',conds:[['per',1],['roe',1],['pbr',1]],on:true,out:true,last:['000010','000020'],hist:[{at:'12/18 16:30',add:['000010','000020','000030','000040'],out:['000130']}]}]}))},f);
+  await ctx.addInitScript(f=>{localStorage.setItem('jusik-gilljabi-v1',JSON.stringify({font:f,sim:false,conds:[['cap',1],['per',1],['roe',1],['foreign',1],['div',1]],alerts:[{id:'x',t:'usd',dir:'up',v:1400,on:true},{id:'y',t:'s:000010',dir:'down',v:70000,on:true}],sim:false,port:[{id:'a',c:'000010',q:10,p:74000,fx:null},{id:'b',c:'000020',q:20,p:47000,fx:null},{id:'c',c:'NWTK',q:3,p:390,fx:1320}],calerts:[{id:'c1',name:'싸고 돈 잘 버는 회사',mkt:'all',conds:[['per',1],['roe',1],['pbr',1]],on:true,out:true,last:['000010','000020'],hist:[{at:'12/18 16:30',add:['000010','000020','000030','000040'],out:['000130']}]}]}))},f);
   for(const [name,fn] of screens){
    const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
    await p.goto(URL);await fn(p);await p.waitForTimeout(150);

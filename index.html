@@ -268,6 +268,33 @@ input,select{font:inherit;font-size:max(16px,1rem);width:100%;min-height:var(--l
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* 검색·장부·계산기·장 열림 */
+.mstat{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:10px;border:0;background:none;padding:0;color:var(--lime);text-align:left;min-height:var(--md)}
+.mrow{display:inline-flex;align-items:center;gap:8px;font-size:.8125rem;font-weight:700}.mrow.sub{opacity:.85;font-weight:500}
+.mdot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.45);flex:none}.mdot.on{background:#6ee7a0;box-shadow:0 0 0 3px rgba(110,231,160,.3)}.mdot.soon{background:#ffd27a}
+.mbox{background:var(--soft);border-radius:16px;padding:12px 14px}.mbox .mrow{color:var(--ink);font-size:.9375rem}.mbox .mdot{background:var(--off)}.mbox .mdot.on{background:var(--ok);box-shadow:0 0 0 3px var(--okbg)}.mbox .mdot.soon{background:var(--warn)}
+.ttl{display:flex;flex-direction:column;gap:6px}.tt{display:grid;grid-template-columns:minmax(6.5rem,auto) 1fr;gap:0 10px;background:var(--soft);border-radius:12px;padding:8px 12px}.tt>span:last-child:not(:nth-child(2)){grid-column:2}.tt.now{background:var(--accbg);color:var(--acc)}
+.sfield{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--lg);margin-top:10px;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:0 14px;color:var(--sub);font-weight:600;text-align:left}
+.sbox{display:flex;align-items:center;gap:8px;border:2px solid var(--acc);border-radius:14px;padding:0 12px;background:var(--card);color:var(--sub)}
+.sbox input{border:0;min-height:var(--lg);padding:0;background:transparent;font-weight:700}.sbox input:focus{outline:none}.sbox:focus-within{box-shadow:0 0 0 3px var(--accbg)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+mark{background:var(--warnbg);color:inherit;border-radius:3px;padding:0 1px}
+.pfcard{margin-top:14px;background:var(--card);box-shadow:var(--shadow)}.pfcard .sigt b{font-size:1.125rem}
+.pfhero{padding:16px}.pfv{color:#fff;font-size:clamp(1.75rem,8vw,2.25rem);font-weight:800;letter-spacing:-.02em;margin-top:2px}.pfhero .small{color:#fff}
+.pfpl{font-weight:800;color:#fff}.pfpl.u{color:#ffb3b8}.pfpl.d{color:#a9c8ff}
+.pflist{margin-top:10px}.pfrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 2px;text-align:left;min-height:var(--lg)}
+.pfrow>span:first-child{display:flex;flex-direction:column;line-height:1.4}
+.pfform{background:var(--soft);border-radius:16px;padding:14px;margin-top:12px}.pfform select{width:100%}
+.icin{display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:0 10px}.icin:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+.icin input{border:0;padding:0;min-height:var(--lg);background:transparent;text-align:right;font-weight:800;flex:1;min-width:0}.icin input:focus{outline:none}
+.icu{color:var(--sub);font-weight:700;flex:none}
+.icbox{background:var(--soft);border-radius:16px;padding:12px 14px}
+.icf{display:block;margin:8px 0 0}.icl{display:flex;flex-direction:column;font-size:.8125rem;font-weight:700;margin-bottom:4px}
+.icres{display:flex;flex-direction:column;gap:2px;border:1.5px solid var(--acc);border-radius:16px;padding:14px;background:var(--card)}
+.icres b.big{font-size:clamp(1.625rem,7.5vw,2rem);color:var(--acc);letter-spacing:-.02em}.icres b.big.up{color:var(--up)}.icres b.big.down{color:var(--down)}
+.icres>div:first-child{display:flex;flex-direction:column}.icres>div:first-child b{font-size:clamp(1.625rem,7.5vw,2rem)}
+.icgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.icgrid>div{background:var(--soft);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}
+.cmenu{display:flex;flex-direction:column;gap:8px}.cm{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:0;border-radius:16px;background:var(--soft);padding:12px 14px;text-align:left;min-height:var(--lg)}.cm>span:nth-child(2){display:flex;flex-direction:column}
 /* 환율 계산기 */
 .fxentry{margin-top:14px;background:var(--card);box-shadow:var(--shadow)}
 .fxhero{position:relative;margin:6px 0 0;padding:12px;border-radius:24px;background:linear-gradient(160deg,var(--hero1) 50%,var(--hero2));box-shadow:0 10px 28px rgba(0,40,30,.18)}
@@ -884,6 +911,10 @@ function load(){
    watch:Array.isArray(d.watch)?[...new Set(d.watch.filter(c=>typeof c==='string'&&STOCK[c]))].slice(0,30):DEF_WATCH.slice(),
    itypes:Object.fromEntries(ITYPES.map(([k])=>[k,d.itypes&&typeof d.itypes[k]==='boolean'?d.itypes[k]:true])),
    brief:{am:!!(d.brief&&d.brief.am===true),pm:!!(d.brief&&d.brief.pm===true)},
+   recent:Array.isArray(d.recent)?[...new Set(d.recent.filter(c=>typeof c==='string'&&STOCK[c]))].slice(0,8):[],
+   port:Array.isArray(d.port)?d.port.filter(x=>x&&typeof x.id==='string'&&STOCK[x.c]&&Number.isInteger(x.q)&&x.q>0&&x.q<1e9&&Number.isFinite(x.p)&&x.p>0).slice(0,50).map(x=>({id:x.id.slice(0,40),c:x.c,q:x.q,p:x.p,fx:STOCK[x.c].m==='us'?(Number.isFinite(x.fx)&&x.fx>100?x.fx:1342.5):null})):[],
+   ic:(()=>{const x=d.ic&&typeof d.ic==='object'?d.ic:{},D={mode:'avg',cur:'원',q1:'10',p1:'80,000',q2:'5',p2:'70,000',now:'70,000',rb:'70,000',rq:'10',rs:'77,000',tm:'kr',tb:'70,000',ts:'77,000',tq:'10',fee:'0.015',tax:'0.20'},o={};
+     for(const k in D)o[k]=typeof x[k]==='string'&&(k==='mode'?['avg','ret','tax'].includes(x[k]):k==='cur'?['원','$'].includes(x[k]):k==='tm'?['kr','us'].includes(x[k]):/^[\d,]{0,17}(\.\d{0,3})?$/.test(x[k]))?x[k]:D[k];return o})(),
    fx:(()=>{const ok=c=>['KRW','USD','JPY','EUR','CNY','GBP'].includes(c),x=d.fx&&typeof d.fx==='object'?d.fx:{},from=ok(x.from)?x.from:'USD',to=ok(x.to)&&x.to!==from?x.to:(from==='KRW'?'USD':'KRW'),num=(v,dec,def)=>typeof v==='string'&&(dec?/^[\d,]{0,17}(\.\d{0,2})?$/:/^[\d,]{0,17}$/).test(v)?v:def;
      return {from,to,amt:num(x.amt,1,'100'),mode:['two','multi','us'].includes(x.mode)?x.mode:'two',pref:[0,.5,.8,.9].includes(x.pref)?x.pref:0,kamt:num(x.kamt,0,'1,000,000'),sc:typeof x.sc==='string'&&STOCK[x.sc]&&STOCK[x.sc].m==='us'?x.sc:'NWTK',qty:num(x.qty,0,'10'),pick:null}})(),
    dma:Array.isArray(d.dma)?MAS.filter(m=>d.dma.includes(m)):[5,20,60,120],
@@ -893,7 +924,7 @@ function load(){
 }
 function validCond(x){return Array.isArray(x)&&!!COND[x[0]]&&Number.isInteger(x[1])&&x[1]>=0&&x[1]<COND[x[0]].o.length}
 function validTarget(t){return typeof t==='string'&&(INST[t]||(t.startsWith('s:')&&STOCK[t.slice(2)]))}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({conds:S.conds,my:S.my,alerts:S.alerts,rem:S.rem,mkt:S.mkt,font:S.font,fontSet:S.fontSet,auto:S.auto,theme:S.theme,pal:S.pal,sim:S.sim,watch:S.watch,itypes:S.itypes,brief:S.brief,calerts:S.calerts,dma:S.dma,fx:{from:S.fx.from,to:S.fx.to,amt:S.fx.amt,mode:S.fx.mode,pref:S.fx.pref,kamt:S.fx.kamt,sc:S.fx.sc,qty:S.fx.qty}}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({conds:S.conds,my:S.my,alerts:S.alerts,rem:S.rem,mkt:S.mkt,font:S.font,fontSet:S.fontSet,auto:S.auto,theme:S.theme,pal:S.pal,sim:S.sim,watch:S.watch,itypes:S.itypes,brief:S.brief,calerts:S.calerts,dma:S.dma,recent:S.recent,port:S.port,ic:S.ic,fx:{from:S.fx.from,to:S.fx.to,amt:S.fx.amt,mode:S.fx.mode,pref:S.fx.pref,kamt:S.fx.kamt,sc:S.fx.sc,qty:S.fx.qty}}))}catch(e){}}
 function syncCA(){native({type:'condalerts:sync',checkAt:{kr:'16:30',us:'07:00'},items:S.calerts.map(a=>({id:a.id,name:a.name,mkt:a.mkt,conds:a.conds,on:a.on,out:a.out,last:a.last}))})}
 function syncWatch(){native({type:'watch:sync',codes:S.watch,types:S.itypes})}
 function syncBrief(){native({type:'brief:sync',am:{on:S.brief.am,time:'07:30'},pm:{on:S.brief.pm,time:'16:00',weekdaysOnly:true}})}
@@ -1482,7 +1513,7 @@ function fxTile(w){
 }
 function fxTwo(){
   const f=S.fx,fc=f.from==='KRW'?f.to:f.from,x=FXI[fc==='KRW'?'USD':fc],inst=INST[x[3]],u=x[0]==='JPY'?100:1,c=f.from;
-  const q=c==='KRW'?[['10000','1만'],['100000','10만'],['1000000','100만'],['10000000','1,000만']]:c==='JPY'?[['1000','1,000'],['10000','1만'],['50000','5만'],['100000','10만']]:[['1','1'],['10','10'],['100','100'],['1000','1,000']];
+  const q=c==='KRW'?[['10000','1만'],['100000','10만'],['1000000','100만'],['10000000','1천만']]:c==='JPY'?[['1000','1,000'],['10000','1만'],['50000','5만'],['100000','10만']]:[['1','1'],['10','10'],['100','100'],['1000','1,000']];
   const a=SER[inst.id].slice(-22),mx=Math.max(...a),mn=Math.min(...a),pct=(a[a.length-1]/a[0]-1)*100;
   return `<div class="fxhero">${fxTile('from')}
     <button type="button" class="fxswap" data-act="fxswap" aria-label="두 통화 맞바꾸기">${ic('swap',22)}</button>
@@ -1512,7 +1543,7 @@ function fxMulti(){
   return `<div class="fxhero fxmh"><label class="fxmlab" for="fx-kamt">원화로 입력</label>
     <div class="fxmin"><input id="fx-kamt" class="num" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0" value="${esc(S.fx.kamt)}"><span class="fxmu">원</span><span style="flex:1"></span>${clrBtn(S.fx.kamt,'kamt')}</div>
     <div class="fxmread" id="fx-kread">${esc(korWon(k))}</div>
-    ${quick([['10000','1만'],['100000','10만'],['1000000','100만'],['10000000','1,000만']],'fxqk','원','fxqd')}</div>
+    ${quick([['10000','1만'],['100000','10만'],['1000000','100만'],['10000000','1천만']],'fxqk','원','fxqd')}</div>
    <div class="fxlist">${FXC.slice(1).map(x=>fxRow(x[0])).join('')}</div>
    ${prefSeg('은행')}
    <p class="small muted" style="margin-top:8px">줄을 누르면 그 통화로 '두 통화' 계산이 열려요. 받는 금액은 은행 창구에서 현찰로 살 때 기준이에요.</p>`;
@@ -1557,6 +1588,193 @@ document.addEventListener('input',e=>{const id=e.target.id;
   if(id==='fx-amt'){S.fx.amt=liveFmt(e.target,FXI[S.fx.from][4]);fxTwoLive()}
   else if(id==='fx-kamt'){S.fx.kamt=liveFmt(e.target,0);fitIn(e.target);fxMultiLive()}
   else if(id==='fx-qty'){S.fx.qty=liveFmt(e.target,0);fxStockLive()}});
+
+/* ───────────── 지금 시각 (한국 시간) · 장 열림 표시 ───────────── */
+const nowReal=()=>window.__NOW?new Date(window.__NOW):new Date();
+/* 한국 시간(UTC+9)의 날짜·시각 숫자를 돌려줘요 */
+function kst(d=nowReal()){const t=new Date(d.getTime()+9*3600e3);return {y:t.getUTCFullYear(),mo:t.getUTCMonth()+1,da:t.getUTCDate(),wd:t.getUTCDay(),m:t.getUTCHours()*60+t.getUTCMinutes(),ds:`${t.getUTCFullYear()}-${pd(t.getUTCMonth()+1)}-${pd(t.getUTCDate())}`,ms:d.getTime()}}
+const MHOL=c=>Object.fromEntries(EV.filter(e=>e.cat==='휴장'&&e.c===c&&!/거래일/.test(e.name)).map(e=>[e.d,e.name.replace(/ ?\((한국|미국)\)/,'').replace(/ 휴장$/,'')]));
+/* 미국 서머타임: 3월 둘째 일요일 ~ 11월 첫째 일요일 */
+function usDST(y,mo,da){if(mo<3||mo>11)return false;if(mo>3&&mo<11)return true;const f=new Date(Date.UTC(y,mo-1,1)).getUTCDay(),sun=1+(7-f)%7;return mo===3?da>=sun+7:da<sun}
+const dKey=(y,mo,da)=>{const t=new Date(Date.UTC(y,mo-1,da));return {y:t.getUTCFullYear(),mo:t.getUTCMonth()+1,da:t.getUTCDate(),wd:t.getUTCDay(),ds:`${t.getUTCFullYear()}-${pd(t.getUTCMonth()+1)}-${pd(t.getUTCDate())}`}};
+const WDS='일월화수목금토';
+const hm=m=>`${Math.floor(m/60)}시간 ${m%60}분`.replace(/^0시간 /,'').replace(/ 0분$/,'');
+function krStatus(n=kst()){
+  const hol=MHOL('kr'),isDay=d=>d.wd>0&&d.wd<6&&!hol[d.ds],openAt=d=>d.ds==='2027-01-04'?600:540;
+  const next=()=>{for(let k=1;k<15;k++){const d=dKey(n.y,n.mo,n.da+k);if(isDay(d))return `${d.mo}/${d.da}(${WDS[d.wd]}) ${tmin(openAt(d))}`}return ''};
+  if(!isDay(n))return {on:false,t:hol[n.ds]?`오늘 휴장 (${hol[n.ds]})`:'오늘은 장이 쉬어요',s:`다음 개장 ${next()}`};
+  const m=n.m,o=openAt(n);
+  if(m<o-30)return {on:false,t:`장 열리기 전 · ${tmin(o)} 개장`,s:`${hm(o-m)} 뒤에 열려요`};
+  if(m<o)return {on:false,soon:true,t:`곧 열려요 · ${tmin(o)}`,s:`${hm(o-m)} 뒤 · 지금은 시작 전 동시호가`};
+  if(m<920)return {on:true,t:`장 열림 · 마감까지 ${hm(930-m)}`,s:'15:30에 끝나요'};
+  if(m<930)return {on:true,t:'마감 동시호가 · 15:30 마감',s:'주문을 모아 한 번에 가격을 정해요'};
+  if(m<1080)return {on:false,t:'장 마감 · 시간외 거래 중',s:'18:00까지 · 다음 개장 '+next()};
+  return {on:false,t:'장 마감',s:'다음 개장 '+next()};
+}
+function usStatus(n=kst()){
+  /* 미국 동부 시각(서머타임이면 UTC-4, 아니면 UTC-5)으로 바꿔서 판단해요 */
+  const u0=new Date(n.ms-5*3600e3),dst=usDST(u0.getUTCFullYear(),u0.getUTCMonth()+1,u0.getUTCDate());
+  const et=new Date(n.ms-(dst?4:5)*3600e3),u={y:et.getUTCFullYear(),mo:et.getUTCMonth()+1,da:et.getUTCDate(),wd:et.getUTCDay(),m:et.getUTCHours()*60+et.getUTCMinutes()};
+  u.ds=`${u.y}-${pd(u.mo)}-${pd(u.da)}`;const hol=MHOL('us'),isDay=d=>d.wd>0&&d.wd<6&&!hol[d.ds];
+  const kOpen=d=>tmin((570+(usDST(d.y,d.mo,d.da)?13:14)*60)%1440);
+  const sess=dst?'한국 시간 22:30~05:00':'한국 시간 23:30~06:00';
+  if(isDay(u)&&u.m>=570&&u.m<960)return {on:true,t:`미국 장 열림 · 마감까지 ${hm(960-u.m)}`,s:`한국 시간 ${tmin((960+(dst?13:14)*60)%1440)}에 끝나요`};
+  let d=null;for(let k=isDay(u)&&u.m<570?0:1;k<15;k++){const x=dKey(u.y,u.mo,u.da+k);if(isDay(x)){d=x;break}}
+  if(!d)return {on:false,t:'미국 장 쉬는 중',s:sess};
+  /* 미국 날짜 d의 9:30은 한국 시간으로 같은 날짜 밤이에요 */
+  const when=d.ds===n.ds?'오늘 밤':`${d.mo}/${d.da}(${WDS[d.wd]}) 밤`;
+  return {on:false,t:`미국 장 · ${when} ${kOpen(d)} 열려요`,s:hol[u.ds]?`미국 오늘 휴장 (${hol[u.ds]}) · ${sess}`:sess};
+}
+function mktBadges(){const k=krStatus(),u=usStatus();
+  return `<button type="button" class="mstat" data-act="mkthours"><span class="mrow"><i class="mdot ${k.on?'on':k.soon?'soon':''}" aria-hidden="true"></i>한국 ${esc(k.t.replace(/^장 /,'장 '))}</span><span class="mrow sub"><i class="mdot ${u.on?'on':''}" aria-hidden="true"></i>${esc(u.t)}</span></button>`}
+function mktSheet(){
+  const k=krStatus(),u=usStatus(),n=kst(),dst=usDST(n.y,n.mo,n.da);
+  const hol=EV.filter(e=>e.cat==='휴장'&&e.d>=n.ds&&!/거래일/.test(e.name)).slice(0,6);
+  const row=(t,a,b,on)=>`<div class="tt ${on?'now':''}"><b class="num">${t}</b><span>${a}</span>${b?`<span class="small muted">${b}</span>`:''}</div>`;
+  const hol0=MHOL('kr'),kday=n.wd>0&&n.wd<6&&!hol0[n.ds],km=n.m,inK=(a,b)=>kday&&km>=a&&km<b;
+  openSheet('장 운영 시간',`<div class="mbox"><div class="mrow b"><i class="mdot ${k.on?'on':k.soon?'soon':''}"></i>한국 · ${esc(k.t)}</div><div class="small muted" style="margin-left:18px">${esc(k.s)}</div>
+     <div class="mrow b" style="margin-top:10px"><i class="mdot ${u.on?'on':''}"></i>${esc(u.t)}</div><div class="small muted" style="margin-left:18px">${esc(u.s)}</div></div>
+   <h3 class="sh">한국 장 하루 시간표</h3>
+   <div class="ttl">${row('08:30~08:40','장 시작 전 시간외','전날 종가로 거래',inK(510,520))}${row('08:30~09:00','시작 전 동시호가','주문을 모아 시가를 정해요',inK(510,540))}${row('09:00~15:20','정규장','실시간으로 사고팔아요',inK(540,920))}${row('15:20~15:30','마감 동시호가','주문을 모아 종가를 정해요',inK(920,930))}${row('15:40~16:00','장 끝난 뒤 시간외','오늘 종가로 거래',inK(940,960))}${row('16:00~18:00','시간외 단일가','10분마다 한 번씩 가격을 정해요',inK(960,1080))}</div>
+   <h3 class="sh">미국 장 (한국 시간)</h3>
+   <div class="ttl">${row(dst?'22:30~05:00':'23:30~06:00','정규장','',u.on)}${row(dst?'17:00~22:30':'18:00~23:30','프리마켓 (장 시작 전)','증권사마다 달라요',false)}${row(dst?'05:00~09:00':'06:00~10:00','애프터마켓 (장 끝난 뒤)','증권사마다 달라요',false)}</div>
+   <p class="small muted" style="margin-top:6px">지금은 ${dst?'서머타임 중이라 한 시간 빨라요':'서머타임이 아니에요. 3월 둘째 일요일부터 11월 첫째 일요일까지는 한 시간씩 빨라져요'}.</p>
+   <h3 class="sh">다가오는 휴장일</h3>
+   <div>${hol.map(e=>`<button type="button" class="item lrow" data-act="ev" data-id="${e.id}"><div class="row between"><span class="b">${dShort(e.d)}</span><span class="row">${ctag(e.c)}</span></div><div class="small muted">${esc(e.name)}</div></button>`).join('')||'<p class="small muted">캘린더에 있는 휴장일이 없어요.</p>'}</div>
+   <p class="small muted" style="margin-top:10px">이 화면은 휴대폰의 지금 시각으로 계산해요. 화면의 시세는 ${ymd(DATESX[DATESX.length-1])} 장 마감 기준 샘플이에요.</p>`);
+}
+
+/* ───────────── 종목 검색 (이름·코드·초성) ───────────── */
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const choOf=s=>[...s].map(ch=>{const c=ch.charCodeAt(0)-0xAC00;return c>=0&&c<11172?CHO[Math.floor(c/588)]:ch}).join('');
+const isCho=q=>/^[ㄱ-ㅎ]+$/.test(q);
+const squash=s=>s.toLowerCase().replace(/\s+/g,'');
+function matchName(name,q){const n=squash(name);let i=n.indexOf(q);if(i>=0)return i;if(isCho(q)){i=choOf(n).indexOf(q);if(i>=0)return i}return -1}
+/* 공백을 뺀 위치(i~i+len)를 원래 이름에 표시해요 */
+function hlName(name,i,len){let k=0,out='';for(const ch of name){if(/\s/.test(ch)){out+=esc(ch);continue}const on=k>=i&&k<i+len;out+=on?`<mark>${esc(ch)}</mark>`:esc(ch);k++}return out.replace(/<\/mark><mark>/g,'')}
+function findAll(raw){const q=squash(raw||'');if(!q)return {st:[],ins:[]};
+  const st=STOCKS.map(s=>{let i=matchName(s.n,q),code=false;if(i<0&&s.c.toLowerCase().includes(q)){i=0;code=true}return i<0?null:{s,i,code}}).filter(Boolean).sort((a,b)=>a.i-b.i||a.s.n.localeCompare(b.s.n,'ko'));
+  const ins=INSTS.map(x=>{const i=matchName(x.name,q);return i<0?null:{x,i}}).filter(Boolean);
+  return {st,ins,len:q.length};}
+function stRow(s,i,len,code){return `<button type="button" class="item lrow srow" data-act="gostock" data-c="${s.c}"><span><b>${i>=0&&!code?hlName(s.n,i,len):esc(s.n)}</b><span class="small muted"> ${code?`<mark>${esc(s.c)}</mark>`:esc(s.c)} · ${esc(s.sec)} · ${s.m==='kr'?'한국':'미국'}</span></span><span class="num" style="text-align:right"><b>${esc(fmtStock(s))}</b><span class="small ${sign(s.ch)}" style="display:block">${chTxt(s.ch)}</span></span></button>`}
+function searchBody(raw){
+  const q=(raw||'').trim();
+  if(!q){const rec=(S.recent||[]).filter(c=>STOCK[c]),pop=STOCKS.slice().sort((a,b)=>b.vr-a.vr).slice(0,6);
+    return `${rec.length?`<div class="small muted b" style="margin-top:14px">최근 본 종목</div><div class="machips" style="margin-top:6px">${rec.map(c=>`<button type="button" class="chip" data-act="gostock" data-c="${c}">${esc(STOCK[c].n)}</button>`).join('')}</div>`:''}
+     <div class="small muted b" style="margin-top:14px">많이 찾는 종목</div><div class="machips" style="margin-top:6px">${pop.map(s=>`<button type="button" class="chip" data-act="gostock" data-c="${s.c}">${esc(s.n)}</button>`).join('')}</div>
+     <p class="small muted" style="margin-top:14px">이름 일부(한빛), 코드(000010), 초성(ㅎㅂ), 영어 이름(north)으로 찾을 수 있어요.</p>`}
+  const r=findAll(q);
+  if(!r.st.length&&!r.ins.length)return `<div class="empty">"${esc(q)}"에 맞는 종목이 없어요.<br><span class="small">이 시안에는 샘플 종목 24개만 있어요.</span></div>`;
+  return `${r.st.length?`<div class="small muted b" style="margin-top:12px">종목 ${r.st.length}개</div><div>${r.st.map(x=>stRow(x.s,x.i,r.len,x.code)).join('')}</div>`:''}
+   ${r.ins.length?`<div class="small muted b" style="margin-top:12px">시장 지표</div><div>${r.ins.map(({x,i})=>`<button type="button" class="item lrow srow" data-act="fxinst" data-id="${x.id}"><span><b>${hlName(x.name,i,r.len)}</b><span class="small muted"> ${esc(x.grp)}</span></span><span class="num" style="text-align:right"><b>${esc(fmtInst(x))}</b><span class="small ${sign(x.ch)}" style="display:block">${chTxt(x.ch)}</span></span></button>`).join('')}</div>`:''}`;
+}
+function searchSheet(){openSheet('종목 검색',`<div class="sbox">${ic('find',20)}<input id="sq" type="search" enterkeyhint="search" placeholder="이름·코드·초성 (예: ㅎㅂ)" autocomplete="off" aria-label="종목 검색" value="${esc(S.sq||'')}"></div><div id="sres" aria-live="polite">${searchBody(S.sq)}</div>`);const x=$('#sq');if(x)x.focus()}
+const pushRecent=c=>{if(!STOCK[c])return;S.recent=[c,...(S.recent||[]).filter(x=>x!==c)].slice(0,8);save()};
+
+/* ───────────── 내 주식 장부 (기록만) ───────────── */
+const pfPrice=s=>s.m==='us'?s.p*fxRate('USD'):s.p;
+function pfCalc(){let v=0,c=0;const rows=(S.port||[]).filter(h=>STOCK[h.c]).map(h=>{const s=STOCK[h.c],val=h.q*pfPrice(s),cost=h.q*h.p*(s.m==='us'?(h.fx||fxRate('USD')):1);v+=val;c+=cost;return {h,s,val,cost,pl:val-cost,r:cost?(val/cost-1)*100:0}});return {rows,v,c,pl:v-c,r:c?(v/c-1)*100:0}}
+const plTxt=(pl,r)=>`${pl>0?'+':pl<0?'−':''}${nf(Math.abs(pl))}원 (${r>0?'+':r<0?'−':''}${nf(Math.abs(r),2)}%)`;
+function pfCard(){const t=pfCalc();
+  if(!t.rows.length)return `<button type="button" class="sigbar pfcard" data-act="port"><span class="sigic" aria-hidden="true">${ic('book',18)}</span><span class="sigt"><b>내 주식 기록하기</b><span class="small muted">산 가격과 수량만 적으면 수익률을 계산해 줘요</span></span><span class="why">시작${ic('chev',16)}</span></button>`;
+  return `<button type="button" class="sigbar pfcard" data-act="port"><span class="sigic" aria-hidden="true">${ic('book',18)}</span><span class="sigt"><span class="small muted">내 주식 · ${t.rows.length}종목</span><b class="num">${nf(t.v)}원</b><span class="small num ${sign(t.pl)}">${plTxt(t.pl,t.r)}</span></span><span class="why">보기${ic('chev',16)}</span></button>`}
+function pfForm(){
+  const e=S.pf.edit,h=e==='new'?null:(S.port||[]).find(x=>x.id===e),c=(h&&h.c)||S.pf.c||'000010',s=STOCK[c],us=s.m==='us',f=S.pf;
+  const opt=m=>STOCKS.filter(x=>x.m===m).map(x=>`<option value="${x.c}" ${x.c===c?'selected':''}>${esc(x.n)}</option>`).join('');
+  return `<div class="pfform"><h3 class="sh" style="margin-top:0">${h?'기록 고치기':'산 기록 추가'}</h3>
+   <label for="pf-c">종목</label><select id="pf-c" ${h?'disabled':''}><optgroup label="한국">${opt('kr')}</optgroup><optgroup label="미국">${opt('us')}</optgroup></select>
+   <div class="grid2" style="margin-top:4px"><div><label for="pf-q">수량</label><span class="fxin icin"><input id="pf-q" class="num" inputmode="numeric" autocomplete="off" value="${esc(f.q)}"><span class="icu">주</span></span></div>
+    <div><label for="pf-p">산 가격 (1주)</label><span class="fxin icin"><input id="pf-p" class="num" inputmode="decimal" autocomplete="off" value="${esc(f.p)}"><span class="icu">${us?'$':'원'}</span></span></div></div>
+   ${us?`<label for="pf-fx">산 날 환율 (1달러)</label><span class="fxin icin"><input id="pf-fx" class="num" inputmode="decimal" autocomplete="off" value="${esc(f.fx)}"><span class="icu">원</span></span><p class="small muted" style="margin:4px 0 0">모르면 지금 환율 그대로 두세요.</p>`:''}
+   <p class="small" id="pf-msg" style="margin:8px 0 0;color:var(--no)"></p>
+   <div class="row wrap" style="margin-top:10px;gap:8px"><button type="button" class="btn pri" data-act="pfsave">${h?'고친 내용 저장':'기록하기'}</button><button type="button" class="btn ghost" data-act="pfcancel">취소</button>${h?`<button type="button" class="btn ghost" data-act="pfdel" style="color:var(--no)">지우기</button>`:''}</div>
+   ${h?`<div class="row wrap" style="margin-top:10px;gap:8px"><button type="button" class="btn sm ghost" data-act="gostock" data-c="${c}">종목 화면${ic('chev',16)}</button><button type="button" class="btn sm ghost" data-act="pfavg" data-id="${h.id}">더 사면? 평균단가 계산${ic('chev',16)}</button></div>`:''}
+   <p class="small muted" style="margin-top:10px">${h?'':'이미 기록한 종목을 또 사면, 평균단가를 다시 계산해서 하나로 합쳐요.'}</p></div>`;
+}
+function portSheet(sel){
+  const t=pfCalc(),keep=!$('#sheet').hidden&&$('#sheet-t')&&$('#sheet-t').textContent==='내 주식 장부'?$('#sheet .sheet').scrollTop:0,lf=keep?S._pflf:lastFocus;S._pflf=lf;
+  openSheet('내 주식 장부',`<div class="fxhero pfhero"><div class="fxmlab">지금 평가 금액 · 기록만 해요</div><div class="pfv num">${nf(t.v)}원</div><div class="pfpl num ${t.pl>0?'u':t.pl<0?'d':''}">${plTxt(t.pl,t.r)}</div><div class="small" style="opacity:.85">산 금액 ${nf(t.c)}원 · ${t.rows.length}종목</div></div>
+   ${S.pf.edit?pfForm():''}
+   ${t.rows.length?`<div class="pflist">${t.rows.map(({h,s,val,pl,r})=>`<button type="button" class="pfrow" data-act="pfedit" data-id="${h.id}" aria-label="${esc(s.n)} 기록 고치기"><span><b>${esc(s.n)}</b><span class="small muted num">${nf(h.q)}주 · 평균 ${s.m==='us'?'$'+nf(h.p,2):nf(h.p)+'원'}${s.m==='us'?` · 산 날 환율 ${nf(h.fx,2)}원`:''}</span></span><span class="num" style="text-align:right"><b>${nf(val)}원</b><span class="small ${sign(pl)}" style="display:block">${plTxt(pl,r)}</span><span class="small muted" style="display:block">비중 ${nf(t.v?val/t.v*100:0,1)}%</span></span></button>`).join('')}</div>`:(S.pf.edit?'':`<div class="empty">아직 기록이 없어요.<br>산 주식을 적어 두면 지금 가격으로 수익률을 계산해 드려요.</div>`)}
+   ${S.pf.edit?'':`<button type="button" class="btn pri lg" style="margin-top:12px" data-act="pfnew">${ic('plus',20)} 산 기록 추가</button>`}
+   <p class="small muted" style="margin-top:12px">실제로 사고파는 건 증권사 앱에서 해요. 여기는 휴대폰 안에만 기록하고, 샘플 시세로 계산해요. 미국 주식은 지금 환율로 원화를 계산하고, 산 금액은 산 날 환율로 계산해요.</p>`);
+  lastFocus=lf;const sh=$('#sheet .sheet');if(keep)sh.scrollTop=keep;const x=sel&&sh.querySelector(sel);if(x)x.focus({preventScroll:true});
+}
+function pfOpen(edit,c){
+  const h=edit&&edit!=='new'?(S.port||[]).find(x=>x.id===edit):null,s=STOCK[(h&&h.c)||c||'000010'];
+  S.pf={edit:edit||null,c:s.c,q:h?nf(h.q):'',p:h?(s.m==='us'?nf(h.p,2):nf(h.p)):(s.m==='us'?nf(s.p,2):nf(s.p)),fx:h&&h.fx?nf(h.fx,2):nf(fxRate('USD'),2)};
+}
+function pfSave(){
+  const f=S.pf,c=($('#pf-c')||{}).value||f.c,s=STOCK[c],q=fxNum($('#pf-q').value),p=fxNum($('#pf-p').value),fx=s.m==='us'?fxNum(($('#pf-fx')||{}).value):null,msg=$('#pf-msg');
+  if(!(q>0)||q%1){msg.textContent='수량은 1주 이상, 정수로 적어 주세요.';$('#pf-q').focus();return false}
+  if(!(p>0)){msg.textContent='산 가격을 적어 주세요.';$('#pf-p').focus();return false}
+  if(s.m==='us'&&!(fx>100)){msg.textContent='산 날 환율을 적어 주세요. 예: 1,320';$('#pf-fx').focus();return false}
+  S.port=S.port||[];
+  if(f.edit&&f.edit!=='new'){const h=S.port.find(x=>x.id===f.edit);Object.assign(h,{q,p,fx});toast('기록을 고쳤어요')}
+  else{const h=S.port.find(x=>x.c===c);
+    if(h){const cost0=h.q*h.p,cost1=q*p,nq=h.q+q;if(s.m==='us')h.fx=(cost0*(h.fx||fx)+cost1*fx)/(cost0+cost1);h.p=(cost0+cost1)/nq;h.q=nq;toast('평균단가를 다시 계산해서 합쳤어요')}
+    else{if(S.port.length>=50){msg.textContent='기록은 50종목까지 할 수 있어요.';return false}S.port.push({id:'p'+Date.now().toString(36),c,q,p,fx});toast('기록했어요')}}
+  S.pf={edit:null};save();return true;
+}
+
+/* ───────────── 투자 계산기 (평균단가 · 수익률·목표가 · 세금·수수료) ───────────── */
+const ICM=[['avg','평균단가'],['ret','수익률·목표가'],['tax','세금·수수료']];
+const icn=k=>fxNum(S.ic[k]);
+function icField(k,label,unit,dec=2,hint=''){return `<label class="icf" for="ic-${k}"><span class="icl">${label}${hint?`<span class="small muted">${hint}</span>`:''}</span><span class="fxin icin"><input id="ic-${k}" data-ic="${k}" data-dec="${dec}" class="num" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(S.ic[k]||'')}"><span class="icu">${unit}</span></span></label>`}
+const wn=v=>`${v<0?'−':''}${nf(Math.abs(v))}`;
+const pctT=v=>`${v>0?'+':v<0?'−':''}${nf(Math.abs(v),2)}%`;
+function icRes(){
+  const m=S.ic.mode;
+  if(m==='avg'){const q1=icn('q1'),p1=icn('p1'),q2=icn('q2'),p2=icn('p2'),now=icn('now'),q=q1+q2,cost=q1*p1+q2*p2;
+    if(!(q>0&&cost>0))return `<p class="small muted">수량과 가격을 적으면 새 평균단가를 계산해요.</p>`;
+    const avg=cost/q,ch=p1?(avg/p1-1)*100:0,be=now?(avg/now-1)*100:null,pl=now?(now-avg)*q:null;
+    return `<div class="icres"><span class="small muted">새 평균단가 (${nf(q)}주)</span><b class="big num">${wn(avg)}${esc(S.ic.cur)}</b>
+     ${p1&&q2?`<span class="small">처음 평균보다 <b class="${ch<0?'down':ch>0?'up':''}">${nf(Math.abs(ch),2)}% ${ch<0?'낮아져요':ch>0?'높아져요':'같아요'}</b></span>`:''}
+     <div class="icgrid num"><div><span class="small muted">총 수량</span><b>${nf(q)}주</b></div><div><span class="small muted">총 투자금</span><b>${wn(cost)}${esc(S.ic.cur)}</b></div>
+     ${now?`<div><span class="small muted">지금 가격 기준 손익</span><b class="${sign(pl)}">${pl>0?'+':''}${wn(pl)}${esc(S.ic.cur)}</b></div><div><span class="small muted">${be>0?'본전까지 필요한 상승':'본전'}</span><b class="${be>0?'up':''}">${be>0?pctT(be):'이미 이익이에요'}</b></div>`:''}</div></div>
+     <p class="small muted" style="margin-top:8px">평균단가를 낮춰도 손실 금액이 줄어드는 건 아니에요. 한 종목에 돈이 더 몰리니 조심하세요.</p>`}
+  if(m==='ret'){const b=icn('rb'),q=icn('rq'),s=icn('rs');
+    if(!(b>0&&q>0))return `<p class="small muted">산 가격과 수량을 적으면 수익률과 목표가를 계산해요.</p>`;
+    const pl=(s-b)*q,r=s?(s/b-1)*100:0,cur=esc(S.ic.cur);
+    const tgt=[30,20,10,5,-5,-10].map(p=>`<tr><td class="${p>0?'up':'down'}">${p>0?'+':''}${p}%</td><td>${wn(b*(1+p/100))}${cur}</td><td class="${p>0?'up':'down'}">${p>0?'+':''}${wn(b*p/100*q)}${cur}</td></tr>`).join('');
+    return `${s?`<div class="icres"><span class="small muted">지금(팔) 가격 기준</span><b class="big num ${sign(pl)}">${pl>0?'+':''}${wn(pl)}${cur}</b><span class="small num ${sign(r)}">${pctT(r)}</span>
+      <div class="icgrid num"><div><span class="small muted">산 금액</span><b>${wn(b*q)}${cur}</b></div><div><span class="small muted">지금 금액</span><b>${wn(s*q)}${cur}</b></div></div></div>`:''}
+     <h3 class="sh">목표가 표</h3><table class="rtab"><thead><tr><th>수익률</th><th>목표가</th><th>손익 (${nf(q)}주)</th></tr></thead><tbody>${tgt}</tbody></table>
+     <p class="small muted" style="margin-top:8px">수수료·세금은 빼고 계산했어요. '세금·수수료' 탭에서 실제로 남는 돈을 볼 수 있어요.</p>`}
+  /* tax */
+  const us=S.ic.tm==='us',b=icn('tb'),s=icn('ts'),q=icn('tq'),fee=icn('fee')/100,tax=us?0:icn('tax')/100,r=us?fxRate('USD'):1;
+  if(!(b>0&&s>0&&q>0))return `<p class="small muted">산 가격·판 가격·수량을 적으면 세금과 수수료를 빼고 남는 돈을 계산해요.</p>`;
+  const buy=b*q*r,sell=s*q*r,fb=buy*fee,fs=sell*fee,tx=sell*tax,gain=sell-buy-fb-fs-tx,cgt=us?Math.max(0,gain-2500000)*.22:0,net=gain-cgt;
+  const line=(l,v,c='',sm='')=>`<div><span class="small ${sm||'muted'}">${l}</span><b class="num ${c}">${v}</b></div>`;
+  return `<div class="icres">${line('실제로 남는 돈',`${net>0?'+':''}${wn(net)}원`,sign(net),'')}<span class="small num ${sign(net)}">실제 수익률 ${pctT(net/buy*100)} · 세금·수수료 빼기 전 ${pctT((sell/buy-1)*100)}</span>
+   <div class="icgrid num">${line('산 금액',wn(buy)+'원')}${line('판 금액',wn(sell)+'원')}${line('사고팔 때 수수료',wn(fb+fs)+'원')}${us?line('해외주식 양도세 (예상)',wn(cgt)+'원'):line('증권거래세',wn(tx)+'원')}</div></div>
+   <p class="small muted" style="margin-top:8px">${us?`미국 주식은 한 해 동안 번 돈(손실과 합친 금액)에서 250만 원을 빼고 22%를 다음 해 5월에 신고해요. 이 거래만 있다고 보고 계산했어요. 지금 환율(1달러 ${nf(r,2)}원)로 바꿨고, 환전 비용은 빠져 있어요.`:'증권거래세는 판 금액에만 붙어요. 세율은 해마다 바뀔 수 있으니 지금 세율은 증권사 앱에서 확인하세요.'}</p>`;
+}
+function icBody(){const m=S.ic.mode,cur=S.ic.cur;
+  if(m==='avg')return `<div class="icbox"><div class="small muted b">지금 갖고 있는 주식</div><div class="grid2">${icField('q1','수량','주',0)}${icField('p1','산 가격 (평균)',cur)}</div>
+    <div class="small muted b" style="margin-top:10px">더 살 주식</div><div class="grid2">${icField('q2','수량','주',0)}${icField('p2','살 가격',cur)}</div>
+    ${icField('now','지금 가격',cur,2,'적으면 본전까지 몇 % 남았는지 알려 줘요')}</div>`;
+  if(m==='ret')return `<div class="icbox"><div class="grid2">${icField('rb','산 가격',cur)}${icField('rq','수량','주',0)}</div>${icField('rs','지금(팔) 가격',cur)}</div>`;
+  const us=S.ic.tm==='us',u=us?'$':'원';
+  return `<div class="seg" role="group" aria-label="시장" style="margin-bottom:10px">${[['kr','한국 주식'],['us','미국 주식']].map(([k,l])=>`<button type="button" data-act="ictm" data-v="${k}" aria-pressed="${S.ic.tm===k}">${l}</button>`).join('')}</div>
+   <div class="icbox"><div class="grid2">${icField('tb','산 가격',u)}${icField('ts','판 가격',u)}</div>${icField('tq','수량','주',0)}
+    <div class="small muted b" style="margin-top:10px">증권사 수수료 (사고팔 때 각각)</div><div class="seg" role="group" aria-label="수수료율" style="margin-top:6px">${(us?['0.07','0.1','0.25']:['0.015','0.1','0.25']).map(v=>`<button type="button" data-act="icfee" data-v="${v}" aria-pressed="${S.ic.fee===v}">${v}%</button>`).join('')}</div>
+    ${us?'':`<div class="small muted b" style="margin-top:10px">증권거래세 (판 금액에) · 예시</div><div class="seg" role="group" aria-label="증권거래세율" style="margin-top:6px">${['0.15','0.20'].map(v=>`<button type="button" data-act="ictax" data-v="${v}" aria-pressed="${S.ic.tax===v}">${v}%</button>`).join('')}</div>`}</div>`;
+}
+function icSheet(sel){
+  const keep=!$('#sheet').hidden&&$('#sheet-t')&&$('#sheet-t').textContent==='투자 계산기'?$('#sheet .sheet').scrollTop:0,lf=keep?S._iclf:lastFocus;S._iclf=lf;
+  openSheet('투자 계산기',`<div class="seg fxmode" role="group" aria-label="계산기 고르기">${ICM.map(([k,l])=>`<button type="button" data-act="icmode" data-v="${k}" aria-pressed="${S.ic.mode===k}">${l}</button>`).join('')}</div>
+   ${S.ic.mode!=='tax'?`<div class="row" style="gap:6px;margin-top:10px"><span class="small muted">단위</span>${['원','$'].map(u=>`<button type="button" class="chip" data-act="iccur" data-v="${u}" aria-pressed="${S.ic.cur===u}" style="min-height:var(--sm)">${u==='원'?'원 (한국)':'$ (미국)'}</button>`).join('')}</div>`:''}
+   <div style="margin-top:10px">${icBody()}</div><div id="ic-res" aria-live="polite" style="margin-top:12px">${icRes()}</div>
+   <p class="small muted" style="margin-top:12px">계산 결과는 참고용이에요. 투자 추천이 아니에요.</p>`);
+  lastFocus=lf;const sh=$('#sheet .sheet');if(keep)sh.scrollTop=keep;const x=sel&&sh.querySelector(sel);if(x)x.focus({preventScroll:true});
+}
+function calcMenu(){openSheet('계산기',`<div class="cmenu">${[['fxopen','calc','환율 계산기','달러·엔·유로 바꾸기, 미국 주식 원화 금액'],['icavg','book','평균단가 (물타기)','더 사면 평균단가가 얼마가 되는지'],['icret','mkt','수익률·목표가','몇 % 오르면 얼마 버는지'],['ictaxo','pulse','세금·수수료','팔 때 실제로 남는 돈']].map(([a,i,t,d])=>`<button type="button" class="cm" data-act="${a}"><span class="sigic" aria-hidden="true">${ic(i,20)}</span><span><b>${t}</b><span class="small muted">${d}</span></span>${ic('chev',18)}</button>`).join('')}</div>`)}
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='sq'){S.sq=t.value;$('#sres').innerHTML=searchBody(t.value)}
+  else if(t.dataset&&t.dataset.ic){S.ic[t.dataset.ic]=liveFmt(t,+t.dataset.dec);$('#ic-res').innerHTML=icRes()}
+  else if(t.id==='pf-q'||t.id==='pf-p'||t.id==='pf-fx'){const v=liveFmt(t,t.id==='pf-q'?0:2);S.pf[{'pf-q':'q','pf-p':'p','pf-fx':'fx'}[t.id]]=v}});
+document.addEventListener('change',e=>{if(e.target.id==='pf-c'){S.pf.c=e.target.value;const s=STOCK[S.pf.c];S.pf.p=s.m==='us'?nf(s.p,2):nf(s.p);portSheet('#pf-c')}});
 
 /* ───────────── 조건 알림: 저장한 조건에 새로 맞는 종목이 생기면 ───────────── */
 const MKTN={all:'한국+미국',kr:'한국',us:'미국'};
@@ -1629,9 +1847,10 @@ const HERO_ART=`<svg class="art" viewBox="0 0 300 150" aria-hidden="true">
 function viewHome(){
   const cards=S.my.slice(0,4).map(id=>{const i=INST[id];return `<button type="button" class="item" data-act="inst" data-id="${id}"><div class="muted small">${esc(i.name)}</div><div class="b num" style="font-size:1.15rem">${esc(fmtInst(i))}</div><div class="row between"><span class="small b num ${sign(i.ch)}">${chTxt(i.ch)}</span>${spark(SER[id],56,22)}</div></button>`}).join('');
   const day=TERMS[(new Date().getDate())%TERMS.length];
-  return `<section class="hero">${HERO_ART}<div class="row top"><span class="brandmark">주식 길잡이</span><span class="row" style="gap:2px"><button type="button" class="icon-btn" data-act="fxopen" aria-label="환율 계산기">${ic('calc')}</button><button type="button" class="icon-btn" data-act="settings" aria-label="설정">${ic('gear')}</button></span></div>
-  <h1>오늘의 증시</h1><span class="date">12월 18일 금요일 · 장 마감</span>
+  return `<section class="hero">${HERO_ART}<div class="row top"><span class="brandmark">주식 길잡이</span><span class="row" style="gap:0"><button type="button" class="icon-btn" data-act="search" aria-label="종목 검색">${ic('find')}</button><button type="button" class="icon-btn" data-act="calcmenu" aria-label="계산기">${ic('calc')}</button><button type="button" class="icon-btn" data-act="settings" aria-label="설정">${ic('gear')}</button></span></div>
+  <h1>오늘의 증시</h1><span class="date">12월 18일 금요일 장 마감 기준</span>${mktBadges()}
   <div class="grid2">${cards}</div></section>
+  ${pfCard()}
   <div class="cols">${briefCard()}
   ${watchCard()}
   <div class="card"><div class="row between"><h2 style="margin:0">초보자 추천 조건</h2><button type="button" class="btn sm ghost" data-act="tab" data-tab="find">전체 보기</button></div>
@@ -1663,7 +1882,7 @@ function viewFind(){
   if(S.fv==='results')return viewResults();
   const n=fullCount();
   const active=S.preset?PRESETS.find(p=>p.id===S.preset):null;
-  return `<h1>종목 찾기</h1><p class="muted">조건을 고르면 맞는 회사를 찾아줘요. 밑줄 친 말을 누르면 뜻이 나와요.</p>
+  return `<h1>종목 찾기</h1><button type="button" class="sfield" data-act="search">${ic('find',20)}<span>종목 이름·코드·초성으로 찾기</span></button><p class="muted" style="margin-top:10px">조건을 고르면 맞는 회사를 찾아줘요. 밑줄 친 말을 누르면 뜻이 나와요.</p>
   <div class="seg" style="margin-top:12px" role="group" aria-label="시장 선택">${[['all','전체'],['kr','한국'],['us','미국']].map(m=>`<button type="button" data-act="mkt" data-m="${m[0]}" aria-pressed="${S.mkt===m[0]}">${m[1]}</button>`).join('')}</div>
   <h2 style="margin-top:20px">추천 조건으로 시작하기</h2>
   <div class="hscroll">${PRESETS.map(p=>`<button type="button" class="preset" data-act="preset" data-id="${p.id}" aria-pressed="${S.preset===p.id}"><span class="row wrap"><span class="tag ${p.lv==='입문'?'':'grey'}">${p.lv}</span>${p.kr?'<span class="tag kr">한국 전용</span>':''}</span><b>${esc(p.name)}</b><span class="small muted">${esc(p.desc)}</span><span class="small">${p.r.map(([id,oi])=>esc(COND[id].label)).join(' · ')}</span></button>`).join('')}</div>
@@ -1715,6 +1934,7 @@ function viewStock(){
   <div class="card"><h2>기본 정보</h2><div class="grid2">${info.map(([id,l,v])=>`<div class="box" style="margin:0"><div class="small">${T(id,l)}</div><div class="b num">${esc(v)}</div></div>`).join('')}</div></div>
   </div>
   <button type="button" class="btn pri lg" style="margin-top:14px" data-act="newalert" data-t="s:${s.c}">${ic('bell',20)} 이 종목 가격 알림 받기</button>
+  <button type="button" class="btn lg" style="margin-top:8px" data-act="pfadd" data-c="${s.c}">${ic('book',20)} 내 주식에 기록</button>
   <p class="small muted" style="margin-top:12px">조건 충족 여부는 투자 추천이 아니에요. 회사 뉴스와 공시도 함께 확인하세요.</p>`;
 }
 
@@ -2048,7 +2268,25 @@ document.addEventListener('click',e=>{
    case 'results':S.fv='results';render();scrollTo(0,0);break;
    case 'fv':S.fv=d.v;render();scrollTo(0,0);break;
    case 'partial':S.partial=!S.partial;render(true);break;
-   case 'stock':S.code=d.c;S.fv='detail';render();scrollTo(0,0);break;
+   case 'stock':S.code=d.c;S.fv='detail';pushRecent(d.c);render();scrollTo(0,0);break;
+   case 'search':S.sq='';searchSheet();break;
+   case 'gostock':closeSheet();S.tab='find';S.inst=null;S.code=d.c;S.fv='detail';pushRecent(d.c);render();scrollTo(0,0);break;
+   case 'mkthours':mktSheet();break;
+   case 'port':S.pf={edit:null};portSheet();break;
+   case 'pfnew':pfOpen('new');portSheet('#pf-c');break;
+   case 'pfadd':pfOpen('new',d.c);portSheet('#pf-q');break;
+   case 'pfedit':pfOpen(d.id);portSheet('#pf-q');$('#sheet .sheet').scrollTop=0;break;
+   case 'pfcancel':S.pf={edit:null};portSheet();break;
+   case 'pfsave':if(pfSave())portSheet();break;
+   case 'pfdel':if(confirm('이 기록을 지울까요?')){S.port=S.port.filter(x=>x.id!==S.pf.edit);S.pf={edit:null};save();toast('기록을 지웠어요');portSheet()}break;
+   case 'pfavg':{const x=S.port.find(y=>y.id===d.id),s=STOCK[x.c],us=s.m==='us';Object.assign(S.ic,{mode:'avg',cur:us?'$':'원',q1:nf(x.q),p1:us?nf(x.p,2):nf(x.p),q2:'',p2:us?nf(s.p,2):nf(s.p),now:us?nf(s.p,2):nf(s.p)});save();icSheet('#ic-q2');break}
+   case 'calcmenu':calcMenu();break;
+   case 'icavg':case 'icret':case 'ictaxo':S.ic.mode={icavg:'avg',icret:'ret',ictaxo:'tax'}[a];icSheet();break;
+   case 'icmode':S.ic.mode=d.v;save();icSheet(`[data-act=icmode][data-v="${d.v}"]`);break;
+   case 'iccur':S.ic.cur=d.v;save();icSheet(`[data-act=iccur][data-v="${d.v}"]`);break;
+   case 'ictm':S.ic.tm=d.v;S.ic.fee=d.v==='us'?'0.07':'0.015';save();icSheet(`[data-act=ictm][data-v="${d.v}"]`);break;
+   case 'icfee':S.ic.fee=d.v;save();icSheet(`[data-act=icfee][data-v="${d.v}"]`);break;
+   case 'ictax':S.ic.tax=d.v;save();icSheet(`[data-act=ictax][data-v="${d.v}"]`);break;
    case 'period':S.period=d.p;render(true);break;
    case 'itog':{const k=d.k,key={candle:'icandle',bb:'ibb',rsi:'irsi',ev:'iev'}[k];if(!key)break;const cur=k==='bb'?!!S.ibb:S[key]!==false;S[key]=!cur;render(true);const x=document.querySelector(`[data-act=itog][data-k="${k}"]`);if(x)x.focus({preventScroll:true});break}
    case 'fxopen':{if(d.c&&FXI[d.c]){S.fx.mode='two';S.fx.from=d.c;S.fx.to='KRW';S.fx.amt=d.c==='JPY'?'10,000':'100'}S.fx.pick=null;fxSheet();break}
