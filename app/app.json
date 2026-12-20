@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "주식 길잡이",
+    "slug": "jusik-gilljabi",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#00463c",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.allback.jusikgilljabi"
+    },
+    "android": {
+      "package": "com.allback.jusikgilljabi",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#00463c",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "color": "#00463c"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#00463c",
+          "dark": {
+            "backgroundColor": "#0a3a31"
+          }
+        }
+      ]
+    ]
+  }
+}

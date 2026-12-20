@@ -1,0 +1,187 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, BackHandler, Linking, PixelRatio, Platform, StyleSheet } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { WebView } from 'react-native-webview';
+import * as Notifications from 'expo-notifications';
+import PAGE from './page';
+
+// 화면(index.html)은 앱 안에 들어 있어요. 저장소(localStorage)가 유지되도록 주소를 하나로 고정해요.
+const BASE_URL = 'https://app.jusik-gilljabi.local/';
+const CHANNEL = 'default';
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
+let permAsked = null;
+async function canNotify() {
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync(CHANNEL, {
+      name: '주식 길잡이 알림',
+      importance: Notifications.AndroidImportance.HIGH,
+    });
+  }
+  const cur = await Notifications.getPermissionsAsync();
+  if (cur.granted) return true;
+  if (!permAsked) permAsked = Notifications.requestPermissionsAsync();
+  return (await permAsked).granted;
+}
+
+const nowNotify = async (title, body) => {
+  if (!(await canNotify())) return;
+  await Notifications.scheduleNotificationAsync({ content: { title, body }, trigger: null });
+};
+
+// 같은 앞글자(prefix)로 예약한 알림을 새 목록(want)과 맞춰요.
+async function syncScheduled(prefix, want) {
+  const all = await Notifications.getAllScheduledNotificationsAsync();
+  const keep = new Set(want.map((w) => w.identifier));
+  for (const n of all) {
+    if (n.identifier.startsWith(prefix) && !keep.has(n.identifier)) {
+      await Notifications.cancelScheduledNotificationAsync(n.identifier);
+    }
+  }
+  if (!want.length || !(await canNotify())) return;
+  const have = new Set(all.map((n) => n.identifier));
+  for (const w of want) if (!have.has(w.identifier)) await Notifications.scheduleNotificationAsync(w);
+}
+
+function syncReminders(items) {
+  const now = Date.now();
+  const want = (Array.isArray(items) ? items : [])
+    .filter((it) => it && typeof it.id === 'string' && Date.parse(it.at) > now + 5000)
+    .map((it) => ({
+      identifier: `rem-${it.id}-${Date.parse(it.at)}`,
+      content: { title: '30분 뒤 발표돼요', body: String(it.title || '경제 일정') },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: Date.parse(it.at), channelId: CHANNEL },
+    }));
+  return syncScheduled('rem-', want);
+}
+
+function syncBrief(m) {
+  const want = [];
+  const hm = (t) => String(t || '').split(':').map(Number);
+  if (m.am && m.am.on) {
+    const [hour, minute] = hm(m.am.time);
+    want.push({
+      identifier: `brief-am-${hour}-${minute}`,
+      content: { title: '아침 브리핑', body: '오늘 증시 3줄 요약을 확인해 보세요.' },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: CHANNEL },
+    });
+  }
+  if (m.pm && m.pm.on) {
+    const [hour, minute] = hm(m.pm.time);
+    // 1=일요일 … 7=토요일. 평일(월~금)만 보내요.
+    for (const weekday of m.pm.weekdaysOnly ? [2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7]) {
+      want.push({
+        identifier: `brief-pm-${weekday}-${hour}-${minute}`,
+        content: { title: '마감 브리핑', body: '오늘 증시가 어떻게 끝났는지 3줄로 정리했어요.' },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday, hour, minute, channelId: CHANNEL },
+      });
+    }
+  }
+  return syncScheduled('brief-', want);
+}
+
+// 뒤로 가기: 열린 시트를 닫고, 첫 화면이 아니면 첫 화면으로, 첫 화면이면 앱을 닫아요.
+const BACK_JS = `(function(){try{
+  var sh=document.getElementById('sheet');
+  if(sh&&!sh.hidden){var c=sh.querySelector('[data-act=close]');if(c){c.click();return}}
+  var bk=document.querySelector('main .back');if(bk){bk.click();return}
+  var home=document.querySelector('.tabs [data-tab=home]');
+  if(home&&home.getAttribute('aria-current')!=='page'){home.click();scrollTo(0,0);return}
+  window.ReactNativeWebView.postMessage(JSON.stringify({type:'back:exit'}));
+}catch(e){window.ReactNativeWebView.postMessage(JSON.stringify({type:'back:exit'}))}})();true;`;
+
+function isDark(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return true;
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return 0.299 * r + 0.587 * g + 0.114 * b < 150;
+}
+
+export default function App() {
+  const web = useRef(null);
+  const [bar, setBar] = useState('#00463c');
+  const [bottom, setBottom] = useState('#ffffff');
+
+  const sendFontScale = useCallback(() => {
+    const value = PixelRatio.getFontScale();
+    web.current?.injectJavaScript(
+      `window.dispatchEvent(new MessageEvent('message',{data:${JSON.stringify(JSON.stringify({ type: 'os:fontScale', value }))}}));true;`
+    );
+  }, []);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && sendFontScale());
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      web.current?.injectJavaScript(BACK_JS);
+      return true;
+    });
+    return () => { sub.remove(); back.remove(); };
+  }, [sendFontScale]);
+
+  const onMessage = useCallback((e) => {
+    let m;
+    try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
+    if (!m || typeof m.type !== 'string') return;
+    switch (m.type) {
+      case 'ready': sendFontScale(); break;
+      case 'ui:sync':
+        if (typeof m.bar === 'string') setBar(m.bar);
+        setBottom(m.mode === 'dark' ? '#141d1a' : '#ffffff');
+        break;
+      case 'alert:fired':
+      case 'condalert:fired':
+        nowNotify(String(m.title || '주식 길잡이'), String(m.body || '')).catch(() => {});
+        break;
+      case 'reminders:sync': syncReminders(m.items).catch(() => {}); break;
+      case 'brief:sync': syncBrief(m).catch(() => {}); break;
+      case 'back:exit': BackHandler.exitApp(); break;
+      default: break; // alerts:sync, condalerts:sync, watch:sync 는 서버를 붙일 때 써요.
+    }
+  }, [sendFontScale]);
+
+  // 앱 밖 주소(공시 원문 등)는 휴대폰 브라우저로 열어요.
+  const onNav = useCallback((req) => {
+    const u = req.url || '';
+    if (u.startsWith(BASE_URL) || u.startsWith('about:') || u.startsWith('data:') || u.startsWith('https://fonts.')) return true;
+    Linking.openURL(u).catch(() => {});
+    return false;
+  }, []);
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={[styles.fill, { backgroundColor: bar }]} edges={['top', 'left', 'right']}>
+        <StatusBar style={isDark(bar) ? 'light' : 'dark'} />
+        <SafeAreaView style={[styles.fill, { backgroundColor: bottom }]} edges={['bottom']}>
+          <WebView
+            ref={web}
+            style={styles.fill}
+            source={{ html: PAGE, baseUrl: BASE_URL }}
+            originWhitelist={['*']}
+            onMessage={onMessage}
+            onShouldStartLoadWithRequest={onNav}
+            textZoom={100}
+            domStorageEnabled
+            javaScriptEnabled
+            setBuiltInZoomControls={false}
+            overScrollMode="never"
+            bounces={false}
+            allowsBackForwardNavigationGestures={false}
+            setSupportMultipleWindows={false}
+          />
+        </SafeAreaView>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({ fill: { flex: 1 } });
