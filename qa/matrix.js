@@ -20,6 +20,7 @@ const URL='file://'+require('path').resolve(__dirname,'../index.html');
   ['isssheet',async p=>{await p.click('.iss >> nth=0')}],
   ['settings',async p=>{await p.click('[data-act=settings]')}],
   ['sigsheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');await p.click('[data-act=sig]')}],
+  ['dchart',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');await p.click('[data-act=dchart]')}],
   ['alertcond',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=cond]')}],
   ['casheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('.preset >> nth=1');await p.click('[data-act=newca]')}],
   ['watchpicker',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=news]');await p.click('[data-act=watchpick]')}],
