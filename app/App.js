@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, BackHandler, Linking, PixelRatio, Platform, StyleSheet } from 'react-native';
+import { AppState, BackHandler, Linking, PixelRatio, Platform, Share, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
@@ -156,6 +156,9 @@ export default function App() {
       case 'reminders:sync': syncReminders(m.items).catch(() => {}); break;
       case 'brief:sync': syncBrief(m).catch(() => {}); break;
       case 'back:exit': BackHandler.exitApp(); break;
+      case 'backup:share': // 내 기록 옮기기: 카카오톡·메모·드라이브 등으로 공유
+        Share.share({ message: String(m.text || ''), title: String(m.title || '주식 길잡이 기록') }).catch(() => {});
+        break;
       default: break; // alerts:sync, condalerts:sync, watch:sync 는 서버를 붙일 때 써요.
     }
   }, [sendFontScale]);

@@ -268,6 +268,30 @@ input,select{font:inherit;font-size:max(16px,1rem);width:100%;min-height:var(--l
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* 관심 종목·처음 안내·백업·비교 */
+.wlist{margin-top:6px}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 2px;text-align:left;min-height:var(--lg)}
+.wlist .wrow:last-child{border-bottom:0}
+.wn{display:flex;flex-direction:column;line-height:1.35;min-width:0}.wv{display:flex;flex-direction:column;align-items:flex-end;text-align:right;line-height:1.35}
+.ws-w{color:var(--warn);font-weight:700}
+.wrow:has(.wed){grid-template-columns:minmax(0,1fr) auto auto}
+.wed{display:flex;gap:2px}.icon-btn.sm{min-width:var(--sm);min-height:var(--sm);border-radius:10px;background:var(--soft);font-size:.8rem}.icon-btn.sm:disabled{opacity:.35}
+.onbdots{display:flex;gap:6px;justify-content:center;margin:0 0 12px}.onbdots i{width:8px;height:8px;border-radius:4px;background:var(--line)}.onbdots i.on{width:22px;background:var(--acc)}.onbdots i.done{background:var(--acc);opacity:.5}
+.onbhero{padding:18px}.onbt{color:#fff;font-size:clamp(1.5rem,6.5vw,1.875rem);font-weight:800;line-height:1.3;margin-top:4px;letter-spacing:-.02em}
+.onbl{display:flex;flex-direction:column;gap:10px;margin-top:14px}.onbi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:var(--soft);border-radius:16px;padding:12px 14px}.onbi>span:last-child{display:flex;flex-direction:column;gap:2px}
+.onbp{display:grid;gap:8px;margin-top:14px}.onbc{display:flex;flex-direction:column;gap:2px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;min-height:var(--lg)}.onbc b{font-size:1.0625rem}
+.onbc[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}
+.bkr{padding:8px 0;border-top:1px solid var(--line)}.bkr:first-of-type{margin-top:6px}
+.bkwarn{background:var(--warnbg)}.bkwarn b{color:var(--warn)}
+.bkta{width:100%;min-height:5.5rem;margin-top:8px;font:inherit;font-size:.8125rem;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);color:var(--ink);resize:vertical;word-break:break-all}
+.sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+label.btn{margin:0;font-size:1rem}
+.cmh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cmsel{display:flex;flex-direction:column;gap:4px;margin:0;font-weight:400;background:var(--soft);border-radius:14px;padding:10px}.cmsel select{font-weight:700;min-height:var(--md);padding:0 8px}
+.cmt{margin-top:10px;border-radius:16px;background:var(--card);border:1px solid var(--line);padding:2px 12px}
+.cmr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.cmr:last-child{border-bottom:0}
+.cmr>b:last-child{text-align:right}.cml{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:.875rem;font-weight:600}
+.cw{color:var(--ok)}
+.chart svg.cmc{height:clamp(8rem,38vw,12rem)}
 /* 검색·장부·계산기·장 열림 */
 .mstat{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:10px;border:0;background:none;padding:0;color:var(--lime);text-align:left;min-height:var(--md)}
 .mrow{display:inline-flex;align-items:center;gap:8px;font-size:.8125rem;font-weight:700}.mrow.sub{opacity:.85;font-weight:500}
@@ -911,6 +935,7 @@ function load(){
    watch:Array.isArray(d.watch)?[...new Set(d.watch.filter(c=>typeof c==='string'&&STOCK[c]))].slice(0,30):DEF_WATCH.slice(),
    itypes:Object.fromEntries(ITYPES.map(([k])=>[k,d.itypes&&typeof d.itypes[k]==='boolean'?d.itypes[k]:true])),
    brief:{am:!!(d.brief&&d.brief.am===true),pm:!!(d.brief&&d.brief.pm===true)},
+   onb:d.onb===true,bkAt:typeof d.bkAt==='string'&&!isNaN(Date.parse(d.bkAt))?d.bkAt:null,
    recent:Array.isArray(d.recent)?[...new Set(d.recent.filter(c=>typeof c==='string'&&STOCK[c]))].slice(0,8):[],
    port:Array.isArray(d.port)?d.port.filter(x=>x&&typeof x.id==='string'&&STOCK[x.c]&&Number.isInteger(x.q)&&x.q>0&&x.q<1e9&&Number.isFinite(x.p)&&x.p>0).slice(0,50).map(x=>({id:x.id.slice(0,40),c:x.c,q:x.q,p:x.p,fx:STOCK[x.c].m==='us'?(Number.isFinite(x.fx)&&x.fx>100?x.fx:1342.5):null})):[],
    ic:(()=>{const x=d.ic&&typeof d.ic==='object'?d.ic:{},D={mode:'avg',cur:'원',q1:'10',p1:'80,000',q2:'5',p2:'70,000',now:'70,000',rb:'70,000',rq:'10',rs:'77,000',tm:'kr',tb:'70,000',ts:'77,000',tq:'10',fee:'0.015',tax:'0.20'},o={};
@@ -924,7 +949,7 @@ function load(){
 }
 function validCond(x){return Array.isArray(x)&&!!COND[x[0]]&&Number.isInteger(x[1])&&x[1]>=0&&x[1]<COND[x[0]].o.length}
 function validTarget(t){return typeof t==='string'&&(INST[t]||(t.startsWith('s:')&&STOCK[t.slice(2)]))}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({conds:S.conds,my:S.my,alerts:S.alerts,rem:S.rem,mkt:S.mkt,font:S.font,fontSet:S.fontSet,auto:S.auto,theme:S.theme,pal:S.pal,sim:S.sim,watch:S.watch,itypes:S.itypes,brief:S.brief,calerts:S.calerts,dma:S.dma,recent:S.recent,port:S.port,ic:S.ic,fx:{from:S.fx.from,to:S.fx.to,amt:S.fx.amt,mode:S.fx.mode,pref:S.fx.pref,kamt:S.fx.kamt,sc:S.fx.sc,qty:S.fx.qty}}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({conds:S.conds,my:S.my,alerts:S.alerts,rem:S.rem,mkt:S.mkt,font:S.font,fontSet:S.fontSet,auto:S.auto,theme:S.theme,pal:S.pal,sim:S.sim,watch:S.watch,itypes:S.itypes,brief:S.brief,calerts:S.calerts,dma:S.dma,onb:S.onb,bkAt:S.bkAt,recent:S.recent,port:S.port,ic:S.ic,fx:{from:S.fx.from,to:S.fx.to,amt:S.fx.amt,mode:S.fx.mode,pref:S.fx.pref,kamt:S.fx.kamt,sc:S.fx.sc,qty:S.fx.qty}}))}catch(e){}}
 function syncCA(){native({type:'condalerts:sync',checkAt:{kr:'16:30',us:'07:00'},items:S.calerts.map(a=>({id:a.id,name:a.name,mkt:a.mkt,conds:a.conds,on:a.on,out:a.out,last:a.last}))})}
 function syncWatch(){native({type:'watch:sync',codes:S.watch,types:S.itypes})}
 function syncBrief(){native({type:'brief:sync',am:{on:S.brief.am,time:'07:30'},pm:{on:S.brief.pm,time:'16:00',weekdaysOnly:true}})}
@@ -1776,6 +1801,124 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.id==='pf-q'||t.id==='pf-p'||t.id==='pf-fx'){const v=liveFmt(t,t.id==='pf-q'?0:2);S.pf[{'pf-q':'q','pf-p':'p','pf-fx':'fx'}[t.id]]=v}});
 document.addEventListener('change',e=>{if(e.target.id==='pf-c'){S.pf.c=e.target.value;const s=STOCK[S.pf.c];S.pf.p=s.m==='us'?nf(s.p,2):nf(s.p);portSheet('#pf-c')}});
 
+/* ───────────── 관심 종목 시세 ───────────── */
+/* 줄마다 오늘 눈여겨볼 신호 하나: 최근 크로스 > 과열·침체 > 52주 신고가 > 과열·침체 가까움 > 배당 > 20일선 */
+function watchSig(s){const g=sigOf(s.c),r=Math.round(g.rsi),x=g.sh;
+  if(x.last&&x.last.ago<=5)return [x.last.type==='golden'?'ok-t':'no-t',`${agoTxt(x.last.ago)} ${x.last.type==='golden'?'골든크로스':'데드크로스'}`];
+  if(r>=70)return ['ws-w',`RSI ${r} · 과열`];if(r<=30)return ['ws-w',`RSI ${r} · 침체`];
+  if(g.p>=g.hi)return ['ok-t','52주 신고가'];
+  if(r>=65)return ['',`RSI ${r} · 과열 가까워요`];if(r<=35)return ['',`RSI ${r} · 침체 가까워요`];
+  if(s.div>=3)return ['',`배당 ${nf(s.div,1)}%`];
+  return ['',`${s.sec} · 20일선 ${g.p>g.ma20?'위':'아래'}`]}
+function wRow(c,edit,i,n){const s=STOCK[c],[cl,t]=watchSig(s);
+  const body=`<span class="wn"><b>${esc(s.n)}</b><span class="small ${cl||'muted'}">${esc(t)}</span></span><span class="num wv"><b>${esc(fmtStock(s))}</b><span class="small ${sign(s.ch)}">${chTxt(s.ch)}</span></span>`;
+  return edit?`<div class="wrow">${body}<span class="wed"><button type="button" class="icon-btn sm" data-act="wmv" data-c="${c}" data-d="-1" aria-label="${esc(s.n)} 위로" ${i?'':'disabled'}>▲</button><button type="button" class="icon-btn sm" data-act="wmv" data-c="${c}" data-d="1" aria-label="${esc(s.n)} 아래로" ${i<n-1?'':'disabled'}>▼</button><button type="button" class="icon-btn sm" data-act="wdel" data-c="${c}" aria-label="${esc(s.n)} 관심 종목에서 빼기">${ic('x',16)}</button></span></div>`
+    :`<button type="button" class="wrow" data-act="gostock" data-c="${c}">${body}</button>`}
+function watchSheet(sel){
+  const keep=!$('#sheet').hidden&&$('#sheet-t')&&$('#sheet-t').textContent.startsWith('관심 종목')?$('#sheet .sheet').scrollTop:0,lf=keep?S._wlf:lastFocus;S._wlf=lf;
+  const ed=!!S.wedit,m=ed?'all':(S.wm||'all'),list=S.watch.filter(c=>STOCK[c]&&(m==='all'||STOCK[c].m===m));
+  openSheet(`관심 종목 ${S.watch.length}`,`<div class="row" style="gap:8px">${ed?'':`<div class="seg" role="group" aria-label="시장" style="flex:1">${[['all','전체'],['kr','한국'],['us','미국']].map(([k,l])=>`<button type="button" data-act="wmk" data-v="${k}" aria-pressed="${m===k}">${l}</button>`).join('')}</div>`}<button type="button" class="btn sm ${ed?'pri':'ghost'}" data-act="wedit" style="${ed?'margin-left:auto':''}">${ed?'다 했어요':'편집'}</button></div>
+   <div class="wlist">${list.map((c,i)=>wRow(c,ed,i,list.length)).join('')||`<div class="empty">${S.watch.length?'이 시장의 관심 종목이 없어요.':'아직 관심 종목이 없어요.'}</div>`}</div>
+   <button type="button" class="btn lg" style="margin-top:12px" data-act="watchpick">${ic('plus',20)} 관심 종목 고르기</button>
+   <p class="small muted" style="margin-top:10px">${ed?'▲▼로 순서를 바꾸고 ×로 뺄 수 있어요. 순서는 홈에도 그대로 나와요.':'줄마다 오늘 눈여겨볼 신호 하나를 보여 줘요. 누르면 종목 화면으로 가요.'} 샘플 시세예요.</p>`);
+  lastFocus=lf;const sh=$('#sheet .sheet');if(keep)sh.scrollTop=keep;const x=sel&&sh.querySelector(sel);if(x)x.focus({preventScroll:true});
+}
+
+/* ───────────── 처음 시작 안내 ───────────── */
+const ONB=[{k:'divi',t:'💰 꾸준히 배당 받고 싶어요',d:'배당주 조건 · 은행·통신 종목',w:['000060','000100']},{k:'grow',t:'🌱 크는 회사를 찾고 싶어요',d:'쑥쑥 크는 회사 조건 · 반도체·방산',w:['000010','000120']},{k:'big',t:'🛡️ 덜 흔들리는 게 좋아요',d:'튼튼한 대형주 조건 · 자동차·IT',w:['000070','000140']},{k:'us',t:'🇺🇸 미국 주식도 볼래요',d:'미국 종목 · 환율 계산기',w:['NWTK','BPKS']}];
+function onbSheet(step,sel){
+  S._onb=S._onb||{pick:[]};S._onb.step=step;const o=S._onb,dots=`<div class="onbdots" aria-label="${step} / 3 단계">${[1,2,3].map(i=>`<i class="${i===step?'on':i<step?'done':''}"></i>`).join('')}</div>`;
+  let body;
+  if(step===1)body=`<div class="fxhero onbhero"><div class="fxmlab">반가워요</div><div class="onbt">주식 길잡이는<br>이런 앱이에요</div></div>
+    <div class="onbl">${[['find','사고파는 앱이 아니에요','오늘 증시를 쉽게 요약하고, 조건에 맞는 종목을 찾아 줘요. 실제 주문은 증권사 앱에서 해요.'],['book','모르는 말은 밑줄을 눌러요','쉬운 설명과 예시가 바로 나와요. 용어집에서 모아 볼 수도 있어요.'],['pulse','시세는 샘플이에요','연습하듯 편하게 둘러보세요. 투자 추천도 아니에요.']].map(([i,t,d])=>`<div class="onbi"><span class="sigic" aria-hidden="true">${ic(i,20)}</span><span><b>${t}</b><span class="small muted">${d}</span></span></div>`).join('')}</div>
+    <button type="button" class="btn pri lg" style="margin-top:14px" data-act="onbgo" data-s="2">다음</button>`;
+  else if(step===2)body=`<div class="fxhero onbhero"><div class="fxmlab">2 / 3</div><div class="onbt">어떤 주식이<br>궁금하세요?</div><div class="small" style="color:#fff;opacity:.85;margin-top:4px">여러 개 골라도 돼요. 추천 조건과 관심 종목을 맞춰 드려요.</div></div>
+    <div class="onbp" role="group" aria-label="관심사 고르기">${ONB.map(x=>`<button type="button" class="onbc" data-act="onbpick" data-k="${x.k}" aria-pressed="${o.pick.includes(x.k)}"><b>${x.t}</b><span class="small muted">${x.d}</span></button>`).join('')}</div>
+    <button type="button" class="btn pri lg" style="margin-top:14px" data-act="onbgo" data-s="3">${o.pick.length?'다음':'고르지 않고 다음'}</button>`;
+  else body=`<div class="fxhero onbhero"><div class="fxmlab">3 / 3</div><div class="onbt">보기 편하게<br>맞춰 볼까요?</div></div>
+    <h3 class="sh">글자 크기</h3><div class="seg g4" role="group" aria-label="글자 크기">${FSN.map((l,j)=>`<button type="button" data-act="onbfont" data-f="${j}" aria-pressed="${S.font===j}">${l}</button>`).join('')}</div>
+    <div class="box"><b class="num">한빛반도체 78,400원 <span class="up">▲ 2.35%</span></b><div class="small muted">글자를 키우면 버튼과 그림도 같이 커져요.</div></div>
+    <h3 class="sh">화면 모드</h3><div class="seg" role="group" aria-label="화면 모드">${[['auto','자동'],['light','밝게'],['dark','어둡게']].map(([v,l])=>`<button type="button" data-act="onbtheme" data-v="${v}" aria-pressed="${S.theme===v}">${l}</button>`).join('')}</div>
+    <button type="button" class="btn pri lg" style="margin-top:16px" data-act="onbdone">시작하기</button>`;
+  openSheet('시작하기',`${dots}${body}<button type="button" class="btn ghost" style="width:100%;margin-top:8px" data-act="onbdone" data-skip="1">${step<3?'건너뛰기':'나중에 설정에서 바꿀게요'}</button>`);
+  const x=sel&&$('#sheet .sheet').querySelector(sel);if(x)x.focus({preventScroll:true});
+}
+function onbFinish(skip){
+  const o=S._onb||{pick:[]};S.onb=true;S._onb=null;
+  if(!skip&&o.pick.length){const add=[];o.pick.forEach(k=>ONB.find(x=>x.k===k).w.forEach(c=>{if(!S.watch.includes(c))add.push(c)}));S.watch=[...S.watch,...add].slice(0,30);
+    const pk=o.pick.find(k=>k!=='us');if(pk){const p=PRESETS.find(x=>x.id===pk);S.conds=p.r.map(x=>x.slice());S.preset=p.id}
+    if(o.pick.includes('us')&&!pk)S.mkt='all';syncWatch();
+    save();closeSheet();render();toast(`관심 종목 ${add.length}개${pk?`와 "${PRESETS.find(x=>x.id===pk).name}" 조건`:''}을 준비했어요`)}
+  else{save();closeSheet();render(true)}
+}
+
+/* ───────────── 내 기록 옮기기 (백업) ───────────── */
+const BK_PRE='JGB1:';
+const bkRaw=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}};
+const bkJson=()=>JSON.stringify({app:'jusik-gilljabi',v:1,at:new Date().toISOString(),data:bkRaw()});
+const bkCode=()=>BK_PRE+btoa(unescape(encodeURIComponent(bkJson())));
+function bkParse(txt){try{txt=String(txt||'').trim();let j;if(txt.startsWith(BK_PRE))j=JSON.parse(decodeURIComponent(escape(atob(txt.slice(BK_PRE.length).replace(/\s+/g,'')))));else j=JSON.parse(txt);
+  return j&&j.app==='jusik-gilljabi'&&j.data&&typeof j.data==='object'?j:null}catch(e){return null}}
+const bkCount=d=>({port:Array.isArray(d.port)?d.port.length:0,watch:Array.isArray(d.watch)?d.watch.length:0,alerts:Array.isArray(d.alerts)?d.alerts.length:0,calerts:Array.isArray(d.calerts)?d.calerts.length:0,rem:Array.isArray(d.rem)?d.rem.length:0});
+function bkSheet(){
+  const c=bkCount({port:S.port,watch:S.watch,alerts:S.alerts,calerts:S.calerts,rem:S.rem}),at=S.bkAt?new Date(S.bkAt):null,old=!at||(Date.now()-at)>30*864e5,inc=S._bk;
+  openSheet('내 기록 옮기기',`<p class="muted" style="margin-top:0">휴대폰을 바꾸거나 앱을 지워도 기록을 살릴 수 있어요.</p>
+   <div class="card" style="margin-top:4px;box-shadow:none;background:var(--soft)"><b>지금 저장된 기록</b>
+    ${[['내 주식 장부',c.port+'종목'],['관심 종목',c.watch+'개'],['가격 알림 · 조건 알림',`${c.alerts}개 · ${c.calerts}개`],['일정 알림',c.rem+'개'],['설정 (화면색·글자 크기)','✓']].map(([a,b])=>`<div class="row between bkr"><span>${a}</span><b class="num">${b}</b></div>`).join('')}</div>
+   <div class="box ${old?'bkwarn':''}"><b>${at?`마지막 백업: ${ymd(at)}`:'마지막 백업: 아직 없어요'}</b><div class="small" style="margin-top:2px">${old?'기록은 이 휴대폰 안에만 있어요. 한 달에 한 번 내보내 두세요.':'잘 보관하고 있어요.'}</div></div>
+   <h3 class="sh">내보내기</h3>
+   <div class="row wrap" style="gap:8px"><button type="button" class="btn pri" data-act="bksave">${window.ReactNativeWebView?'공유해서 보관하기':'파일로 저장'}</button><button type="button" class="btn" data-act="bkcopy">기록 코드 복사</button></div>
+   <p class="small muted" style="margin:6px 0 0">${window.ReactNativeWebView?'카카오톡 나에게 보내기, 메모, 드라이브 등에 보관해요.':'파일(.json)을 내려받아요.'} 기록 코드는 긴 글자 묶음이에요. 메모에 붙여 두면 돼요.</p>
+   <textarea id="bk-out" class="bkta" readonly hidden aria-label="기록 코드"></textarea>
+   <h3 class="sh">불러오기</h3>
+   ${inc?`<div class="box"><b>불러올 기록 (${ymd(new Date(inc.at))} 저장)</b><div class="small" style="margin-top:4px">${(n=>`내 주식 ${n.port}종목 · 관심 종목 ${n.watch}개 · 가격 알림 ${n.alerts}개 · 조건 알림 ${n.calerts}개`)(bkCount(inc.data))}</div>
+     <div class="row wrap" style="gap:8px;margin-top:10px"><button type="button" class="btn pri" data-act="bkapply" data-m="merge">지금 기록에 합치기</button><button type="button" class="btn ghost" data-act="bkapply" data-m="replace">모두 바꾸기</button><button type="button" class="btn ghost" data-act="bkcancel">취소</button></div>
+     <p class="small muted" style="margin:8px 0 0">합치기는 지금 기록을 지우지 않고 없는 것만 더해요. 바꾸기는 지금 기록을 지우고 불러온 기록으로 바꿔요.</p></div>`
+   :`<div class="row wrap" style="gap:8px"><label class="btn" for="bk-file" style="cursor:pointer">파일에서 불러오기</label><input type="file" id="bk-file" accept=".json,.txt,application/json,text/plain" class="sr"></div>
+    <label for="bk-code" style="margin-top:12px">또는 기록 코드 붙여 넣기</label><textarea id="bk-code" class="bkta" placeholder="JGB1:로 시작하는 코드"></textarea>
+    <button type="button" class="btn" style="margin-top:8px" data-act="bkpaste">코드로 불러오기</button><p class="small" id="bk-msg" style="margin:6px 0 0;color:var(--no)"></p>`}
+   <p class="small muted" style="margin-top:12px">기록 코드와 파일에는 비밀번호나 개인 정보가 들어가지 않아요. 장부·관심 종목·알림·설정만 들어가요.</p>`);
+}
+function bkApply(mode){
+  const inc=S._bk&&S._bk.data;if(!inc)return;const cur=bkRaw();let out;
+  if(mode==='replace')out=inc;
+  else{out=Object.assign({},cur);const uni=(k,n)=>{out[k]=[...new Set([...(cur[k]||[]),...(Array.isArray(inc[k])?inc[k]:[])])].slice(0,n)};uni('watch',30);uni('recent',8);uni('rem',200);uni('my',10);
+    const byId=(k,n,key='id')=>{const have=new Set((cur[k]||[]).map(x=>x&&x[key]));out[k]=[...(cur[k]||[]),...(Array.isArray(inc[k])?inc[k]:[]).filter(x=>x&&!have.has(x[key]))].slice(0,n)};byId('alerts',100);byId('calerts',10);byId('port',50,'c')}
+  out.onb=true;out.bkAt=new Date().toISOString();
+  try{localStorage.setItem(KEY,JSON.stringify(out))}catch(e){}
+  S._bk=null;location.reload();
+}
+function bkLoadText(txt){const j=bkParse(txt);if(!j){const m=$('#bk-msg');if(m)m.textContent='기록 코드나 파일이 맞지 않아요. 주식 길잡이에서 내보낸 것만 불러올 수 있어요.';return}S._bk=j;bkSheet()}
+document.addEventListener('change',e=>{if(e.target.id==='bk-file'&&e.target.files&&e.target.files[0]){const r=new FileReader();r.onload=()=>bkLoadText(r.result);r.readAsText(e.target.files[0])}});
+
+/* ───────────── 종목 비교 ───────────── */
+const CMPM=[['per','PER','per',-1],['pbr','PBR','pbr',-1],['roe','ROE','roe',1],['opm','영업이익률','opm',1],['growth','매출 성장률','growth',1],['debt','부채비율','debt',-1],['div','배당수익률','div',1],['cap','시가총액','cap',0],['rsi','RSI (14일)','rsi',0]];
+const cmpV=(s,k)=>k==='per'?(s.per==null?'적자':nf(s.per,1)+'배'):k==='pbr'?nf(s.pbr,1)+'배':k==='cap'?won(s.cap):k==='rsi'?String(Math.round(s.rsi)):nf(s[k],1)+'%';
+function cmpWin(a,b,k,dir){if(!dir)return 0;const va=a[k],vb=b[k];if(va==null&&vb==null)return 0;if(va==null)return 2;if(vb==null)return 1;if(va===vb)return 0;return (va-vb)*dir>0?1:2}
+function cmpDefault(c){const s=STOCK[c],same=STOCKS.filter(x=>x.c!==c&&x.sec===s.sec);return (same[0]||STOCKS.filter(x=>x.c!==c&&x.m===s.m).sort((x,y)=>y.cap-x.cap)[0]).c}
+function cmpSheet(sel){
+  const C=S.cmp,A=STOCK[C.a],B=STOCK[C.b],per=[['1M','1개월',22],['3M','3개월',66],['1Y','1년',250]].find(x=>x[0]===C.per)||['3M','3개월',66],n=per[2];
+  const opt=sel0=>['kr','us'].map(m=>`<optgroup label="${m==='kr'?'한국':'미국'}">${STOCKS.filter(x=>x.m===m).map(x=>`<option value="${x.c}" ${x.c===sel0?'selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('');
+  let wa=0,wb=0;const rows=CMPM.map(([k,l,t,dir])=>{const w=cmpWin(A,B,k,dir);if(w===1)wa++;if(w===2)wb++;return `<div class="cmr"><b class="num ${w===1?'cw':''}">${esc(cmpV(A,k))}</b><span class="cml">${T(t,l)}${dir?`<span class="small muted">${dir<0?'낮을수록 좋아요':'높을수록 좋아요'}</span>`:''}</span><b class="num ${w===2?'cw':''}">${esc(cmpV(B,k))}</b></div>`}).join('');
+  /* 같은 기간 수익률 겹쳐 보기 */
+  const ra=SER['s:'+A.c].slice(-n),rb=SER['s:'+B.c].slice(-n),pa=ra.map(v=>(v/ra[0]-1)*100),pb=rb.map(v=>(v/rb[0]-1)*100),W=340,H=150;
+  let lo=Math.min(0,...pa,...pb),hi=Math.max(0,...pa,...pb);const pd2=(hi-lo)*.1||1;lo-=pd2;hi+=pd2;const X=k=>k/(n-1)*W,Y=v=>(hi-v)/(hi-lo)*H;
+  const pl=(A2,col)=>`<polyline points="${A2.map((v,k)=>X(k).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(${col})" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  const fa=pa[n-1],fb=pb[n-1];
+  openSheet('종목 비교',`<div class="cmh"><label class="cmsel"><span class="small muted">왼쪽</span><select id="cmp-a" aria-label="왼쪽 종목">${opt(A.c)}</select><span class="num small ${sign(A.ch)}">${esc(fmtStock(A))} ${chTxt(A.ch)}</span></label>
+    <label class="cmsel"><span class="small muted">오른쪽</span><select id="cmp-b" aria-label="오른쪽 종목">${opt(B.c)}</select><span class="num small ${sign(B.ch)}">${esc(fmtStock(B))} ${chTxt(B.ch)}</span></label></div>
+   <div class="cmt">${rows}</div>
+   <p class="small" style="margin:8px 0 0">초록 글씨가 그 항목에서 숫자가 더 좋은 쪽이에요. 비교한 7개 항목 중 <b>${esc(A.n)} ${wa}개</b>, <b>${esc(B.n)} ${wb}개</b>예요.</p>
+   <h3 class="sh">같은 기간 수익률</h3>
+   <div class="seg" role="group" aria-label="기간">${[['1M','1개월'],['3M','3개월'],['1Y','1년']].map(([k,l])=>`<button type="button" data-act="cmpper" data-v="${k}" aria-pressed="${per[0]===k}">${l}</button>`).join('')}</div>
+   <div class="chart" role="img" aria-label="${per[1]} 수익률: ${esc(A.n)} ${nf(fa,1)}%, ${esc(B.n)} ${nf(fb,1)}%" style="margin-top:10px"><div class="pz"><svg class="cmc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="var(--sub)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>${pl(pa,'--inv1')}${pl(pb,'--inv2')}</svg><span class="yl" style="top:${(Y(0)/H*100).toFixed(1)}%">0%</span></div></div>
+   <div class="legend"><span><i class="lg" style="border-color:var(--inv1)"></i>${esc(A.n)} <b class="num ${sign(fa)}">${fa>=0?'+':''}${nf(fa,1)}%</b></span><span><i class="lg" style="border-color:var(--inv2)"></i>${esc(B.n)} <b class="num ${sign(fb)}">${fb>=0?'+':''}${nf(fb,1)}%</b></span></div>
+   <div class="row wrap" style="gap:8px;margin-top:12px"><button type="button" class="btn sm ghost" data-act="gostock" data-c="${A.c}">${esc(A.n)} 보기${ic('chev',16)}</button><button type="button" class="btn sm ghost" data-act="gostock" data-c="${B.c}">${esc(B.n)} 보기${ic('chev',16)}</button></div>
+   <div class="box ex"><h3>꼭 알아 두세요</h3><p style="margin:0">숫자가 더 좋다고 더 좋은 회사인 건 아니에요. 업종마다 보통 수준이 달라서 같은 업종끼리 비교하는 게 좋아요. 투자 추천이 아니에요.</p></div>`);
+  const x=sel&&$('#sheet .sheet').querySelector(sel);if(x)x.focus({preventScroll:true});
+}
+document.addEventListener('change',e=>{if(e.target.id==='cmp-a'||e.target.id==='cmp-b'){const k=e.target.id==='cmp-a'?'a':'b';S.cmp[k]=e.target.value;if(S.cmp.a===S.cmp.b)S.cmp[k==='a'?'b':'a']=cmpDefault(e.target.value);cmpSheet('#'+e.target.id)}});
+
 /* ───────────── 조건 알림: 저장한 조건에 새로 맞는 종목이 생기면 ───────────── */
 const MKTN={all:'한국+미국',kr:'한국',us:'미국'};
 const caKey=(conds,mkt)=>mkt+'|'+JSON.stringify(conds);
@@ -1869,11 +2012,14 @@ function briefCard(){
    <div class="row between" style="margin-top:8px;gap:12px"><span class="small muted">매일 ${esc(B.push)}에 이 요약을 알림으로 받기</span><button type="button" class="switch" role="switch" aria-checked="${S.brief[k]}" aria-label="${B.label} 브리핑 알림" data-act="briefon" data-k="${k}"></button></div></div>`;
 }
 function watchCard(){
-  const {past,next}=issFor(S.watch);
+  const {past,next}=issFor(S.watch),seg=S.wseg==='news'?'news':'price';
   const row=x=>{const st=STOCK[x.c];return `<button type="button" class="item lrow iss" data-act="iss" data-id="${x.id}"><div class="row between" style="gap:8px"><span class="row" style="gap:6px"><span class="tag ${x.type==='disc'?'':'grey'}">${ITYPE[x.type]}</span><span class="small b">${esc(st.n)}</span></span><span class="small muted nw">${esc(issTime(x).split(' · ')[0].replace(/\s?(오전|오후|밤|새벽) .*$/,''))}</span></div><div class="b" style="margin-top:2px">${esc(x.title)}</div></button>`};
-  return `<div class="card"><div class="row between"><h2 style="margin:0">관심 종목 소식</h2><button type="button" class="btn sm ghost" data-act="tonews">전체 보기</button></div>
-   ${S.watch.length?`<div style="margin-top:4px">${[...past.slice(0,2),...next.slice(0,1)].map(row).join('')||'<p class="muted small">새 소식이 없어요.</p>'}</div>`:
-   `<p class="muted small" style="margin-top:8px">관심 종목이 없어요. 종목 화면에서 "☆ 관심"을 누르면 공시·뉴스·실적 소식을 모아서 알려 드려요.</p><button type="button" class="btn sm" data-act="watchpick">관심 종목 고르기</button>`}</div>`;
+  const list=S.watch.filter(c=>STOCK[c]);
+  return `<div class="card"><div class="row between"><h2 style="margin:0">관심 종목</h2><button type="button" class="btn sm ghost" data-act="${seg==='news'?'tonews':'watchlist'}">전체 보기</button></div>
+   ${list.length?`<div class="seg" role="group" aria-label="관심 종목 보기" style="margin-top:10px">${[['price','시세'],['news','소식']].map(([k,l])=>`<button type="button" data-act="wseg" data-v="${k}" aria-pressed="${seg===k}">${l}</button>`).join('')}</div>
+    ${seg==='news'?`<div style="margin-top:4px">${[...past.slice(0,2),...next.slice(0,1)].map(row).join('')||'<p class="muted small">새 소식이 없어요.</p>'}</div>`
+     :`<div class="wlist">${list.slice(0,4).map(c=>wRow(c,false)).join('')}</div>${list.length>4?`<button type="button" class="btn sm ghost" style="margin-top:8px" data-act="watchlist">${list.length-4}개 더 보기</button>`:''}`}`:
+   `<p class="muted small" style="margin-top:8px">관심 종목이 없어요. 종목 화면에서 "☆ 관심"을 누르면 시세와 공시·뉴스·실적 소식을 모아서 보여 드려요.</p><button type="button" class="btn sm" data-act="watchpick">관심 종목 고르기</button>`}</div>`;
 }
 
 /* ───────────── 화면: 종목 찾기 ───────────── */
@@ -1935,6 +2081,7 @@ function viewStock(){
   </div>
   <button type="button" class="btn pri lg" style="margin-top:14px" data-act="newalert" data-t="s:${s.c}">${ic('bell',20)} 이 종목 가격 알림 받기</button>
   <button type="button" class="btn lg" style="margin-top:8px" data-act="pfadd" data-c="${s.c}">${ic('book',20)} 내 주식에 기록</button>
+  <button type="button" class="btn ghost lg" style="margin-top:8px" data-act="cmp" data-c="${s.c}">다른 종목과 비교</button>
   <p class="small muted" style="margin-top:12px">조건 충족 여부는 투자 추천이 아니에요. 회사 뉴스와 공시도 함께 확인하세요.</p>`;
 }
 
@@ -2079,7 +2226,7 @@ function openSheet(title,body){
   const w=$('#sheet');w.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><div class="grab"></div><div class="sheet-head"><h2 id="sheet-t">${title}</h2><button type="button" class="icon-btn" data-act="close" aria-label="닫기">${ic('x')}</button></div>${body}</div>`;
   w.hidden=false;w.querySelector('[data-act=close]').focus();
 }
-function closeSheet(){const w=$('#sheet');w.hidden=true;w.innerHTML='';if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+function closeSheet(){if(S._onb){S.onb=true;S._onb=null;save()}const w=$('#sheet');w.hidden=true;w.innerHTML='';if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
 function termSheet(id){
   const t=TERM[id];if(!t)return;
   const rel=TERMS.filter(x=>x.cat===t.cat&&x.id!==t.id).slice(0,4);
@@ -2183,6 +2330,7 @@ function settingsSheet(){
    <h3 class="sh">화면 크기</h3>
    <div class="setrow" style="box-shadow:none;background:var(--soft)"><div class="body"><div class="b">화면 크기에 맞춰 자동 조절</div><div class="small muted">폴드를 펼치거나 태블릿에서 보면 글자·버튼·그림이 조금 더 커지고, 화면을 두 줄로 넓게 써요. 끄면 글자·버튼 크기는 어디서나 같아요.</div></div><button type="button" class="switch" role="switch" aria-checked="${S.auto}" aria-label="화면 크기에 맞춰 자동 조절" data-act="autosize"></button></div>
    <p class="small muted" style="margin-top:8px">지금 화면: ${screenKind()} · 폭 ${innerWidth}px · 기본 글자 ${Math.round(base*10)/10}px</p>
+   <h3 class="sh">내 기록</h3><button type="button" class="btn lg" data-act="backup">${ic('book',20)} 내 기록 옮기기 (백업)</button><button type="button" class="btn ghost lg" style="margin-top:8px" data-act="onbagain">처음 안내 다시 보기</button>
    <button type="button" class="btn ghost lg" style="margin-top:10px" data-act="resetlook">처음 설정으로 되돌리기</button>`);
 }
 
@@ -2269,6 +2417,31 @@ document.addEventListener('click',e=>{
    case 'fv':S.fv=d.v;render();scrollTo(0,0);break;
    case 'partial':S.partial=!S.partial;render(true);break;
    case 'stock':S.code=d.c;S.fv='detail';pushRecent(d.c);render();scrollTo(0,0);break;
+   case 'watchlist':S.wedit=false;watchSheet();break;
+   case 'wseg':S.wseg=d.v;render(true);{const x=document.querySelector(`[data-act=wseg][data-v="${d.v}"]`);if(x)x.focus({preventScroll:true})}break;
+   case 'wmk':S.wm=d.v;watchSheet(`[data-act=wmk][data-v="${d.v}"]`);break;
+   case 'wedit':S.wedit=!S.wedit;watchSheet('[data-act=wedit]');break;
+   case 'wmv':{const i=S.watch.indexOf(d.c),j=i+(+d.d);if(i>=0&&j>=0&&j<S.watch.length){[S.watch[i],S.watch[j]]=[S.watch[j],S.watch[i]];save();syncWatch()}watchSheet(`[data-act=wmv][data-c="${d.c}"][data-d="${d.d}"]`);break}
+   case 'wdel':S.watch=S.watch.filter(c=>c!==d.c);save();syncWatch();toast('관심 종목에서 뺐어요');watchSheet('[data-act=wedit]');break;
+   case 'onbgo':onbSheet(+d.s);break;
+   case 'onbpick':{const o=S._onb,i=o.pick.indexOf(d.k);if(i>=0)o.pick.splice(i,1);else o.pick.push(d.k);onbSheet(2,`[data-act=onbpick][data-k="${d.k}"]`);break}
+   case 'onbfont':S.font=+d.f;S.fontSet=true;save();render(true);onbSheet(3,`[data-act=onbfont][data-f="${d.f}"]`);break;
+   case 'onbtheme':S.theme=d.v;save();applyLook();onbSheet(3,`[data-act=onbtheme][data-v="${d.v}"]`);break;
+   case 'onbdone':onbFinish(!!d.skip);break;
+   case 'onbagain':S._onb={pick:[]};onbSheet(1);break;
+   case 'backup':S._bk=null;bkSheet();break;
+   case 'bksave':{const code=bkCode();S.bkAt=new Date().toISOString();save();
+     if(window.ReactNativeWebView)native({type:'backup:share',title:'주식 길잡이 기록',text:code});
+     else{const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([bkJson()],{type:'application/json'}));a2.download=`주식길잡이-기록-${ymd(new Date()).replace(/\./g,'')}.json`;document.body.append(a2);a2.click();a2.remove()}
+     toast('기록을 내보냈어요');bkSheet();break}
+   case 'bkcopy':{const code=bkCode(),ta=$('#bk-out');S.bkAt=new Date().toISOString();save();
+     const shown=()=>{ta.hidden=false;ta.value=code;ta.focus();ta.select();toast('코드를 길게 눌러 복사해 주세요')};
+     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>toast('기록 코드를 복사했어요. 메모에 붙여 두세요'),shown);else shown();break}
+   case 'bkpaste':bkLoadText(($('#bk-code')||{}).value);break;
+   case 'bkapply':if(d.m==='replace'&&!confirm('지금 기록을 지우고 불러온 기록으로 바꿀까요?'))break;bkApply(d.m);break;
+   case 'bkcancel':S._bk=null;bkSheet();break;
+   case 'cmp':S.cmp={a:d.c,b:cmpDefault(d.c),per:(S.cmp&&S.cmp.per)||'3M'};cmpSheet();break;
+   case 'cmpper':S.cmp.per=d.v;cmpSheet(`[data-act=cmpper][data-v="${d.v}"]`);break;
    case 'search':S.sq='';searchSheet();break;
    case 'gostock':closeSheet();S.tab='find';S.inst=null;S.code=d.c;S.fv='detail';pushRecent(d.c);render();scrollTo(0,0);break;
    case 'mkthours':mktSheet();break;
@@ -2378,6 +2551,7 @@ document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')setTimeout(
 function start(d){
   S=Object.assign(load(),{tab:'home',fv:'build',period:'3M',dper:'1W',dwin:{n:5,e:0},dint:5,scn:'up',partial:false,q:'',wcat:'전체',calc:'all',calimp:false,calpast:false,calm:null,bk:null,aseg:'price'},d&&d.ui?d.ui:{});
   render();
+  if(!S.onb&&(!navigator.webdriver||window.__ONB))setTimeout(()=>{if($('#sheet').hidden)onbSheet(1)},400);
   setInterval(tick,2500);
   setTimeout(()=>{if(checkCondAlerts()&&$('#sheet').hidden)render(true)},1500);
   native({type:'ready'});syncWatch();syncBrief();syncCA();
