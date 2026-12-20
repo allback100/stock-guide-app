@@ -2,50 +2,38 @@
 
 `../index.html` 화면을 WebView로 감싼 안드로이드 앱이에요. 화면은 앱 안에 들어 있어서 인터넷이 없어도 열려요(글꼴만 인터넷에서 받아요).
 
+## 진행 방식 (냉장고 털기 앱과 같아요)
+
+- 화면(`../index.html`)은 **GitHub Pages 주소**에서 불러와요: https://allback100.github.io/stock-guide-app/
+- 그래서 **화면을 고칠 때는 `index.html`을 GitHub에 올리기만** 하면 돼요. 앱을 다시 빌드하지 않아요.
+  - 올리는 곳: https://github.com/allback100/stock-guide-app/upload/main (`index.html` 하나만 올려요)
+  - 앱을 닫았다가 다시 열면 반영돼요. GitHub 쪽 반영에 몇 분 걸릴 수 있어요.
+- 주소가 아직 안 열렸거나 인터넷이 없으면, 앱 안에 들어 있는 같은 화면(`page.js`)을 대신 보여 줘요(주소 응답 없음·오류·8초 넘게 걸릴 때).
+- **새 APK를 빌드하는 경우**는 `App.js`, `app.json`, 플러그인, 아이콘을 바꿀 때만이에요.
+
 ## 폰에 설치하기 (APK)
 
-처음 한 번만 준비해요.
+처음 한 번만 준비해요: Node.js LTS(https://nodejs.org), Expo 계정(https://expo.dev/signup), 그리고 `npm install -g eas-cli`.
+저장소는 GitHub에서 **Code → Download ZIP**으로 받아 바탕화면에 풀어요.
 
-1. PC에 **Node.js LTS**를 설치해요: https://nodejs.org
-2. **Expo 계정**을 만들어요(무료): https://expo.dev/signup
-3. 저장소를 PC로 받아요. 아래 둘 중 하나를 골라요.
-   - Git이 있으면: `git clone https://github.com/allback100/stock-guide-app.git`
-   - Git이 없으면: GitHub 저장소 화면에서 **Code → Download ZIP**을 누르고 압축을 풀어요.
-
-빌드는 이렇게 해요. Windows라면 **명령 프롬프트**나 **PowerShell**에서 입력해요.
+PowerShell에서 실행해요(비밀번호는 입력창에 직접 입력해요).
 
 ```
-cd stock-guide-app\app
+cd C:\Users\allba\Desktop\stock-guide-app-main\app
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+$env:EAS_NO_VCS=1
 npm install
-npx eas-cli@latest login
-npm run build:apk
+eas login
+eas build -p android --profile preview
 ```
 
-- `login`에서는 Expo 계정 이메일과 비밀번호를 **직접** 입력해요.
-- 처음 빌드할 때 몇 가지를 물어봐요.
-  - "Create a new project?" → **Y**
-  - "Generate a new Android Keystore?" → **Y**
-- ZIP으로 받아서 Git이 없으면, 빌드 전에 한 번 입력해요.
-  - 명령 프롬프트: `set EAS_NO_VCS=1`
-  - PowerShell: `$env:EAS_NO_VCS=1`
-- 빌드는 Expo 서버에서 10~20분쯤 걸려요. 끝나면 **APK 주소와 QR 코드**가 나와요.
+- 폴더 이름이 다르면 압축을 푼 폴더 안의 `app` 폴더로 이동해요.
+- 처음 빌드할 때 `Create a new EAS project?`와 `Generate a new Android Keystore?`에는 **Y**를 눌러요.
+- 10~20분 뒤 **APK 주소와 QR**이 나와요. 폰으로 QR을 찍어 APK를 내려받고 설치해요(출처 알 수 없는 앱 허용이 필요해요).
+- QR을 놓쳤으면: https://expo.dev → Projects → jusik-gilljabi → Builds → 맨 위 빌드 → Install
+- `preview`는 폰에 바로 설치하는 APK, `production`은 Play 스토어용 AAB예요.
 
-폰에는 이렇게 설치해요.
-
-1. 폰 카메라로 QR을 찍거나, 폰 브라우저에서 APK 주소를 열어 내려받아요.
-2. 내려받은 파일을 눌러 설치해요. "출처를 알 수 없는 앱" 경고가 나오면 그 브라우저에 **설치 허용**을 켜요.
-3. 홈 화면에 생긴 **주식 길잡이** 아이콘을 눌러요.
-
-## index.html을 고친 뒤
-
-```
-cd app
-npm run build:apk
-```
-
-`build:apk` 안에서 `npm run sync`가 먼저 돌아서, 고친 `index.html`이 `page.js`로 들어가요. 새 APK를 설치하면 이전 앱 위에 덮어써지고 저장한 설정과 알림은 그대로 남아요.
-
-> 업데이트 설치가 되려면 같은 Expo 계정, 같은 키로 빌드해야 해요(처음에 만든 키를 EAS가 보관해요).
+> 키(keystore)는 EAS가 보관해요. 다음 빌드도 같은 Expo 계정으로 하면 앱 위에 덮어써져요.
 
 ## 앱이 하는 일
 
@@ -65,7 +53,7 @@ npm run build:apk
 ## 파일
 
 - `App.js`: WebView, 알림, 뒤로 가기, 상태바
-- `page.js`: `index.html`을 넣은 자동 생성 파일. `npm run sync`로 만들어요.
+- `page.js`: `index.html`을 넣은 자동 생성 파일. `npm run sync`로 만들어요(빌드 전에 한 번 실행해서 최신 화면을 넣어요).
 - `scripts/sync-html.js`: `page.js`를 만드는 스크립트
 - `app.json`: 앱 이름, 패키지 이름(`com.allback.jusikgilljabi`), 아이콘, 시작 화면
 - `eas.json`: `preview`는 APK(폰에 바로 설치), `production`은 Play 스토어용 AAB

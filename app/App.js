@@ -6,8 +6,11 @@ import { WebView } from 'react-native-webview';
 import * as Notifications from 'expo-notifications';
 import PAGE from './page';
 
-// 화면(index.html)은 앱 안에 들어 있어요. 저장소(localStorage)가 유지되도록 주소를 하나로 고정해요.
-const BASE_URL = 'https://app.jusik-gilljabi.local/';
+// 냉장고 앱처럼 화면(index.html)은 GitHub Pages 주소에서 불러와요. 그래서 index.html을 GitHub에 올리기만 하면 앱에 반영돼요.
+// 주소가 아직 안 열렸거나(404) 인터넷이 없으면, 앱 안에 들어 있는 같은 화면(page.js)을 대신 보여 줘요.
+// 두 경우 모두 같은 주소(origin)라서 설정·알림 같은 저장 값이 그대로 이어져요.
+const BASE_URL = 'https://allback100.github.io/stock-guide-app/';
+const LOAD_TIMEOUT_MS = 8000;
 const CHANNEL = 'default';
 
 Notifications.setNotificationHandler({
@@ -111,6 +114,14 @@ export default function App() {
   const web = useRef(null);
   const [bar, setBar] = useState('#00463c');
   const [bottom, setBottom] = useState('#ffffff');
+  const [local, setLocal] = useState(false); // true면 앱 안에 들어 있는 화면
+  const timer = useRef(null);
+  const goLocal = useCallback(() => { clearTimeout(timer.current); setLocal(true); }, []);
+  const onStart = useCallback(() => {
+    clearTimeout(timer.current);
+    if (!local) timer.current = setTimeout(goLocal, LOAD_TIMEOUT_MS);
+  }, [local, goLocal]);
+  const onEnd = useCallback(() => clearTimeout(timer.current), []);
 
   const sendFontScale = useCallback(() => {
     const value = PixelRatio.getFontScale();
@@ -165,7 +176,13 @@ export default function App() {
           <WebView
             ref={web}
             style={styles.fill}
-            source={{ html: PAGE, baseUrl: BASE_URL }}
+            key={local ? 'local' : 'remote'}
+            source={local ? { html: PAGE, baseUrl: BASE_URL } : { uri: BASE_URL }}
+            onLoadStart={onStart}
+            onLoadEnd={onEnd}
+            onError={goLocal}
+            onHttpError={goLocal}
+            cacheMode="LOAD_DEFAULT"
             originWhitelist={['*']}
             onMessage={onMessage}
             onShouldStartLoadWithRequest={onNav}
