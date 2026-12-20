@@ -269,6 +269,13 @@ input,select{font:inherit;font-size:max(16px,1rem);width:100%;min-height:var(--l
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* 자세한 차트 */
+.chart.dchart svg.rr{height:clamp(3.5rem,15vw,5.5rem);margin-top:4px;border-top:1px solid var(--line)}
+.evm{position:absolute;bottom:2px;transform:translateX(-50%);min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:var(--imp);color:var(--card);font-size:.6875rem;font-weight:800;line-height:18px;text-align:center;font-style:normal;pointer-events:none;box-shadow:0 0 0 2px var(--card)}
+.evm.static{position:static;display:inline-block;transform:none;box-shadow:none;flex:none}
+.rtab{width:100%;border-collapse:collapse;margin-top:8px;font-size:.875rem;font-variant-numeric:tabular-nums}
+.rtab th{font-size:.75rem;font-weight:700;color:var(--sub);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.rtab td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rtab th:first-child,.rtab td:first-child{text-align:left}
 @media (max-width:440px){.nums.n2s{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ixm{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--card);transform:translate(-50%,-50%);pointer-events:none}
 .ixl{position:absolute;font-size:.75rem;font-weight:700;color:var(--ink);white-space:nowrap;pointer-events:none;background:var(--card);background:color-mix(in srgb,var(--card) 85%,transparent);padding:0 4px;border-radius:4px;line-height:1.3}
@@ -335,6 +342,7 @@ const TERMS = [
  {id:'trend',cat:'차트',name:'추세',short:'가격이 오르거나 내리는 큰 방향이에요.',easy:'저점과 고점이 계속 높아지면 상승 추세, 계속 낮아지면 하락 추세예요.',ex:'저점이 9천 → 9천5백 → 1만 원으로 높아지는 중 = 상승 추세.',svg:'trend'},
  {id:'vprofile',cat:'차트',name:'매물대',short:'어느 가격에서 거래가 많이 됐는지 보여 주는 가로 막대예요.',easy:'막대가 길수록 그 가격에서 많이 사고팔았다는 뜻이에요. 그 가격에 산 사람이 많아서, 가격이 다시 그 근처에 오면 멈추거나 되돌아가는 일이 잦아요.',ex:'7만 원대 막대가 가장 길고 지금 가격이 8만 원이면, 내려와도 7만 원대에서 받쳐 줄 수 있어요(지지). 지금 6만 원이면 오를 때 7만 원대에서 막힐 수 있어요(저항).',tip:'자주 맞지만 꼭 그렇게 되는 건 아니에요. 참고만 하세요.'},
  {id:'align',cat:'차트',name:'정배열·역배열',short:'이동평균선이 늘어선 순서예요.',easy:'짧은 선(5일선)부터 긴 선(240일선)까지 위에서 아래로 차례대로 있으면 정배열, 거꾸로면 역배열이에요. 정배열은 오름세가, 역배열은 내림세가 길게 이어지고 있다는 뜻이에요.',ex:'위에서부터 5일선, 20일선, 60일선, 120일선 순서로 있으면 정배열이에요.'},
+ {id:'bband',cat:'차트',name:'볼린저밴드',short:'평소에 움직이는 가격 범위를 띠로 그린 거예요.',easy:'가운데 선은 20일 평균이고, 위아래 선은 평소 흔들림의 2배만큼 떨어져 있어요. 가격은 대부분 이 띠 안에서 움직여요. 위쪽 선에 닿으면 평소보다 많이 오른 것, 아래쪽 선에 닿으면 많이 내린 거예요.',ex:'코스피가 밴드 상단 2,700에 닿았다면, 최근 20일 기준으로 평소보다 빠르게 오른 상태예요.',tip:'띠가 갑자기 넓어지면 크게 움직이기 시작했다는 뜻이에요. 띠 밖으로 나가도 그 방향으로 계속 갈 때가 있어요.'},
  {id:'kospi',cat:'시장지표',name:'코스피',short:'한국 대표 주식시장(유가증권시장)의 지수예요.',easy:'큰 회사들이 많이 모인 시장의 평균 점수예요. 1980년을 100으로 정하고 지금 몇 배인지 보여줘요.',ex:'코스피 2,700 = 기준 시점보다 시장 전체 가치가 약 27배.'},
  {id:'kosdaq',cat:'시장지표',name:'코스닥',short:'기술·바이오 같은 성장 기업이 많은 시장의 지수예요.',easy:'코스피보다 작고 빠르게 크는 회사가 많아서 더 크게 오르내려요.',ex:'같은 날 코스피가 +1%일 때 코스닥은 +2%가 되기도 해요.'},
  {id:'fx',cat:'시장지표',name:'환율',short:'다른 나라 돈 1단위를 사려면 우리 돈이 얼마 필요한지예요.',easy:'원/달러 1,350원 = 1달러를 사려면 1,350원이 필요해요. 숫자가 오르면 원화 값이 떨어진 거예요.',ex:'환율이 1,300원 → 1,400원이 되면 100달러짜리 직구 상품이 13만 원 → 14만 원.'},
@@ -1092,61 +1100,136 @@ function dTip(c,e){
   const px=(k+.5)/n*r.width,hw=t.offsetWidth/2+2;l.style.left=px+'px';t.style.left=Math.min(Math.max(px,hw),r.width-hw)+'px';
 }
 
-/* ───────────── 시장지표 자세한 차트 (눈금·날짜·최고/최저·이동평균선) ───────────── */
-/* 240일선을 1년 내내 그리려고 앞쪽 240거래일을 더 만들어요. 화면의 기존 값(SER)은 그대로예요. */
+/* ───────────── 시장지표 자세한 차트 (캔들·거래대금·보조지표·일정·표) ───────────── */
+/* 240일선을 1년 내내 그리려고 앞쪽 240거래일을 더 만들어요. 화면의 기존 값(SER)은 그대로예요.
+   시가·고가·저가와 지수 거래대금·투자자별 순매수(억 원)는 샘플로 만들어요. */
 const IXD={};
 function instData(id){
   if(IXD[id])return IXD[id];
-  const i=INST[id],a=SER[id],r=rng(hash(id+'#ix')),v=i.grp==='환율'?.004:i.grp==='지수'?.009:.013,M=N+XP,C=new Array(M);
+  const i=INST[id],a=SER[id],r=rng(hash(id+'#ix')),v=i.grp==='환율'?.004:i.grp==='지수'?.009:.013,M=N+XP,C=new Array(M),idx=i.grp==='지수';
   for(let k=0;k<N;k++)C[XP+k]=a[k];
   for(let k=XP-1;k>=0;k--)C[k]=C[k+1]/(1+(r()-.5)*2*v);
-  return IXD[id]={i,C,M};
+  const O=[],H=[],L=[];
+  for(let k=0;k<M;k++){const o=(k?C[k-1]:C[k])*(1+(r()-.5)*v*.4);O.push(o);H.push(Math.max(o,C[k])*(1+r()*v*.5));L.push(Math.min(o,C[k])*(1-r()*v*.5))}
+  let V=null,F=null,G=null,P=null;
+  if(idx){const base=id==='kospi'?95000:75000;V=[];F=[];G=[];P=[];
+    for(let k=0;k<M;k++){const ret=k?C[k]/C[k-1]-1:0;V.push(Math.round(base*(.7+r()*.6)*(1+Math.abs(ret)/v*.6)));
+      F.push(Math.round(V[k]*(ret/v*.012+(r()-.5)*.03)));G.push(Math.round(V[k]*(ret/v*.008+(r()-.5)*.025)));P.push(-(F[k]+G[k]))}}
+  return IXD[id]={i,C,O,H,L,V,F,G,P,M,idx};
 }
+/* 차트에 찍는 지난 중요 일정: 캘린더의 지난 일정 + 2026년 FOMC 결과 발표(한국 시간, 샘플) */
+const PASTEV=[['2026-01-29','04:00','fomc'],['2026-03-19','03:00','fomc'],['2026-04-30','03:00','fomc'],['2026-06-18','03:00','fomc'],['2026-07-30','03:00','fomc'],['2026-09-17','03:00','fomc'],['2026-10-29','03:00','fomc'],['2026-12-10','04:00','fomc']]
+ .map(([d,t,term])=>({id:'p-fomc-'+d,d,t,c:'us',imp:3,name:'FOMC 금리 결정 발표',term}));
+/* 발표 뒤 첫 거래일(장 마감 15:30 이후 발표면 다음 거래일)의 위치를 찾아요 */
+function evIndex(e,M){
+  const ds=e.d,late=(e.t||'00:00')>='15:30';
+  for(let j=0;j<M;j++){const x=DATESX[j],s=`${x.getFullYear()}-${pd(x.getMonth()+1)}-${pd(x.getDate())}`;if(s>ds||(s===ds&&!late))return j}
+  return -1;
+}
+function instEvents(d,st){
+  const all=[...EV.filter(e=>e.imp>=3),...PASTEV].map(e=>({e,j:evIndex(e,d.M)})).filter(x=>x.j>=st&&x.j>0);
+  const seen=new Set();return all.sort((a,b)=>a.j-b.j||(a.e.d<b.e.d?-1:1)).filter(x=>{const k=x.e.id;if(seen.has(k))return false;seen.add(k);return true}).slice(-9);
+}
+function bbAt(C,j,n=20){const m=smaAt(C,n,j);let s=0;for(let k=j-n+1;k<=j;k++)s+=(C[k]-m)**2;const sd=Math.sqrt(s/n);return [m+2*sd,m,m-2*sd]}
+const eok=x=>amtTxt(x*1e8).replace(/^\+/,'');
 function instChart(i){
   const d=instData(i.id),C=d.C,M=d.M,per=DPER.find(x=>x[0]===S.dper)||DPER[1],n=per[2],st=M-n,p=C[M-1];
-  const F=v=>fmtInst(i,v),on=MAS.filter(m=>S.dma.includes(m)),W=340,HP=210,f1=v=>v.toFixed(1);
-  const P=C.slice(st);let hiK=0,loK=0;P.forEach((v,k)=>{if(v>P[hiK])hiK=k;if(v<P[loK])loK=k});
-  let lo=P[loK],hi=P[hiK];const MAV={};
+  const cand=S.icandle!==false,bb=!!S.ibb,rsiOn=S.irsi!==false,evOn=S.iev!==false;
+  const F=v=>fmtInst(i,v),on=MAS.filter(m=>S.dma.includes(m)),W=340,HP=210,HV=56,HR=70,HI=110,f1=v=>v.toFixed(1),f2=v=>v.toFixed(2);
+  const P=C.slice(st),Hs=d.H.slice(st),Ls=d.L.slice(st);
+  const hiA=cand?Hs:P,loA=cand?Ls:P;let hiK=0,loK=0;hiA.forEach((v,k)=>{if(v>hiA[hiK])hiK=k});loA.forEach((v,k)=>{if(v<loA[loK])loK=k});
+  let lo=loA[loK],hi=hiA[hiK];const MAV={};
   on.forEach(m=>{const x=[];for(let j=st;j<M;j++)x.push(smaAt(C,m,j));MAV[m]=x});
+  const BB=bb?P.map((_,k)=>bbAt(C,st+k)):null;if(BB)BB.forEach(b=>{hi=Math.max(hi,b[0]);lo=Math.min(lo,b[2])});
   const rg=(hi-lo)||1;lo-=rg*.14;hi+=rg*.2;
-  const X=k=>k/(n-1)*W,Y=v=>(hi-v)/(hi-lo)*HP,yp=v=>(Y(v)/HP*100).toFixed(2)+'%',xp=k=>(X(k)/W*100).toFixed(2)+'%';
+  const X=k=>(k+.5)/n*W,Y=v=>(hi-v)/(hi-lo)*HP,yp=v=>(Y(v)/HP*100).toFixed(2)+'%',xp=k=>(X(k)/W*100).toFixed(2)+'%',bw=Math.max(W/n*.62,.5);
   const up=p>=P[0],col=up?'var(--up)':'var(--down)',bg=up?'var(--upbg)':'var(--downbg)',pct=(p/P[0]-1)*100;
-  const line=P.map((v,k)=>f1(X(k))+','+f1(Y(v))).join(' ');
+  const pts=A=>A.map((v,k)=>f1(X(k))+','+f1(Y(v))).join(' ');
   const ticks=niceTicks(lo,hi,4);
-  const grid=ticks.map(v=>`<line x1="0" x2="${W}" y1="${f1(Y(v))}" y2="${f1(Y(v))}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('');
-  const mal=on.map(m=>`<polyline points="${MAV[m].map((v,k)=>f1(X(k))+','+f1(Y(v))).join(' ')}" fill="none" stroke="var(${MACOL[m]})" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('');
+  let svg=ticks.map(v=>`<line x1="0" x2="${W}" y1="${f1(Y(v))}" y2="${f1(Y(v))}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('');
+  if(BB){const u=BB.map(b=>b[0]),l=BB.map(b=>b[2]);
+    svg+=`<polygon points="${pts(u)} ${l.map((v,k)=>f1(X(k))+','+f1(Y(v))).reverse().join(' ')}" fill="var(--sub)" opacity=".1"/>`+[u,l].map(A=>`<polyline points="${pts(A)}" fill="none" stroke="var(--sub)" stroke-width="1.2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`).join('')}
+  if(cand){for(let k=0;k<n;k++){const j=st+k,o=d.O[j],c=C[j],cc=c>=o?'var(--up)':'var(--down)',x=X(k);
+      svg+=`<line x1="${f2(x)}" x2="${f2(x)}" y1="${f1(Y(d.H[j]))}" y2="${f1(Y(d.L[j]))}" stroke="${cc}" stroke-width="1" vector-effect="non-scaling-stroke"/><rect x="${f2(x-bw/2)}" y="${f1(Y(Math.max(o,c)))}" width="${f2(bw)}" height="${f1(Math.max(Math.abs(Y(o)-Y(c)),.8))}" fill="${cc}"/>`}}
+  else svg+=`<polygon points="${f1(X(0))},${HP} ${pts(P)} ${f1(X(n-1))},${HP}" fill="${bg}" opacity=".85"/>`;
+  svg+=on.map(m=>`<polyline points="${pts(MAV[m])}" fill="none" stroke="var(${MACOL[m]})" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('');
+  if(!cand)svg+=`<polyline points="${pts(P)}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  svg+=`<line x1="0" x2="${W}" y1="${f1(Y(p))}" y2="${f1(Y(p))}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3" opacity=".55" vector-effect="non-scaling-stroke"/>`;
   const yls=ticks.filter(v=>Math.abs(Y(v)-Y(p))>HP*.08&&Y(v)>HP*.05&&Y(v)<HP*.95).map(v=>`<span class="yl" style="top:${yp(v)}">${esc(F(v))}</span>`).join('')+`<span class="yl now" style="top:${yp(p)}">${esc(F(p))}</span>`;
-  /* 최고·최저 표시: 점 + 글씨(오른쪽 끝이면 왼쪽으로) */
-  const mark=(k,top,t)=>{const f=k/(n-1),r=f>.6,l=f<.3;return `<i class="ixm" style="left:${xp(k)};top:${yp(P[k])}"></i><span class="ixl ${top?'t':'b'}${r?' r':l?' l':''}" style="left:${xp(k)};top:${yp(P[k])}">${t} ${esc(F(P[k]))}</span>`};
-  const dd=k=>{const x=DATESX[st+k];return `${x.getMonth()+1}/${x.getDate()}`};
-  const dk=[0,Math.round((n-1)/3),Math.round((n-1)*2/3),n-1];
+  const mark=(k,v,top,t)=>{const f=k/(n-1),r=f>.6,l=f<.3;return `<i class="ixm" style="left:${xp(k)};top:${yp(v)}"></i><span class="ixl ${top?'t':'b'}${r?' r':l?' l':''}" style="left:${xp(k)};top:${yp(v)}">${t} ${esc(F(v))}</span>`};
+  /* 일정 */
+  const evs=evOn?instEvents(d,st):[];
+  const stk={},evMarks=evs.map((x,q)=>{const s=stk[x.j]=(stk[x.j]||0)+1;return `<span class="evm" style="left:${xp(x.j-st)};bottom:${2+(s-1)*21}px">${q+1}</span>`}).join('');
+  /* 거래대금(지수) */
+  let volSvg='',vmx=0;
+  if(d.idx){for(let j=st;j<M;j++)vmx=Math.max(vmx,d.V[j]);for(let k=0;k<n;k++){const j=st+k,h=d.V[j]/vmx*(HV-2);volSvg+=`<rect x="${f2(X(k)-bw/2)}" y="${f1(HV-h)}" width="${f2(bw)}" height="${f1(h)}" fill="${C[j]>=d.O[j]?'var(--up)':'var(--down)'}" opacity=".55"/>`}}
+  /* RSI */
+  let rsiSvg='',rNow=rsiAt(C,M-1);
+  if(rsiOn){const R=P.map((_,k)=>rsiAt(C,st+k)),Yr=v=>(100-v)/100*HR;
+    rsiSvg=`<rect x="0" y="0" width="${W}" height="${f1(Yr(70))}" fill="var(--upbg)"/><rect x="0" y="${f1(Yr(30))}" width="${W}" height="${f1(HR-Yr(30))}" fill="var(--downbg)"/>`+[70,30].map(v=>`<line x1="0" x2="${W}" y1="${f1(Yr(v))}" y2="${f1(Yr(v))}" stroke="var(--sub)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`).join('')+`<polyline points="${R.map((v,k)=>f1(X(k))+','+f1(Yr(v))).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
+  const dk=[0,Math.round((n-1)/3),Math.round((n-1)*2/3),n-1],dd=k=>{const x=DATESX[st+k];return `${x.getMonth()+1}/${x.getDate()}`};
+  const dates=`<div class="dates" aria-hidden="true">${dk.map(k=>`<span>${dd(k)}</span>`).join('')}</div>`;
   const avg=P.reduce((t,v)=>t+v,0)/n;
   const maNums=on.map(m=>{const v=smaAt(C,m,M-1),q=(p/v-1)*100;return `<div><span class="small muted"><i class="lsw" style="border-color:var(${MACOL[m]});margin-right:4px;vertical-align:middle"></i>${m}일선</span><b class="num">${esc(F(v))}</b><span class="small muted">지금이 ${nf(Math.abs(q),1)}% ${q>=0?'위':'아래'}</span></div>`}).join('');
-  return `<div class="seg" role="group" aria-label="기간">${DPER.map(x=>`<button type="button" data-act="iper" data-p="${x[0]}" aria-pressed="${x===per}">${x[1]}</button>`).join('')}</div>
-  <div class="machips" role="group" aria-label="이동평균선 고르기">${MAS.map(m=>`<button type="button" class="chip" data-act="ima" data-m="${m}" aria-pressed="${on.includes(m)}"><i class="lsw" style="border-color:var(${MACOL[m]})"></i>${m}일</button>`).join('')}</div>
-  <div class="chart dchart" data-ix="${i.id}" data-n="${n}" role="img" aria-label="${esc(i.name)} ${per[1]} 차트, 기간 ${pct>=0?'+':''}${nf(pct,1)}%, 최고 ${esc(F(P[hiK]))}, 최저 ${esc(F(P[loK]))}">
-   <div class="pz"><svg class="pp" viewBox="0 0 ${W} ${HP}" preserveAspectRatio="none">${grid}<polygon points="0,${HP} ${line} ${W},${HP}" fill="${bg}" opacity=".85"/>${mal}<polyline points="${line}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><line x1="0" x2="${W}" y1="${f1(Y(p))}" y2="${f1(Y(p))}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3" opacity=".55" vector-effect="non-scaling-stroke"/></svg>${yls}${mark(hiK,true,'최고')}${mark(loK,false,'최저')}</div>
-  </div>
-  <div class="dates" aria-hidden="true">${dk.map(k=>`<span>${dd(k)}</span>`).join('')}</div>
+  const tg=(k,l,v)=>`<button type="button" class="chip" data-act="itog" data-k="${k}" aria-pressed="${v}">${l}</button>`;
+  let out=`<div class="seg" role="group" aria-label="기간">${DPER.map(x=>`<button type="button" data-act="iper" data-p="${x[0]}" aria-pressed="${x===per}">${x[1]}</button>`).join('')}</div>
+  <div class="machips" role="group" aria-label="차트 보기">${tg('candle','캔들',cand)}${tg('bb','볼린저밴드',bb)}${tg('rsi','RSI',rsiOn)}${tg('ev','일정 표시',evOn)}</div>
+  <div class="machips" role="group" aria-label="이동평균선 고르기" style="margin-top:6px">${MAS.map(m=>`<button type="button" class="chip" data-act="ima" data-m="${m}" aria-pressed="${on.includes(m)}"><i class="lsw" style="border-color:var(${MACOL[m]})"></i>${m}일</button>`).join('')}</div>
+  <div class="chart dchart" data-ix="${i.id}" data-n="${n}" role="img" aria-label="${esc(i.name)} ${per[1]} ${cand?'캔들':'선'} 차트, 기간 ${pct>=0?'+':''}${nf(pct,1)}%, 최고 ${esc(F(hiA[hiK]))}, 최저 ${esc(F(loA[loK]))}">
+   <div class="pz"><svg class="pp" viewBox="0 0 ${W} ${HP}" preserveAspectRatio="none">${svg}</svg>${yls}${mark(hiK,hiA[hiK],true,'최고')}${mark(loK,loA[loK],false,'최저')}${evMarks}</div>
+   ${d.idx?`<div class="pz"><svg class="vv" viewBox="0 0 ${W} ${HV}" preserveAspectRatio="none">${volSvg}</svg><span class="pl">거래대금 · 가장 많은 날 ${esc(eok(vmx))}</span></div>`:''}
+   ${rsiOn?`<div class="pz"><svg class="rr" viewBox="0 0 ${W} ${HR}" preserveAspectRatio="none">${rsiSvg}</svg><span class="pl">RSI ${Math.round(rNow)}</span><span class="yl" style="top:${(30/100*100).toFixed(0)}%">70</span><span class="yl" style="top:70%">30</span></div>`:''}
+  </div>${dates}
+  <div class="legend">${cand?'<span><i class="lg" style="border-color:var(--up)"></i>오른 날</span><span><i class="lg" style="border-color:var(--down)"></i>내린 날</span>':''}${bb?'<span><i class="lg t"></i>볼린저밴드</span>':''}${evs.length?'<span><i class="evm static">1</i>중요 일정</span>':''}</div>
+  <p class="small muted" style="margin-top:6px">차트를 손가락으로 훑으면 그날의 ${cand?'시가·고가·저가·종가':'값'}, 전날보다 변한 정도${on.length?', 이동평균선':''}${bb?', 볼린저밴드':''}${rsiOn?', RSI':''}${d.idx?', 거래대금과 투자자별 순매수':''}가 나와요. ${T('candle','캔들 보는 법')}</p>
   <div class="nums n2s" style="margin-top:12px">
    <div><span class="small muted">기간 수익률</span><b class="num ${up?'up':'down'}">${pct>=0?'+':''}${nf(pct,1)}%</b><span class="small muted">${ymd(DATESX[st])}부터</span></div>
-   <div><span class="small muted">최고</span><b class="num">${esc(F(P[hiK]))}</b><span class="small muted">${ymd(DATESX[st+hiK])}</span></div>
-   <div><span class="small muted">최저</span><b class="num">${esc(F(P[loK]))}</b><span class="small muted">${ymd(DATESX[st+loK])}</span></div>
+   <div><span class="small muted">최고</span><b class="num">${esc(F(hiA[hiK]))}</b><span class="small muted">${ymd(DATESX[st+hiK])}</span></div>
+   <div><span class="small muted">최저</span><b class="num">${esc(F(loA[loK]))}</b><span class="small muted">${ymd(DATESX[st+loK])}</span></div>
    <div><span class="small muted">기간 평균</span><b class="num">${esc(F(avg))}</b><span class="small muted">지금이 ${nf(Math.abs((p/avg-1)*100),1)}% ${p>=avg?'위':'아래'}</span></div>
-   <div><span class="small muted">최고에서</span><b class="num">${nf((p/P[hiK]-1)*100,1)}%</b><span class="small muted">최고가 대비</span></div>
-   <div><span class="small muted">최저에서</span><b class="num">+${nf((p/P[loK]-1)*100,1)}%</b><span class="small muted">최저가 대비</span></div>
+   <div><span class="small muted">최고에서</span><b class="num">${nf((p/hiA[hiK]-1)*100,1)}%</b><span class="small muted">최고 대비</span></div>
+   <div><span class="small muted">최저에서</span><b class="num">+${nf((p/loA[loK]-1)*100,1)}%</b><span class="small muted">최저 대비</span></div>
   </div>
-  ${on.length?`<h3 class="sh" style="margin-top:14px">${T('ma','이동평균선')}</h3><div class="nums n2s" style="margin-top:6px">${maNums}</div><p class="small muted" style="margin-top:6px">지금 값과 너무 멀리 떨어진 선은 차트 밖으로 벗어나서 안 보일 수 있어요.</p>`:''}
-  <p class="small muted" style="margin-top:8px">차트를 손가락으로 훑으면 날짜별 값과 전날보다 얼마나 변했는지, 켜 둔 이동평균선 값이 나와요.</p>`;
+  ${on.length?`<h3 class="sh" style="margin-top:14px">${T('ma','이동평균선')}</h3><div class="nums n2s" style="margin-top:6px">${maNums}</div><p class="small muted" style="margin-top:6px">지금 값과 너무 멀리 떨어진 선은 차트 밖으로 벗어나서 안 보일 수 있어요.</p>`:''}`;
+  if(bb){const [u,m,l]=bbAt(C,M-1),pos=(p-l)/(u-l)*100,st2=pos>=85?['warn','상단 근처']:pos<=15?['warn','하단 근처']:['na','가운데쯤'];
+    out+=`<section class="dsec"><div class="hd"><h3 class="sh" style="margin:0">${T('bband','볼린저밴드')}</h3><span class="pill ${st2[0]}">${st2[1]}</span></div>
+     <div class="nums n2s"><div><span class="small muted">상단</span><b class="num">${esc(F(u))}</b></div><div><span class="small muted">가운데 (20일선)</span><b class="num">${esc(F(m))}</b></div><div><span class="small muted">하단</span><b class="num">${esc(F(l))}</b></div></div>
+     <p class="small" style="margin-top:8px">지금 값은 밴드 안에서 아래부터 ${nf(Math.min(Math.max(pos,0),100))}% 위치예요. ${pos>=85?'평소보다 많이 오른 편이라 잠깐 쉬어 갈 수 있어요.':pos<=15?'평소보다 많이 내린 편이라 되돌아 오를 수 있어요.':'평소 범위 안에서 움직이고 있어요.'} 꼭 그렇게 되는 건 아니에요.</p></section>`}
+  if(rsiOn){const rs=rNow>=70?['warn','과열']:rNow<=30?['warn','침체']:['na','보통'];
+    out+=`<section class="dsec"><div class="hd"><h3 class="sh" style="margin:0">${T('rsi','RSI')} (최근 14일)</h3><span class="pill ${rs[0]}">${Math.round(rNow)} · ${rs[1]}</span></div>
+     <p class="small" style="margin-top:6px">70 이상이면 많이 오른 상태(과열), 30 이하면 많이 내린 상태(침체)로 봐요. 차트 아래 칸에서 빨간 칸은 과열, 파란 칸은 침체 구간이에요.</p></section>`}
+  if(d.idx){const sum=A=>{let t=0;for(let j=st;j<M;j++)t+=A[j];return t},cum=A=>{let t=0;const o=[];for(let j=st;j<M;j++){t+=A[j];o.push(t)}return o};
+    const S3=[[cum(d.F),'--inv1','외국인',d.F],[cum(d.G),'--inv2','기관',d.G],[cum(d.P),'--inv3','개인',d.P]];
+    let a=0,b2=0;S3.forEach(([x])=>{a=Math.min(a,...x);b2=Math.max(b2,...x)});const pd2=(b2-a)*.08||1;a-=pd2;b2+=pd2;const Yi=v=>(b2-v)/(b2-a)*HI;
+    const isvg=`<line x1="0" x2="${W}" y1="${f1(Yi(0))}" y2="${f1(Yi(0))}" stroke="var(--sub)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`+S3.map(([x,c])=>`<polyline points="${x.map((v,k)=>f1(X(k))+','+f1(Yi(v))).join(' ')}" fill="none" stroke="var(${c})" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('');
+    out+=`<section class="dsec"><div class="hd"><h3 class="sh" style="margin:0">투자자별 ${T('cumnet','누적 순매수')}</h3></div>
+     <div class="chart dchart" data-ix="${i.id}" data-n="${n}" role="img" aria-label="${per[1]} 외국인·기관·개인 누적 순매수 차트"><div class="pz"><svg class="ii" viewBox="0 0 ${W} ${HI}" preserveAspectRatio="none">${isvg}</svg><span class="yl" style="top:${(Yi(0)/HI*100).toFixed(2)}%">0</span></div></div>${dates}
+     <div class="legend">${S3.map(([,c,nm])=>`<span><i class="lg" style="border-color:var(${c})"></i>${nm}</span>`).join('')}</div>
+     <div class="nums">${S3.map(([,c,nm,A])=>{const q=sum(A);return `<div><span class="small muted"><i class="lsw" style="border-color:var(${c});margin-right:4px;vertical-align:middle"></i>${nm}</span><b class="num ${q>0?'up':q<0?'down':''}">${q>0?'+':q<0?'-':''}${esc(eok(Math.abs(q)).replace(/ 원$/,''))}</b><span class="small muted">원</span></div>`}).join('')}</div>
+     <p class="small muted" style="margin-top:8px">${per[1]} 동안 ${esc(i.name)} 시장 전체에서 산 금액에서 판 금액을 뺀 값을 더했어요. 선이 오르면 그동안 사 모은 거예요.</p></section>`}
+  if(evs.length)out+=`<section class="dsec"><div class="hd"><h3 class="sh" style="margin:0">이 기간의 중요 일정</h3></div>
+     <div style="margin-top:4px">${evs.map((x,q)=>{const j=x.j,c=(C[j]/C[j-1]-1)*100,e=x.e,link=EVI[e.id]?`data-act="ev" data-id="${e.id}"`:`data-act="term" data-id="${e.term||'fomc'}"`;
+       return `<button type="button" class="item lrow" ${link}><div class="row between" style="gap:10px;align-items:flex-start"><span class="row" style="gap:8px;align-items:flex-start"><i class="evm static">${q+1}</i><span><span class="small muted num">${dShort(e.d)} · ${e.c==='kr'?'한국':e.c==='us'?'미국':'해외'}</span><br><span class="b">${esc(e.name)}</span></span></span><span class="num b ${c>0?'up':c<0?'down':''}" style="white-space:nowrap">${c>0?'▲':c<0?'▼':''} ${nf(Math.abs(c),2)}%</span></div></button>`}).join('')}</div>
+     <p class="small muted" style="margin-top:6px">오른쪽 숫자는 발표 뒤 첫 거래일에 ${esc(i.name)}이(가) 전날보다 변한 정도예요. 장 마감(오후 3시 30분) 뒤에 나온 발표는 다음 거래일로 봐요. 다른 일이 겹쳐서 움직였을 수도 있어요.</p></section>`;
+  /* 최근 거래일 표 */
+  const rows=[];for(let j=M-1;j>=M-10;j--){const c=(C[j]/C[j-1]-1)*100;rows.push(`<tr><td>${DATESX[j].getMonth()+1}/${DATESX[j].getDate()}</td><td>${esc(F(C[j]))}</td><td class="${c>0?'up':c<0?'down':''}">${c>0?'▲':c<0?'▼':''} ${nf(Math.abs(c),2)}%</td>${d.idx?`<td>${esc(eok(d.V[j]))}</td>`:''}</tr>`)}
+  out+=`<section class="dsec"><div class="hd"><h3 class="sh" style="margin:0">최근 10거래일</h3></div>
+   <table class="rtab"><thead><tr><th>날짜</th><th>${cand?'종가':'값'}</th><th>등락</th>${d.idx?'<th>거래대금</th>':''}</tr></thead><tbody>${rows.join('')}</tbody></table></section>`;
+  return out;
 }
 function iTip(c,e){
-  const d=instData(c.dataset.ix),n=+c.dataset.n,r=c.getBoundingClientRect(),x=Math.min(Math.max(e.clientX-r.left,0),r.width),k=Math.round(x/r.width*(n-1)),j=d.M-n+k,F=v=>fmtInst(d.i,v);
+  const d=instData(c.dataset.ix),n=+c.dataset.n,r=c.getBoundingClientRect(),x=Math.min(Math.max(e.clientX-r.left,0),r.width-.01),k=Math.floor(x/r.width*n),j=d.M-n+k,F=v=>fmtInst(d.i,v);
   let t=c.querySelector('.tip'),l=c.querySelector('.vline');
   if(!t){t=document.createElement('div');t.className='tip';l=document.createElement('div');l.className='vline';c.append(l,t)}
-  const q=(d.C[j]/d.C[j-1]-1)*100,L=[ymd(DATESX[j]),`${F(d.C[j])}  ${q>0?'▲':q<0?'▼':''} ${nf(Math.abs(q),2)}%`];
+  const q=(d.C[j]/d.C[j-1]-1)*100,L=[`${ymd(DATESX[j])}  ${q>0?'▲':q<0?'▼':''} ${nf(Math.abs(q),2)}%`];
+  if(S.icandle!==false)L.push(`시가 ${F(d.O[j])} · 종가 ${F(d.C[j])}`,`고가 ${F(d.H[j])} · 저가 ${F(d.L[j])}`);else L.push(F(d.C[j]));
   const on=MAS.filter(m=>S.dma.includes(m));for(let a=0;a<on.length;a+=2)L.push(on.slice(a,a+2).map(m=>`${m}일선 ${F(smaAt(d.C,m,j))}`).join(' · '));
+  if(S.ibb){const b=bbAt(d.C,j);L.push(`밴드 상단 ${F(b[0])} · 하단 ${F(b[2])}`)}
+  if(S.irsi!==false)L.push(`RSI ${Math.round(rsiAt(d.C,j))}`);
+  if(d.idx)L.push(`거래대금 ${eok(d.V[j])}`,`외국인 ${d.F[j]>0?'+':d.F[j]<0?'-':''}${eok(Math.abs(d.F[j]))} · 기관 ${d.G[j]>0?'+':d.G[j]<0?'-':''}${eok(Math.abs(d.G[j]))}`,`개인 ${d.P[j]>0?'+':d.P[j]<0?'-':''}${eok(Math.abs(d.P[j]))}`);
+  if(S.iev!==false){const ev=instEvents(d,d.M-n).filter(y=>y.j===j);ev.forEach(y=>L.push('★ '+y.e.name))}
   t.textContent=L.join('\n');
-  const px=k/(n-1)*r.width,hw=t.offsetWidth/2+2;l.style.left=px+'px';t.style.left=Math.min(Math.max(px,hw),r.width-hw)+'px';
+  const px=(k+.5)/n*r.width,hw=t.offsetWidth/2+2;l.style.left=px+'px';t.style.left=Math.min(Math.max(px,hw),r.width-hw)+'px';
 }
 
 /* ───────────── 조건 알림: 저장한 조건에 새로 맞는 종목이 생기면 ───────────── */
@@ -1637,6 +1720,7 @@ document.addEventListener('click',e=>{
    case 'partial':S.partial=!S.partial;render(true);break;
    case 'stock':S.code=d.c;S.fv='detail';render();scrollTo(0,0);break;
    case 'period':S.period=d.p;render(true);break;
+   case 'itog':{const k=d.k,key={candle:'icandle',bb:'ibb',rsi:'irsi',ev:'iev'}[k];if(!key)break;const cur=k==='bb'?!!S.ibb:S[key]!==false;S[key]=!cur;render(true);const x=document.querySelector(`[data-act=itog][data-k="${k}"]`);if(x)x.focus({preventScroll:true});break}
    case 'iper':S.dper=d.p;render(true);{const x=document.querySelector(`[data-act=iper][data-p="${d.p}"]`);if(x)x.focus({preventScroll:true})}break;
    case 'ima':{const m=+d.m;S.dma=S.dma.includes(m)?S.dma.filter(x=>x!==m):[...S.dma,m].sort((a,b)=>a-b);save();render(true);const x=document.querySelector(`[data-act=ima][data-m="${m}"]`);if(x)x.focus({preventScroll:true});break}
    case 'inst':S.tab='market';S.inst=d.id;S.scn=d.scn||'up';render();scrollTo(0,0);break;
