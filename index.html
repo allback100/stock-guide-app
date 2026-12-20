@@ -281,6 +281,10 @@ input,select{font:inherit;font-size:max(16px,1rem);width:100%;min-height:var(--l
 .fxamt input,.fxamt output{width:100%;border:0;background:transparent;padding:0;min-height:0;text-align:right;font-size:clamp(1.5rem,7vw,2rem);font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums}
 .fxamt output{display:block;overflow-wrap:anywhere}
 .fxamt input:focus{outline:none}
+.fxin{display:flex;align-items:center;gap:4px;width:100%}
+.fxin input{flex:1;min-width:0}
+.fxclr{flex:none;width:max(32px,2rem);height:max(32px,2rem);border:0;border-radius:50%;background:var(--soft);color:var(--sub);display:inline-flex;align-items:center;justify-content:center}
+.fxclr[hidden]{display:none}
 .fxtile:focus-within{box-shadow:0 0 0 3px var(--lime)}
 .fxread{color:var(--sub);text-align:right;overflow-wrap:anywhere}
 .fxswap{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:max(46px,2.875rem);height:max(46px,2.875rem);margin:-12px auto;border-radius:50%;border:4px solid var(--hero1);background:var(--lime);color:#0b3b30;box-shadow:0 4px 12px rgba(0,0,0,.18)}
@@ -1432,11 +1436,11 @@ function fxBank(){
 function fxTile(w){
   const f=S.fx,c=f[w],x=FXI[c],{a,out}=fxCalc(),v=w==='from'?a:out;
   return `<div class="fxtile"><button type="button" class="fxcur" data-act="fxpick" data-w="${w}" aria-expanded="${f.pick===w}" aria-label="${w==='from'?'바꿀':'받을'} 통화: ${esc(x[1])}. 눌러서 바꾸기"><span class="fxbadge" aria-hidden="true">${x[2]}</span><span class="fxname"><b>${x[0]}<span class="fxcaret" aria-hidden="true">▾</span></b><span class="small muted">${esc(x[1])}</span></span></button>
-   <div class="fxamt">${w==='from'?`<input id="fx-amt" class="num" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="바꿀 금액 (${esc(x[5])})" value="${esc(f.amt)}">`:`<output id="fx-out" class="num" aria-live="polite">${esc(fxFmt(c,out))}</output>`}
+   <div class="fxamt">${w==='from'?`<span class="fxin"><input id="fx-amt" class="num" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" aria-label="바꿀 금액 (${esc(x[5])})" value="${esc(f.amt)}"><button type="button" class="fxclr" data-act="fxclr" aria-label="금액 지우기" ${f.amt?'':'hidden'}>${ic('x',16)}</button></span>`:`<output id="fx-out" class="num" aria-live="polite">${esc(fxFmt(c,out))}</output>`}
    <span class="fxread small" id="fx-read-${w}">${esc(fxRead(c,v))}</span></div></div>`;
 }
 function fxQuick(){const c=S.fx.from,q=c==='KRW'?[['10000','1만'],['100000','10만'],['1000000','100만'],['10000000','1,000만']]:c==='JPY'?[['1000','1,000'],['10000','1만'],['50000','5만'],['100000','10만']]:[['1','1'],['10','10'],['100','100'],['1000','1,000']];
-  return `<div class="fxq" role="group" aria-label="자주 쓰는 금액 (${esc(FXI[c][5])})">${q.map(([v,l])=>`<button type="button" class="chip" data-act="fxq" data-v="${v}" aria-pressed="${fxNum(S.fx.amt)===+v}" aria-label="${l} ${esc(FXI[c][5])}">${l}</button>`).join('')}</div>`}
+  return `<div class="fxq" role="group" aria-label="누를 때마다 더해지는 금액 (${esc(FXI[c][5])})">${q.map(([v,l])=>`<button type="button" class="chip" data-act="fxq" data-v="${v}" aria-label="${l} ${esc(FXI[c][5])} 더하기">+${l}</button>`).join('')}</div>`}
 function fxSheet(sel){
   const f=S.fx,fc=f.from==='KRW'?f.to:f.from,x=FXI[fc==='KRW'?'USD':fc],inst=INST[x[3]],u=x[0]==='JPY'?100:1;
   const a=SER[inst.id].slice(-22),mx=Math.max(...a),mn=Math.min(...a),pct=(a[a.length-1]/a[0]-1)*100;
@@ -1451,7 +1455,7 @@ function fxSheet(sel){
    <section class="fxsec"><div class="row between"><h3 class="sh" style="margin:0">${esc(inst.name)} 최근 한 달</h3><span class="b num ${pct>=0?'up':'down'}">${pct>=0?'+':''}${nf(pct,1)}%</span></div>
     <div class="row between" style="margin-top:8px;gap:12px">${spark(SER[inst.id].slice(-22),150,40)}<div class="small" style="text-align:right;line-height:1.6"><div><span class="muted">최고</span> <b class="num">${nf(mx,2)}</b></div><div><span class="muted">최저</span> <b class="num">${nf(mn,2)}</b></div></div></div>
     <button type="button" class="btn sm ghost" style="margin-top:10px" data-act="fxinst" data-id="${inst.id}">차트 자세히 보기${ic('chev',16)}</button></section>
-   <p class="small muted" style="margin-top:12px">${ymd(DATESX[DATESX.length-1])} 오후 3시 30분 기준 샘플 환율이에요. 실제로 환전할 때는 은행·앱마다 수수료와 우대율이 달라요.</p>`);
+   <p class="small muted" style="margin-top:12px">금액 버튼은 누를 때마다 더해져요. 다시 시작하려면 금액 옆 ×를 눌러요. ${ymd(DATESX[DATESX.length-1])} 오후 3시 30분 기준 샘플 환율이에요. 실제로 환전할 때는 은행·앱마다 수수료와 우대율이 달라요.</p>`);
   lastFocus=lf;const sh=$('#sheet .sheet');if(keep)sh.scrollTop=keep;
   const t=sel&&sh.querySelector(sel);if(t)t.focus({preventScroll:true});
 }
@@ -1464,7 +1468,7 @@ function fxLive(el){
   el.value=txt;let k=0,np=0;while(np<txt.length&&k<before){if(/[\d.]/.test(txt[np]))k++;np++}try{el.setSelectionRange(np,np)}catch(_){}
   S.fx.amt=txt;const {a,out}=fxCalc();
   $('#fx-out').textContent=fxFmt(S.fx.to,out);$('#fx-read-from').textContent=fxRead(S.fx.from,a);$('#fx-read-to').textContent=fxRead(S.fx.to,out);$('#fx-bank').innerHTML=fxBank();
-  document.querySelectorAll('[data-act=fxq]').forEach(b=>b.setAttribute('aria-pressed',fxNum(txt)===+b.dataset.v));
+  const cl=$('.fxclr');if(cl)cl.hidden=!txt;
   clearTimeout(S._fxT);S._fxT=setTimeout(save,400);
 }
 document.addEventListener('input',e=>{if(e.target.id==='fx-amt')fxLive(e.target)});
@@ -1966,7 +1970,8 @@ document.addEventListener('click',e=>{
    case 'fxswap':{const f=S.fx;[f.from,f.to]=[f.to,f.from];f.pick=null;const a=fxNum(f.amt),dd=FXI[f.from][4];f.amt=nf(a,dd&&Math.abs(a-Math.round(a))>1e-9?dd:0);save();fxSheet('[data-act=fxswap]');break}
    case 'fxpick':S.fx.pick=S.fx.pick===d.w?null:d.w;fxSheet(`[data-act=fxpick][data-w="${d.w}"]`);break;
    case 'fxset':{const f=S.fx,w=f.pick||'from',o=w==='from'?'to':'from';if(f[o]===d.c)f[o]=f[w];f[w]=d.c;f.pick=null;save();fxSheet(`[data-act=fxpick][data-w="${w}"]`);break}
-   case 'fxq':S.fx.amt=nf(+d.v);save();fxSheet(`[data-act=fxq][data-v="${d.v}"]`);break;
+   case 'fxq':{const s=fxNum(S.fx.amt)+(+d.v);if(s<1e13){const dd=FXI[S.fx.from][4];S.fx.amt=nf(s,dd&&Math.abs(s-Math.round(s))>1e-9?dd:0)}save();fxSheet(`[data-act=fxq][data-v="${d.v}"]`);break}
+   case 'fxclr':S.fx.amt='';save();fxSheet();{const x=$('#fx-amt');if(x)x.focus()}break;
    case 'fxinst':closeSheet();S.tab='market';S.inst=d.id;render();scrollTo(0,0);break;
    case 'dint':{S.dint=+d.m;const sel=`[data-act=dint][data-m="${d.m}"]`;if(b.closest('#sheet'))dSheet(S.dcode,sel);else reWin('ix',sel);break}
    case 'wmove':{const k=d.k,cw=curWin(k);winSet(k,cw.n,cw.e-(+d.d)*cw.n,`[data-act=wmove][data-d="${d.d}"]`);break}

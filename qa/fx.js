@@ -14,7 +14,9 @@ if(w===390){
  await p.fill('#fx-amt','');await p.type('#fx-amt','2500.5');ok((await p.inputValue('#fx-amt'))==='2,500.5','live commas '+(await p.inputValue('#fx-amt')));
  ok((await p.textContent('#fx-out'))==='3,356,921','2500.5 USD '+(await p.textContent('#fx-out')));
  await p.click('[data-act=fxswap]');ok((await p.textContent('[data-act=fxpick][data-w=from] b'))?.startsWith('KRW'),'swap');
- await p.click('[data-act=fxq][data-v="1000000"]');ok((await p.textContent('#fx-out'))==='744.88','1,000,000 KRW = 744.88 USD '+(await p.textContent('#fx-out')));
+ await p.click('.fxclr');ok((await p.inputValue('#fx-amt'))===''&&(await p.textContent('#fx-out'))==='0','clear');
+ await p.click('[data-act=fxq][data-v="100000"]');await p.click('[data-act=fxq][data-v="100000"]');await p.click('[data-act=fxq][data-v="10000"]');ok((await p.inputValue('#fx-amt'))==='210,000','accumulate 10만+10만+1만 '+(await p.inputValue('#fx-amt')));
+ await p.click('.fxclr');await p.click('[data-act=fxq][data-v="1000000"]');ok((await p.textContent('#fx-out'))==='744.88','1,000,000 KRW = 744.88 USD '+(await p.textContent('#fx-out')));
  ok((await p.textContent('#fx-bank')).includes('달러를 사면'),'bank buy line');
  await p.click('[data-act=fxpick][data-w=to]');ok(await p.locator('.fxopt').count()===6,'picker 6');
  await p.click('.fxopt[data-c=JPY]');ok((await p.textContent('[data-act=fxpick][data-w=to] b')).startsWith('JPY'),'pick JPY');
