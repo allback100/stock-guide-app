@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>주식 길잡이</title>
-<meta name="claude:search" content="주식 초보를 위한 모바일 앱 시안입니다. 조건으로 종목을 찾아 충족·미충족을 색으로 보고, 용어를 누르면 쉬운 설명과 예시가 팝업으로 나옵니다. 아침·마감 증시 3줄 요약과 오르내린 이유, 관심 종목의 공시·뉴스·실적·급등락 소식 알림이 있습니다. 환율·유가·지수 차트와 오르내릴 때의 영향, 목표 가격 알림, 국내·해외 경제 캘린더(물가·PCE·고용·FOMC·일본은행·MSCI·배당락·네 마녀의 날 등 중요 일정 표시, 예상치보다 높거나 낮을 때 좋음·나쁨), 용어·차트 설명집이 있습니다. 종목 차트를 누르면 골든크로스·데드크로스, RSI 과열·침체, 20일선, 52주 신고가 상태와 신호가 나는 기준 가격을 계산해 보여 줍니다. 설정에서 화면 모드(자동·밝게·어둡게), 화면색 4가지(숲·먹·모래·밤바다), 글자 크기 4단계를 고를 수 있고, 플립 커버 화면부터 펼친 폴드·태블릿까지 화면 크기에 맞춰 글자·버튼·그림 크기와 배치가 바뀝니다. 짙은 초록 머리 영역과 산 모양 차트 그림, 흰 카드로 꾸민 다크 모드 지원 화면이며, 샘플 데이터를 쓰는 주식 스크리너·투자 입문 앱 목업입니다.">
+<meta name="claude:search" content="주식 초보를 위한 모바일 앱 시안입니다. 조건으로 종목을 찾아 충족·미충족을 색으로 보고, 용어를 누르면 쉬운 설명과 예시가 팝업으로 나옵니다. 아침·마감 증시 3줄 요약과 오르내린 이유, 관심 종목의 공시·뉴스·실적·급등락 소식 알림이 있습니다. 환율·유가·지수 차트와 오르내릴 때의 영향, 목표 가격 알림, 저장한 조건에 새로 맞는 종목이 생기면 알려 주는 조건 알림, 국내·해외 경제 캘린더(물가·PCE·고용·FOMC·일본은행·MSCI·배당락·네 마녀의 날 등 중요 일정 표시, 예상치보다 높거나 낮을 때 좋음·나쁨), 용어·차트 설명집이 있습니다. 종목 차트를 누르면 골든크로스·데드크로스, RSI 과열·침체, 20일선, 52주 신고가 상태와 신호가 나는 기준 가격을 계산해 보여 줍니다. 설정에서 화면 모드(자동·밝게·어둡게), 화면색 4가지(숲·먹·모래·밤바다), 글자 크기 4단계를 고를 수 있고, 플립 커버 화면부터 펼친 폴드·태블릿까지 화면 크기에 맞춰 글자·버튼·그림 크기와 배치가 바뀝니다. 짙은 초록 머리 영역과 산 모양 차트 그림, 흰 카드로 꾸민 다크 모드 지원 화면이며, 샘플 데이터를 쓰는 주식 스크리너·투자 입문 앱 목업입니다.">
 <meta name="theme-color" content="#00463c">
 <script>try{var d=JSON.parse(localStorage.getItem('jusik-gilljabi-v1')||'{}')||{},r=document.documentElement;if(d.theme==='light'||d.theme==='dark')r.setAttribute('data-theme',d.theme);if(['ink','sand','navy'].indexOf(d.pal)>=0)r.setAttribute('data-pal',d.pal);r.style.setProperty('--fs',[.9375,1,1.125,1.25][[0,1,2,3].indexOf(d.font)>=0?d.font:1]);if(d.auto===false)r.setAttribute('data-fixed','1')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,6 +75,7 @@ p{margin:0 0 8px}
 .chips>*{flex:none}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--seg);border-radius:14px;padding:4px;gap:4px}
 .seg button{min-height:38px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:.9375rem;color:var(--sub)}
+.seg.fw{display:flex;flex-wrap:wrap}.seg.fw button{flex:1 1 auto;padding:0 10px;white-space:nowrap}
 .seg.fit{grid-auto-columns:auto}.seg.fit button{white-space:nowrap;padding:0 8px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -98,6 +99,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .nums>div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
 .nums b{display:block;font-size:1.05rem}
+.ok-t{color:var(--ok);font-weight:700}.no-t{color:var(--no);font-weight:700}
 .pill.ok{background:var(--okbg);color:var(--ok)}.pill.no{background:var(--nobg);color:var(--no)}.pill.na{background:var(--nabg);color:var(--na)}
 /* lists */
 .list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
@@ -749,10 +751,15 @@ function load(){
   return {conds:conds&&conds.length?conds:[['cap',1],['per',1],['roe',1]],my:my&&my.length?my:DEF_MY.slice(),alerts,rem:Array.isArray(d.rem)?d.rem.filter(id=>typeof id==='string'&&EVI[id]):[],mkt:['kr','us','all'].includes(d.mkt)?d.mkt:'all',font:[0,1,2,3].includes(d.font)?d.font:1,fontSet:d.fontSet===true,auto:d.auto!==false,theme:['auto','light','dark'].includes(d.theme)?d.theme:'auto',pal:PALS.some(p=>p.id===d.pal)?d.pal:'forest',sim:d.sim!==false,
    watch:Array.isArray(d.watch)?[...new Set(d.watch.filter(c=>typeof c==='string'&&STOCK[c]))].slice(0,30):DEF_WATCH.slice(),
    itypes:Object.fromEntries(ITYPES.map(([k])=>[k,d.itypes&&typeof d.itypes[k]==='boolean'?d.itypes[k]:true])),
-   brief:{am:!!(d.brief&&d.brief.am===true),pm:!!(d.brief&&d.brief.pm===true)}};
+   brief:{am:!!(d.brief&&d.brief.am===true),pm:!!(d.brief&&d.brief.pm===true)},
+   calerts:Array.isArray(d.calerts)?d.calerts.filter(a=>a&&typeof a.id==='string'&&typeof a.name==='string'&&['kr','us','all'].includes(a.mkt)&&Array.isArray(a.conds)).map(a=>({id:a.id.slice(0,40),name:a.name.slice(0,20),mkt:a.mkt,
+     conds:a.conds.filter(validCond).slice(0,12),on:a.on!==false,out:a.out===true,last:Array.isArray(a.last)?[...new Set(a.last.filter(c=>typeof c==='string'&&STOCK[c]))]:[],
+     hist:Array.isArray(a.hist)?a.hist.filter(h=>h&&typeof h.at==='string'&&Array.isArray(h.add)&&Array.isArray(h.out)).slice(0,10).map(h=>({at:h.at.slice(0,20),add:h.add.filter(c=>typeof c==='string'&&STOCK[c]),out:h.out.filter(c=>typeof c==='string'&&STOCK[c])})):[]})).filter(a=>a.conds.length).slice(0,10):[]};
 }
+function validCond(x){return Array.isArray(x)&&!!COND[x[0]]&&Number.isInteger(x[1])&&x[1]>=0&&x[1]<COND[x[0]].o.length}
 function validTarget(t){return typeof t==='string'&&(INST[t]||(t.startsWith('s:')&&STOCK[t.slice(2)]))}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({conds:S.conds,my:S.my,alerts:S.alerts,rem:S.rem,mkt:S.mkt,font:S.font,fontSet:S.fontSet,auto:S.auto,theme:S.theme,pal:S.pal,sim:S.sim,watch:S.watch,itypes:S.itypes,brief:S.brief}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({conds:S.conds,my:S.my,alerts:S.alerts,rem:S.rem,mkt:S.mkt,font:S.font,fontSet:S.fontSet,auto:S.auto,theme:S.theme,pal:S.pal,sim:S.sim,watch:S.watch,itypes:S.itypes,brief:S.brief,calerts:S.calerts}))}catch(e){}}
+function syncCA(){native({type:'condalerts:sync',checkAt:{kr:'16:30',us:'07:00'},items:S.calerts.map(a=>({id:a.id,name:a.name,mkt:a.mkt,conds:a.conds,on:a.on,out:a.out,last:a.last}))})}
 function syncWatch(){native({type:'watch:sync',codes:S.watch,types:S.itypes})}
 function syncBrief(){native({type:'brief:sync',am:{on:S.brief.am,time:'07:30'},pm:{on:S.brief.pm,time:'16:00',weekdaysOnly:true}})}
 function native(msg){try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(msg))}catch(e){}}
@@ -934,6 +941,63 @@ function sigSheet(c){
    <p class="small muted" style="margin-top:10px">샘플 시세로 계산했어요. 이동평균선·RSI는 매일 마지막 가격(종가) 기준이에요.</p>`);
 }
 
+
+/* ───────────── 조건 알림: 저장한 조건에 새로 맞는 종목이 생기면 ───────────── */
+const MKTN={all:'한국+미국',kr:'한국',us:'미국'};
+const caKey=(conds,mkt)=>mkt+'|'+JSON.stringify(conds);
+function matchCodes(conds,mkt){return STOCKS.filter(s=>(mkt==='all'||s.m===mkt)&&conds.every(c=>evalCond(s,c)==='ok')).map(s=>s.c)}
+const condTags=conds=>conds.map(([id,oi])=>`<span class="tag grey">${esc(COND[id].label)} ${esc(COND[id].o[oi].l.split(' · ')[0])}</span>`).join('');
+const nmList=(cs,n=3)=>cs.slice(0,n).map(c=>STOCK[c].n).join(', ')+(cs.length>n?` 외 ${cs.length-n}개`:'');
+function caFor(conds,mkt){const k=caKey(conds,mkt);return S.calerts.find(a=>caKey(a.conds,a.mkt)===k)}
+function caButton(big){
+  if(!S.conds.length)return '';
+  const ex=caFor(S.conds,S.mkt);
+  return ex?`<button type="button" class="btn ${big?'lg':'sm'}" style="margin-top:${big?10:8}px" data-act="tocond">${ic('bell',big?20:16)} 이 조건 알림 켜짐</button>`
+   :`<button type="button" class="btn ghost ${big?'lg':'sm'}" style="margin-top:${big?10:8}px" data-act="newca">${ic('bell',big?20:16)} 새 종목 생기면 알림 받기</button>`;
+}
+function caSheet(){
+  const cur=matchCodes(S.conds,S.mkt),p=S.preset?PRESETS.find(x=>x.id===S.preset):null,def=p?p.name:`내 조건 ${S.calerts.length+1}`;
+  S._ca={out:false};
+  openSheet('조건 알림 만들기',`<p class="muted" style="margin-top:0">이 조건에 <b>새로 맞는 종목</b>이 생기면 알려 드려요.</p>
+   <div class="row wrap"><span class="tag">${MKTN[S.mkt]}</span>${condTags(S.conds)}</div>
+   <label for="ca-n">알림 이름</label><input id="ca-n" maxlength="20" value="${esc(def)}" autocomplete="off">
+   <div class="setrow" style="box-shadow:none;background:var(--soft);margin-top:12px"><div class="body"><div class="b">조건에서 빠진 종목도 알려 주기</div><div class="small muted">지켜보던 종목이 조건에서 벗어나면 알 수 있어요.</div></div><button type="button" class="switch" role="switch" aria-checked="false" aria-label="조건에서 빠진 종목도 알려 주기" data-act="ca-out"></button></div>
+   <div class="box"><h3>언제 확인하나요?</h3><p style="margin:0">매일 장이 끝난 뒤 확인해요. 한국 종목은 오후 4시 30분, 미국 종목은 다음 날 아침 7시예요.</p></div>
+   <p class="small muted" style="margin-top:10px">지금 맞는 종목 ${cur.length}개${cur.length?`(${esc(nmList(cur,4))})`:''}는 이미 맞는 종목이라 알리지 않고, 앞으로 새로 맞는 종목만 알려 드려요.</p>
+   <button type="button" class="btn pri lg" style="margin-top:8px" data-act="ca-save">조건 알림 만들기</button>`);
+}
+function checkCondAlerts(){
+  let changed=false;
+  S.calerts.forEach(a=>{
+    const cur=matchCodes(a.conds,a.mkt),was=new Set(a.last),now=new Set(cur);
+    const add=cur.filter(c=>!was.has(c)),out=a.last.filter(c=>!now.has(c));
+    if(!add.length&&!out.length)return;
+    a.last=cur;changed=true;
+    if(!a.on)return;
+    const outs=a.out?out:[];
+    if(!add.length&&!outs.length)return;
+    const d=new Date();a.hist.unshift({at:`${d.getMonth()+1}/${d.getDate()} ${pd(d.getHours())}:${pd(d.getMinutes())}`,add,out:outs});a.hist=a.hist.slice(0,10);
+    const body=[add.length?`새로 맞는 종목: ${nmList(add)}`:'',outs.length?`조건에서 빠진 종목: ${nmList(outs)}`:''].filter(Boolean).join(' · ');
+    showPush(`조건 알림 · ${a.name}`,body);native({type:'condalert:fired',id:a.id,name:a.name,add,out:outs,title:`조건 알림 · ${a.name}`,body});
+  });
+  if(changed){save();syncCA()}
+  return changed;
+}
+function viewAlertCond(){
+  const card=a=>{const cur=matchCodes(a.conds,a.mkt);
+    return `<div class="card"><div class="row between" style="align-items:flex-start;gap:12px"><div style="flex:1"><div class="b">${esc(a.name)}</div><div class="small muted">${MKTN[a.mkt]} · 지금 맞는 종목 ${cur.length}개</div></div>
+      <button type="button" class="switch" role="switch" aria-checked="${a.on}" aria-label="${esc(a.name)} 조건 알림 켜기" data-act="ca-tog" data-id="${a.id}"></button></div>
+     <div class="row wrap" style="margin-top:8px">${condTags(a.conds)}</div>
+     <div class="row between" style="margin-top:10px;gap:12px"><span class="small">조건에서 빠진 종목도 알려 주기</span><button type="button" class="switch" role="switch" aria-checked="${a.out}" aria-label="${esc(a.name)}: 빠진 종목도 알려 주기" data-act="ca-outtog" data-id="${a.id}"></button></div>
+     <div class="box" style="margin-top:10px"><h3>최근 알림</h3>${a.hist.length?a.hist.slice(0,3).map(h=>`<p class="small" style="margin:4px 0 0"><span class="muted num">${esc(h.at)}</span> ${h.add.length?`<span class="ok-t">새로 맞음</span> ${esc(nmList(h.add))}`:''}${h.add.length&&h.out.length?' · ':''}${h.out.length?`<span class="no-t">빠짐</span> ${esc(nmList(h.out))}`:''}</p>`).join(''):'<p class="small muted" style="margin:0">아직 새로 맞은 종목이 없어요.</p>'}</div>
+     <div class="row wrap" style="margin-top:10px"><button type="button" class="btn sm" data-act="ca-view" data-id="${a.id}">맞는 종목 보기</button><button type="button" class="btn sm ghost" data-act="ca-del" data-id="${a.id}">지우기</button></div></div>`};
+  return `<p class="muted" style="margin-top:14px">저장한 조건에 <b>새로 맞는 종목</b>이 생기면 알려 드려요. 매일 장이 끝난 뒤(한국 오후 4시 30분, 미국 다음 날 아침 7시) 확인해요.</p>
+  ${S.calerts.length?`<div class="cols">${S.calerts.map(card).join('')}</div>`:'<div class="empty">아직 조건 알림이 없어요.<br>종목 찾기에서 조건을 고른 뒤 "새 종목 생기면 알림 받기"를 눌러 주세요.</div>'}
+  <button type="button" class="btn ${S.calerts.length?'ghost':'pri'} lg" style="margin-top:14px" data-act="tofind">${ic('find',20)} ${S.calerts.length?'조건 하나 더 만들기':'조건 고르러 가기'}</button>
+  <button type="button" class="btn sm" style="margin-top:12px" data-act="testca">알림 모양 미리 보기</button>
+  <p class="small muted" style="margin-top:12px">실제 앱에서는 서버가 매일 장 마감 뒤 조건을 다시 계산해서 푸시 알림을 보내요. 조건 알림은 10개까지 만들 수 있어요.</p>`;
+}
+
 /* ───────────── 화면: 홈 ───────────── */
 const HERO_ART=`<svg class="art" viewBox="0 0 300 150" aria-hidden="true">
  <circle class="a-halo" cx="252" cy="32" r="30"/><circle class="a-sun" cx="252" cy="32" r="17"/>
@@ -990,6 +1054,7 @@ function viewFind(){
   <div class="row between" style="margin-top:20px"><h2 style="margin:0">내 조건 ${S.conds.length}개</h2><span class="muted small">모두 만족하는 종목</span></div>
   <div class="list">${S.conds.length?S.conds.map(([id,oi],k)=>{const c=COND[id];return `<div class="cond"><div class="body"><div class="row wrap"><span class="tag grey">${c.cat}</span>${c.kr?'<span class="tag kr">한국 전용</span>':''}</div><div class="b" style="margin-top:4px">${T(c.term,c.label)}</div><div class="small" style="color:var(--acc);font-weight:600">${esc(c.o[oi].l)}</div></div><button type="button" class="icon-btn" data-act="editc" data-k="${k}" aria-label="${esc(c.label)} 조건 바꾸기">${ic('edit',20)}</button><button type="button" class="icon-btn" data-act="delc" data-k="${k}" aria-label="${esc(c.label)} 조건 빼기">${ic('x',20)}</button></div>`}).join(''):'<div class="empty">아직 조건이 없어요. 추천 조건을 누르거나 조건을 추가해 보세요.</div>'}</div>
   <button type="button" class="btn ghost lg" style="margin-top:10px;border-style:dashed" data-act="addc">${ic('plus',20)} 조건 추가하기</button>
+  ${caButton(true)}
   <div class="cta"><button type="button" class="btn pri lg" data-act="results" ${S.conds.length?'':'disabled'}>${S.conds.length?`조건에 맞는 ${n}개 종목 보기`:'조건을 먼저 골라 주세요'}</button></div>`;
 }
 function stockRow({s,st,ok}){
@@ -1005,6 +1070,7 @@ function viewResults(){
   return `<button type="button" class="back" data-act="fv" data-v="build">${ic('back',20)} 조건 고치기</button>
   <h1>검색 결과 ${full.length}개</h1>
   <div class="row wrap" style="margin-top:6px">${S.conds.map(([id,oi])=>`<span class="tag grey">${esc(COND[id].label)} ${esc(COND[id].o[oi].l.split(' · ')[0])}</span>`).join('')}</div>
+  ${caButton(false)}
   <div class="row between card" style="padding:10px 14px"><span class="small">일부만 맞는 종목도 보기</span><button type="button" class="switch" role="switch" aria-checked="${!!S.partial}" aria-label="일부만 맞는 종목도 보기" data-act="partial"></button></div>
   <p class="small muted" style="margin-top:8px"><span style="color:var(--ok)">●</span> 충족 <span style="color:var(--no)">●</span> 미충족 <span style="color:var(--na)">●</span> 해당 없음(미국은 수급 데이터 없음)</p>
   <div class="list">${show.length?show.map(stockRow).join(''):'<div class="empty">모든 조건에 맞는 종목이 없어요.<br>조건을 조금 느슨하게 바꾸거나 "일부만 맞는 종목도 보기"를 켜 보세요.</div>'}</div>`;
@@ -1062,8 +1128,9 @@ function viewInst(){
 /* ───────────── 화면: 알림 ───────────── */
 function viewAlert(){
   const seg=S.aseg||'price';
-  const head=`<h1>알림</h1><p class="muted">가격, 관심 종목 소식, 증시 브리핑과 일정 알림을 한곳에서 관리해요.</p>
-  <div class="seg fit" style="margin-top:12px" role="group" aria-label="알림 종류">${[['price','가격'],['news','종목 소식'],['brief','브리핑·일정']].map(([k,l])=>`<button type="button" data-act="aseg" data-s="${k}" aria-pressed="${seg===k}">${l}</button>`).join('')}</div>`;
+  const head=`<h1>알림</h1><p class="muted">가격, 조건, 관심 종목 소식, 증시 브리핑과 일정 알림을 한곳에서 관리해요.</p>
+  <div class="seg fw" style="margin-top:12px" role="group" aria-label="알림 종류">${[['price','가격'],['cond','조건'],['news','종목 소식'],['brief','브리핑·일정']].map(([k,l])=>`<button type="button" data-act="aseg" data-s="${k}" aria-pressed="${seg===k}">${l}</button>`).join('')}</div>`;
+  if(seg==='cond')return head+viewAlertCond();
   if(seg==='news')return head+viewAlertNews();
   if(seg==='brief')return head+viewAlertBrief();
   return head+viewAlertPrice();
@@ -1300,7 +1367,7 @@ function tick(){
   const r=Math.random;
   INSTS.forEach(i=>{const step=(r()-.5)*(i.grp==='환율'?.0012:.003);const nv=i.v*(1+step);i.ch=((nv/SER[i.id][N-2])-1)*100;i.v=+nv.toFixed(i.dec);SER[i.id][N-1]=i.v});
   STOCKS.forEach(s=>{const nv=s.p*(1+(r()-.5)*.004);s.p=s.m==='us'?+nv.toFixed(2):Math.round(nv/50)*50||s.p;s.ch=((s.p/SER['s:'+s.c][N-2])-1)*100;SER['s:'+s.c][N-1]=s.p});
-  const hit=checkAlerts();
+  const hit=checkAlerts()|checkCondAlerts();
   if($('#sheet').hidden&&!chartActive&&!['words','cal'].includes(S.tab)&&(hit||S.tab!=='find'||S.fv!=='build'))render(true);
   else if(!$('#sheet').hidden&&S._al&&$('#al-cur'))$('#al-cur').textContent='지금 '+fmtTarget(S._al.t,curVal(S._al.t));
 }
@@ -1332,6 +1399,18 @@ document.addEventListener('click',e=>{
    case 'autosize':S.auto=!S.auto;save();render(true);reSettings('[data-act=autosize]');break;
    case 'resetlook':Object.assign(S,{theme:'auto',pal:'forest',font:1,fontSet:false,auto:true});save();render(true);reSettings('[data-act=resetlook]');toast('처음 설정으로 되돌렸어요');break;
    case 'sig':sigSheet(d.c);break;
+   case 'newca':if(S.calerts.length>=10){toast('조건 알림은 10개까지 만들 수 있어요');break}caSheet();break;
+   case 'ca-out':S._ca.out=!S._ca.out;b.setAttribute('aria-checked',S._ca.out);break;
+   case 'ca-save':{const nm=($('#ca-n').value||'').trim().slice(0,20)||`내 조건 ${S.calerts.length+1}`;
+     S.calerts.unshift({id:'c'+Date.now().toString(36),name:nm,mkt:S.mkt,conds:S.conds.map(x=>x.slice()),on:true,out:!!S._ca.out,last:matchCodes(S.conds,S.mkt),hist:[]});
+     save();syncCA();closeSheet();S.tab='alert';S.aseg='cond';S.inst=null;render();scrollTo(0,0);toast('조건 알림을 만들었어요. 새로 맞는 종목이 생기면 알려 드릴게요');break}
+   case 'tocond':S.aseg='cond';go('alert');break;
+   case 'tofind':S.fv='build';go('find');break;
+   case 'ca-tog':{const A=S.calerts.find(x=>x.id===d.id);if(!A)break;A.on=!A.on;if(A.on)A.last=matchCodes(A.conds,A.mkt);save();syncCA();render(true);toast(A.on?'조건 알림을 켰어요':'조건 알림을 껐어요');break}
+   case 'ca-outtog':{const A=S.calerts.find(x=>x.id===d.id);if(!A)break;A.out=!A.out;save();syncCA();render(true);break}
+   case 'ca-del':S.calerts=S.calerts.filter(x=>x.id!==d.id);save();syncCA();render(true);toast('조건 알림을 지웠어요');break;
+   case 'ca-view':{const A=S.calerts.find(x=>x.id===d.id);if(!A)break;S.conds=A.conds.map(x=>x.slice());S.mkt=A.mkt;S.preset=null;S.partial=false;save();S.tab='find';S.fv='results';render();scrollTo(0,0);break}
+   case 'testca':showPush('조건 알림 · 싸고 돈 잘 버는 회사','새로 맞는 종목: 한빛반도체 — 눌러서 조건 체크 결과를 확인해 보세요');break;
    case 'sigalert':{alertSheet('s:'+d.c);S._al.dir=d.d;document.querySelectorAll('[data-act=al-dir]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===d.d));alertFill(false);$('#al-v').value=d.v;alertMsg();break}
    case 'preset':{const p=PRESETS.find(x=>x.id===d.id);S.conds=p.r.map(x=>x.slice());S.preset=p.id;if(p.kr)S.mkt='kr';S.tab='find';S.fv='build';save();render(true);if(b.closest('.card'))scrollTo(0,0);toast(`"${p.name}" 조건을 적용했어요`);break}
    case 'mkt':S.mkt=d.m;save();render(true);break;
@@ -1415,7 +1494,8 @@ function start(d){
   S=Object.assign(load(),{tab:'home',fv:'build',period:'3M',scn:'up',partial:false,q:'',wcat:'전체',calc:'all',calimp:false,calpast:false,calm:null,bk:null,aseg:'price'},d&&d.ui?d.ui:{});
   render();
   setInterval(tick,2500);
-  native({type:'ready'});syncWatch();syncBrief();
+  setTimeout(()=>{if(checkCondAlerts()&&$('#sheet').hidden)render(true)},1500);
+  native({type:'ready'});syncWatch();syncBrief();syncCA();
   darkMQ.addEventListener('change',()=>{if(S.theme==='auto')applyLook()});
   addEventListener('resize',()=>{if(!$('#sheet').hidden&&$('#sheet-t')&&$('#sheet-t').textContent==='설정')settingsSheet()});
 }
