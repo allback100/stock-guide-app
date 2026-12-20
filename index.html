@@ -269,6 +269,8 @@ input,select{font:inherit;font-size:max(16px,1rem);width:100%;min-height:var(--l
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* 자세한 차트 */
+.termday{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--md);border:0;background:none;padding:0;text-align:left}
+.termday .b{flex:1}
 .seg.g6{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (min-width:600px){.seg.g6{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .seg.g6 button{white-space:nowrap}
@@ -1031,7 +1033,7 @@ function dSheet(c,sel){
     const inv=kr?`<section class="dsec"><div class="hd"><h3 class="sh" style="margin:0">오늘 투자자별 ${T('foreign','순매수')}</h3></div><div class="nums">${[['외국인',d.F,'--inv1'],['기관',d.G,'--inv2'],['개인',d.P,'--inv3']].map(([nm,A,cl])=>`<div><span class="small muted"><i class="lsw" style="border-color:var(${cl});margin-right:4px;vertical-align:middle"></i>${nm}</span><b class="num ${A[M-1]>0?'up':A[M-1]<0?'down':''}">${esc(qty(A[M-1],1))}</b></div>`).join('')}</div></section>`:'';
     openSheet(`${esc(s.n)} 자세한 차트`,`<div class="row between" style="align-items:baseline;gap:8px;flex-wrap:wrap"><span class="big num" style="font-size:1.5rem">${esc(F(p))}</span><span class="b num ${sign(s.ch)}">${chTxt(s.ch)}</span></div>
      <div style="margin-top:10px">${perSeg('dper',w)}</div>
-     <p class="small muted" style="margin:8px 0 0">${ymd(DATESX[M-1])} 하루 동안의 움직임이에요${kr?'':' (한국 시간, 미국 정규장)'}. 당일 차트에서는 이동평균선·매물대가 나오지 않아요.</p>
+     ${intChips()}<p class="small muted" style="margin:8px 0 0">${ymd(DATESX[M-1])} 하루 동안의 움직임이에요${kr?'':' (한국 시간, 미국 정규장)'}. 당일 차트에서는 이동평균선·매물대가 나오지 않아요.</p>
      ${dayChart('s:'+c,dd,F,'거래량',qty,true)}${inv}
      <div class="box ex"><h3>꼭 알아 두세요</h3><p style="margin:0">차트는 지나간 흐름을 보여 줄 뿐, 앞으로 오르내림을 정해 주지 않아요. 투자 추천이 아니에요.</p></div>
      <p class="small muted" style="margin-top:10px">샘플 시세로 만든 화면이에요.</p>`);
@@ -1175,15 +1177,23 @@ document.addEventListener('pointerup',ptrEnd);document.addEventListener('pointer
 /* 당일 차트: 하루 시가·고가·저가·종가에 맞춘 5분 단위 샘플 */
 const DAYX={};
 const tmin=m=>`${pd(Math.floor(m/60)%24)}:${pd(m%60)}`;
+const DINT=[1,3,5,10,60],dLbl=m=>m===60?'1시간':m+'분';
 function dayData(key,o,h,l,c,prev,sess,vol){
+  const m=DINT.includes(S.dint)?S.dint:5,ck=key+'@'+m;if(DAYX[ck])return DAYX[ck];
+  const b1=dayBase(key,o,h,l,c,prev,sess,vol);if(m===1)return DAYX[ck]=b1;
+  const T=[],T0=[],O=[],H=[],L=[],C=[],V=b1.V?[]:null;
+  for(let s=0;s<b1.K;s+=m){const e=Math.min(s+m,b1.K)-1;T0.push(b1.T0[s]);T.push(b1.T[e]);O.push(b1.O[s]);C.push(b1.C[e]);let hh=-Infinity,ll=Infinity,vv=0;for(let k=s;k<=e;k++){hh=Math.max(hh,b1.H[k]);ll=Math.min(ll,b1.L[k]);if(V)vv+=b1.V[k]}H.push(hh);L.push(ll);if(V)V.push(vv)}
+  return DAYX[ck]={...b1,T,T0,O,H,L,C,V,K:T.length,m};
+}
+function dayBase(key,o,h,l,c,prev,sess,vol){
   if(DAYX[key])return DAYX[key];
-  const r=rng(hash(key+'#day')),K=Math.round((sess[1]-sess[0])/5),T=[],O=[],H=[],L=[],C=[],V=[],path=[],sd=(h-l)/Math.sqrt(K)*.9;
+  const r=rng(hash(key+'#day')),K=Math.round(sess[1]-sess[0]),T=[],T0=[],O=[],H=[],L=[],C=[],V=[],path=[],sd=(h-l)/Math.sqrt(K)*.9;
   let x=o;for(let k=1;k<=K;k++){const rem=K-k+1;x=x+(c-x)/rem+(r()-.5)*2*sd*Math.sqrt((rem-1)/rem);path.push(k===K?c:Math.min(h,Math.max(l,x)))}
   let hiK=0,loK=0;path.forEach((v,k)=>{if(v>path[hiK])hiK=k;if(v<path[loK])loK=k});
-  let pc=o;for(let k=0;k<K;k++){const cc=path[k];O.push(pc);C.push(cc);H.push(Math.min(h,Math.max(pc,cc)*(1+r()*.0006)));L.push(Math.max(l,Math.min(pc,cc)*(1-r()*.0006)));pc=cc;T.push(sess[0]+(k+1)*5)}
+  let pc=o;for(let k=0;k<K;k++){const cc=path[k];O.push(pc);C.push(cc);H.push(Math.min(h,Math.max(pc,cc)*(1+r()*.00025)));L.push(Math.max(l,Math.min(pc,cc)*(1-r()*.00025)));pc=cc;T0.push(sess[0]+k);T.push(sess[0]+k+1)}
   H[hiK]=h;L[loK]=l;
   if(vol){const wt=[];for(let k=0;k<K;k++){const f=k/(K-1);wt.push((1.7-Math.sin(Math.PI*f)*1.2)*(.6+r()*.8))}const sw=wt.reduce((a,b)=>a+b,0);wt.forEach(v=>V.push(vol*v/sw))}
-  return DAYX[key]={T,O,H,L,C,V:vol?V:null,prev,K,sess,o,h,l,c};
+  return DAYX[key]={T,T0,O,H,L,C,V:vol?V:null,prev,K,sess,o,h,l,c,m:1};
 }
 function dayChart(key,dd,F,volLbl,volFmt,cand){
   const W=340,HP=210,HV=56,K=dd.K,f1=v=>v.toFixed(1),f2=v=>v.toFixed(2);
@@ -1201,31 +1211,32 @@ function dayChart(key,dd,F,volLbl,volFmt,cand){
   let vs='',vmx=0;if(dd.V){vmx=Math.max(...dd.V);for(let k=0;k<K;k++){const hh=dd.V[k]/vmx*(HV-2);vs+=`<rect x="${f2(X(k)-bw/2)}" y="${f1(HV-hh)}" width="${f2(bw)}" height="${f1(hh)}" fill="${dd.C[k]>=dd.O[k]?'var(--up)':'var(--down)'}" opacity=".55"/>`}}
   const tk=[0,Math.round(K/3),Math.round(K*2/3),K-1];
   let hk=dd.H.indexOf(dd.h),lk=dd.L.indexOf(dd.l);const q=(dd.c/dd.prev-1)*100;
-  return `<div class="chart dchart" data-dd="${key}" role="img" aria-label="당일 5분 차트, 전일보다 ${q>=0?'+':''}${nf(q,2)}%">
+  return `<div class="chart dchart" data-dd="${key}" role="img" aria-label="당일 ${dLbl(dd.m)} 차트, 전일보다 ${q>=0?'+':''}${nf(q,2)}%">
    <div class="pz"><svg class="pp" viewBox="0 0 ${W} ${HP}" preserveAspectRatio="none">${svg}</svg>${yls}</div>
-   ${dd.V?`<div class="pz"><svg class="vv" viewBox="0 0 ${W} ${HV}" preserveAspectRatio="none">${vs}</svg><span class="pl">${volLbl} · 5분 단위</span></div>`:''}
-  </div><div class="dates" aria-hidden="true">${tk.map(k=>`<span>${tmin(dd.T[k]-5)}</span>`).join('')}</div>
+   ${dd.V?`<div class="pz"><svg class="vv" viewBox="0 0 ${W} ${HV}" preserveAspectRatio="none">${vs}</svg><span class="pl">${volLbl} · ${dLbl(dd.m)} 단위</span></div>`:''}
+  </div><div class="dates" aria-hidden="true">${tk.map(k=>`<span>${tmin(dd.T0[k])}</span>`).join('')}</div>
   <div class="legend"><span><i class="lg t"></i>전일 마지막 값(전일 종가)</span></div>
   <div class="nums n2s" style="margin-top:12px">
    <div><span class="small muted">시가 (시작)</span><b class="num">${esc(F(dd.o))}</b></div>
    <div><span class="small muted">지금</span><b class="num ${q>0?'up':q<0?'down':''}">${esc(F(dd.c))}</b><span class="small ${q>0?'up':q<0?'down':'muted'}">${q>0?'▲':q<0?'▼':''} ${nf(Math.abs(q),2)}%</span></div>
-   <div><span class="small muted">고가 (가장 높을 때)</span><b class="num">${esc(F(dd.h))}</b><span class="small muted">${tmin(dd.T[hk]-5)}쯤</span></div>
-   <div><span class="small muted">저가 (가장 낮을 때)</span><b class="num">${esc(F(dd.l))}</b><span class="small muted">${tmin(dd.T[lk]-5)}쯤</span></div>
+   <div><span class="small muted">고가 (가장 높을 때)</span><b class="num">${esc(F(dd.h))}</b><span class="small muted">${tmin(dd.T0[hk])}~${tmin(dd.T[hk])}</span></div>
+   <div><span class="small muted">저가 (가장 낮을 때)</span><b class="num">${esc(F(dd.l))}</b><span class="small muted">${tmin(dd.T0[lk])}~${tmin(dd.T[lk])}</span></div>
    <div><span class="small muted">전일 종가</span><b class="num">${esc(F(dd.prev))}</b></div>
    <div><span class="small muted">오늘 움직인 폭</span><b class="num">${nf((dd.h-dd.l)/dd.prev*100,2)}%</b><span class="small muted">고가와 저가 차이</span></div>
    ${dd.V?`<div><span class="small muted">${volLbl} (합계)</span><b class="num">${esc(volFmt(dd.V.reduce((a,b)=>a+b,0)))}</b></div>`:''}
   </div>
-  <p class="small muted" style="margin-top:8px">${tmin(dd.sess[0])}부터 ${tmin(dd.sess[1])}까지 5분마다의 값이에요. 점선(전일 종가)보다 위면 어제보다 오른 거예요. 차트를 손가락으로 훑으면 시각별 값이 나와요.</p>`;
+  <p class="small muted" style="margin-top:8px">${tmin(dd.sess[0])}부터 ${tmin(dd.sess[1])}까지 ${dLbl(dd.m)}마다의 값이에요. 점선(전일 종가)보다 위면 어제보다 오른 거예요. 차트를 손가락으로 훑으면 시각별 값이 나와요.</p>`;
 }
 function dayTip(c,e){
-  const dd=DAYX[c.dataset.dd];if(!dd)return;const F=c.dataset.dd.startsWith('i:')?v=>fmtInst(INST[c.dataset.dd.slice(2)],v):v=>fmtStock(STOCK[c.dataset.dd.slice(2)],v);
+  const dd=DAYX[c.dataset.dd+'@'+(DINT.includes(S.dint)?S.dint:5)];if(!dd)return;const F=c.dataset.dd.startsWith('i:')?v=>fmtInst(INST[c.dataset.dd.slice(2)],v):v=>fmtStock(STOCK[c.dataset.dd.slice(2)],v);
   const r=c.getBoundingClientRect(),x=Math.min(Math.max(e.clientX-r.left,0),r.width-.01),k=Math.floor(x/r.width*dd.K);
   let t=c.querySelector('.tip'),l=c.querySelector('.vline');
   if(!t){t=document.createElement('div');t.className='tip';l=document.createElement('div');l.className='vline';c.append(l,t)}
-  const q=(dd.C[k]/dd.prev-1)*100,L=[`${tmin(dd.T[k]-5)}~${tmin(dd.T[k])}`,`${F(dd.C[k])}  전일보다 ${q>0?'▲':q<0?'▼':''} ${nf(Math.abs(q),2)}%`,`시가 ${F(dd.O[k])} · 고가 ${F(dd.H[k])}`,`저가 ${F(dd.L[k])}`];
+  const q=(dd.C[k]/dd.prev-1)*100,L=[`${tmin(dd.T0[k])}~${tmin(dd.T[k])}`,`${F(dd.C[k])}  전일보다 ${q>0?'▲':q<0?'▼':''} ${nf(Math.abs(q),2)}%`,`시가 ${F(dd.O[k])} · 고가 ${F(dd.H[k])}`,`저가 ${F(dd.L[k])}`];
   t.textContent=L.join('\n');
   const px=(k+.5)/dd.K*r.width,hw=t.offsetWidth/2+2;l.style.left=px+'px';t.style.left=Math.min(Math.max(px,hw),r.width-hw)+'px';
 }
+function intChips(){const m=DINT.includes(S.dint)?S.dint:5;return `<div class="machips" role="group" aria-label="시간 간격">${DINT.map(x=>`<button type="button" class="chip" data-act="dint" data-m="${x}" aria-pressed="${x===m}">${dLbl(x)}</button>`).join('')}</div>`}
 const SESS=i=>i.id==='gold'||i.grp==='지수'?[540,930]:i.grp==='환율'?[540,1560]:[480,1860];
 
 /* ───────────── 시장지표 자세한 차트 (캔들·거래대금·보조지표·일정·표) ───────────── */
@@ -1263,7 +1274,7 @@ const eok=x=>amtTxt(x*1e8).replace(/^\+/,'');
 function instChart(i){
   const d=instData(i.id),C=d.C,M=d.M,w=winOf(M),per=[w.id,w.label],n=w.n,st=w.st,E=w.E,p=C[E],pNow=C[M-1];
   if(w.day){const F=v=>fmtInst(i,v),dd=dayData('i:'+i.id,d.O[M-1],d.H[M-1],d.L[M-1],C[M-1],C[M-2],SESS(i),d.idx?d.V[M-1]:0);
-    return `${perSeg('iper',w)}<div class="machips" role="group" aria-label="차트 보기">${`<button type="button" class="chip" data-act="itog" data-k="candle" aria-pressed="${S.icandle!==false}">캔들</button>`}</div>
+    return `${perSeg('iper',w)}<div class="machips" role="group" aria-label="차트 보기">${`<button type="button" class="chip" data-act="itog" data-k="candle" aria-pressed="${S.icandle!==false}">캔들</button>`}</div>${intChips()}
      <p class="small muted" style="margin:8px 0 0">${ymd(DATESX[M-1])} 하루 동안의 움직임이에요. 당일 차트에서는 이동평균선·보조지표가 나오지 않아요.</p>
      ${dayChart('i:'+i.id,dd,F,'거래대금',eok,S.icandle!==false)}`}
   const cand=S.icandle!==false,bb=!!S.ibb,rsiOn=S.irsi!==false,evOn=S.iev!==false;
@@ -1441,10 +1452,10 @@ function viewHome(){
   <div class="cols">${briefCard()}
   ${watchCard()}
   <div class="card"><div class="row between"><h2 style="margin:0">초보자 추천 조건</h2><button type="button" class="btn sm ghost" data-act="tab" data-tab="find">전체 보기</button></div>
-   <div class="hscroll" style="margin-top:10px">${PRESETS.slice(0,4).map(p=>`<button type="button" class="preset" data-act="preset" data-id="${p.id}"><span class="row"><span class="tag ${p.lv==='입문'?'':'grey'}">${p.lv}</span></span><b>${esc(p.name)}</b><span class="small muted">${esc(p.desc)}</span></button>`).join('')}</div></div>
+   <div class="chips" style="margin-top:10px">${PRESETS.map(p=>`<button type="button" class="chip" data-act="preset" data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div></div>
   <div class="card"><div class="row between"><h2 style="margin:0">다가오는 중요 일정</h2><button type="button" class="btn sm ghost" data-act="tab" data-tab="cal">캘린더</button></div>
-   <div style="margin-top:6px">${EV.filter(e=>e.imp===3&&evAt(e)>=new Date()).slice(0,3).map(e=>`<button type="button" class="item lrow" data-act="ev" data-id="${e.id}"><div class="row between"><span class="small b">${dShort(e.d)} ${esc(timeLabel(e))}</span><span class="row">${ctag(e.c)}<span class="small muted">${dDay(e.d)}</span></span></div><div class="b" style="margin-top:2px">${esc(e.name)}</div>${e.est?`<div class="small muted">예상 ${esc(e.est)}${e.one?'':` · ${esc(e.hiL)} ${TONE[e.hi.tone][1]}`}</div>`:e.one?`<div class="small muted">${TONE[e.one.tone][1]}: ${esc(e.one.txt.split('.')[0])}</div>`:''}</button>`).join('')||'<p class="muted small">다가오는 중요 일정이 없어요.</p>'}</div></div>
-  <div class="card"><div class="muted small">오늘의 용어</div><h2 style="margin:4px 0 6px">${esc(day.name)}</h2><p>${esc(day.short)}</p><button type="button" class="btn sm" data-act="term" data-id="${day.id}">쉬운 설명과 예시 보기</button></div></div>`;
+   <div style="margin-top:4px">${EV.filter(e=>e.imp===3&&evAt(e)>=new Date()).slice(0,2).map(e=>`<button type="button" class="item lrow" data-act="ev" data-id="${e.id}"><div class="row between"><span class="small b">${dShort(e.d)} ${esc(timeLabel(e))}</span><span class="row">${ctag(e.c)}<span class="small muted">${dDay(e.d)}</span></span></div><div class="b" style="margin-top:2px">${esc(e.name)}</div></button>`).join('')||'<p class="muted small">다가오는 중요 일정이 없어요.</p>'}</div></div>
+  <div class="card" style="padding:12px 18px"><button type="button" class="termday" data-act="term" data-id="${day.id}"><span class="small muted">오늘의 용어</span><span class="b">${esc(day.name)}</span><span class="why">쉬운 설명${ic('chev',16)}</span></button></div></div>`;
 }
 
 function briefCard(){
@@ -1452,13 +1463,14 @@ function briefCard(){
   return `<div class="card"><div class="row between"><h2 style="margin:0">오늘 증시 3줄 요약</h2><span class="tag">샘플</span></div>
    <div class="seg" style="margin-top:10px" role="group" aria-label="브리핑 고르기">${['am','pm'].map(x=>`<button type="button" data-act="bk" data-k="${x}" aria-pressed="${x===k}">${BRIEF[x].label} 브리핑</button>`).join('')}</div>
    <p class="small muted" style="margin:8px 0 0">${esc(B.when)} · ${esc(B.sub)}</p>
-   <div style="margin-top:4px">${B.items.map(x=>{const dr=bv(x.dir);return `<button type="button" class="brow" data-act="brief" data-id="${x.id}"><span class="bdot ${dr}" aria-hidden="true">${ARW[dr]}</span><span><span class="b" style="display:block">${esc(bv(x.head))}</span><span class="small muted num">${nwrap(bv(x.nums))}</span></span><span class="why">왜?${ic('chev',16)}</span></button>`}).join('')}</div>
+   <div style="margin-top:4px">${B.items.map(x=>{const dr=bv(x.dir);return `<button type="button" class="brow" data-act="brief" data-id="${x.id}"><span class="bdot ${dr}" aria-hidden="true">${ARW[dr]}</span><span><span class="b" style="display:block">${esc(bv(x.head))}</span></span><span class="why">왜?${ic('chev',16)}</span></button>`}).join('')}</div>
    <div class="row between" style="margin-top:8px;gap:12px"><span class="small muted">매일 ${esc(B.push)}에 이 요약을 알림으로 받기</span><button type="button" class="switch" role="switch" aria-checked="${S.brief[k]}" aria-label="${B.label} 브리핑 알림" data-act="briefon" data-k="${k}"></button></div></div>`;
 }
 function watchCard(){
   const {past,next}=issFor(S.watch);
+  const row=x=>{const st=STOCK[x.c];return `<button type="button" class="item lrow iss" data-act="iss" data-id="${x.id}"><div class="row between" style="gap:8px"><span class="row" style="gap:6px"><span class="tag ${x.type==='disc'?'':'grey'}">${ITYPE[x.type]}</span><span class="small b">${esc(st.n)}</span></span><span class="small muted nw">${esc(issTime(x).split(' · ')[0].replace(/\s?(오전|오후|밤|새벽) .*$/,''))}</span></div><div class="b" style="margin-top:2px">${esc(x.title)}</div></button>`};
   return `<div class="card"><div class="row between"><h2 style="margin:0">관심 종목 소식</h2><button type="button" class="btn sm ghost" data-act="tonews">전체 보기</button></div>
-   ${S.watch.length?`<div class="list" style="margin-top:10px">${[...past.slice(0,2),...next.slice(0,1)].map(x=>issCard(x)).join('')||'<p class="muted small">새 소식이 없어요.</p>'}</div>`:
+   ${S.watch.length?`<div style="margin-top:4px">${[...past.slice(0,2),...next.slice(0,1)].map(row).join('')||'<p class="muted small">새 소식이 없어요.</p>'}</div>`:
    `<p class="muted small" style="margin-top:8px">관심 종목이 없어요. 종목 화면에서 "☆ 관심"을 누르면 공시·뉴스·실적 소식을 모아서 알려 드려요.</p><button type="button" class="btn sm" data-act="watchpick">관심 종목 고르기</button>`}</div>`;
 }
 
@@ -1853,6 +1865,7 @@ document.addEventListener('click',e=>{
    case 'stock':S.code=d.c;S.fv='detail';render();scrollTo(0,0);break;
    case 'period':S.period=d.p;render(true);break;
    case 'itog':{const k=d.k,key={candle:'icandle',bb:'ibb',rsi:'irsi',ev:'iev'}[k];if(!key)break;const cur=k==='bb'?!!S.ibb:S[key]!==false;S[key]=!cur;render(true);const x=document.querySelector(`[data-act=itog][data-k="${k}"]`);if(x)x.focus({preventScroll:true});break}
+   case 'dint':{S.dint=+d.m;const sel=`[data-act=dint][data-m="${d.m}"]`;if(b.closest('#sheet'))dSheet(S.dcode,sel);else reWin('ix',sel);break}
    case 'wmove':{const k=d.k,cw=curWin(k);winSet(k,cw.n,cw.e-(+d.d)*cw.n,`[data-act=wmove][data-d="${d.d}"]`);break}
    case 'wzoom':{const k=d.k,cw=curWin(k),nn=cw.n*(+d.z);winSet(k,nn,cw.e+(cw.n-nn)/2,`[data-act=wzoom][data-z="${d.z}"]`);break}
    case 'iper':S.dper=d.p;render(true);{const x=document.querySelector(`[data-act=iper][data-p="${d.p}"]`);if(x)x.focus({preventScroll:true})}break;
@@ -1927,7 +1940,7 @@ document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')setTimeout(
 
 /* ───────────── 시작 ───────────── */
 function start(d){
-  S=Object.assign(load(),{tab:'home',fv:'build',period:'3M',dper:'1W',dwin:{n:5,e:0},scn:'up',partial:false,q:'',wcat:'전체',calc:'all',calimp:false,calpast:false,calm:null,bk:null,aseg:'price'},d&&d.ui?d.ui:{});
+  S=Object.assign(load(),{tab:'home',fv:'build',period:'3M',dper:'1W',dwin:{n:5,e:0},dint:5,scn:'up',partial:false,q:'',wcat:'전체',calc:'all',calimp:false,calpast:false,calm:null,bk:null,aseg:'price'},d&&d.ui?d.ui:{});
   render();
   setInterval(tick,2500);
   setTimeout(()=>{if(checkCondAlerts()&&$('#sheet').hidden)render(true)},1500);
