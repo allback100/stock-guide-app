@@ -59,4 +59,19 @@ ok(await p2.$$eval('.dchart svg.pp polyline',e=>e.length)===2,'bad saved dma fil
 await p.click('[data-act=close]');await p.click('[data-act=close]').catch(()=>{});
 await go('NWTK');ok(await q('.chart.dchart')===1,'us 1 chart');ok((await p.textContent('#sheet .sheet')).includes('미국 종목은'),'us note');
 await p.mouse.move(bb.x+bb.width/2,bb.y+40);const tu=await p.$eval('.chart.dchart .tip',t=>t.textContent).catch(()=>'');ok(tu&&!tu.includes('외국인'),'us tooltip without flows');
+// 3) 시장지표 자세한 차트
+const p4=await b.newPage({viewport:{width:390,height:844}});p4.on('pageerror',e=>errs.push(e.message));await p4.goto(URL);
+await p4.click('.tabs [data-act=tab][data-tab=market]');await p4.click('.item[data-act=inst][data-id=kospi]');
+const q4=sel=>p4.$$eval(sel,e=>e.length);
+ok(await q4('.chart.dchart[data-ix=kospi]')===1,'inst chart');
+ok(await q4('.chart.dchart svg.pp polyline')===1+4,'inst price line + 4 MA');
+await p4.click('[data-act=ima][data-m="240"]');ok(await q4('.chart.dchart svg.pp polyline')===6,'inst 240 on');
+ok(await p4.evaluate(()=>document.activeElement&&document.activeElement.dataset.m==='240'),'inst focus kept');
+await p4.click('[data-act=iper][data-p="1Y"]');ok(await p4.$eval('.chart.dchart',e=>e.dataset.n)==='250','inst 1Y n=250');
+ok(await q4('.ixl')===2,'high/low labels');
+const hl=await p4.$$eval('.ixl',e=>e.map(x=>x.textContent));ok(hl[0].startsWith('최고')&&hl[1].startsWith('최저'),'labels '+hl.join('|'));
+const ib=await (await p4.$('.chart.dchart')).boundingBox();await p4.mouse.move(ib.x+ib.width-.5,ib.y+60);
+const it=await p4.$eval('.chart.dchart .tip',t=>t.textContent).catch(()=>'');ok(it.startsWith('2026.12.18')&&it.includes('240일선'),'inst tooltip '+it.split('\n')[0]);
+// 값 검산: 지금 값, 기간 수익률
+const chk=await p4.evaluate(()=>{const t=document.querySelector('.chart.dchart').getAttribute('aria-label');return t});ok(/기간 [+-]?[\d.]+%/.test(chk),'aria '+chk);
 console.log('ui+data bad',bad,'errors',errs.length?errs:'none');await b.close();process.exit(bad||errs.length?1:0)})();
