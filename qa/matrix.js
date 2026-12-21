@@ -34,7 +34,7 @@ const URL='file://'+require('path').resolve(__dirname,'../index.html');
   ['watchlist',async p=>{await p.click('[data-act=watchlist]')}],
   ['watchedit',async p=>{await p.click('[data-act=watchlist]');await p.click('[data-act=wedit]')}],
   ['onb2',async p=>{await p.click('[data-act=settings]');await p.click('[data-act=onbagain]');await p.click('[data-act=onbgo][data-s="2"]')}],
-  ['backup',async p=>{await p.click('[data-act=settings]');await p.click('[data-act=backup]')}],
+  ['backup',async p=>{await p.click('[data-act=settings]');await p.click('#sheet [data-act=backup]')}],
   ['compare',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');await p.click('[data-act=cmp]')}],
   ['alertcond',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=cond]')}],
   ['casheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('.preset >> nth=1');await p.click('[data-act=newca]')}],
