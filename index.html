@@ -378,6 +378,32 @@ mark{background:var(--warnbg);color:inherit;border-radius:3px;padding:0 1px}
 .fxbk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .fxbk>div{background:var(--card);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px}
 .fxbk b{font-size:1.0625rem}
+/* 달력 보기 */
+.cgrid{padding:12px 8px}
+.cgw,.cgg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.cgw span{text-align:center;font-size:max(12px,.75rem);font-weight:700;color:var(--sub);padding-bottom:4px}
+.cgw .sun,.cgc.sun .cgn{color:var(--krt)}.cgw .sat,.cgc.sat .cgn{color:var(--down)}
+.cgc{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:max(52px,3.5rem);border:0;border-radius:10px;background:none;padding:4px 1px;overflow:hidden}
+.cgc.empty{min-height:0}
+.cgc.has{background:var(--soft)}
+.cgc .cgn{font-size:max(13px,.875rem);font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums;width:1.75em;height:1.75em;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.cgc.today .cgn{box-shadow:0 0 0 2px var(--acc);font-weight:800}
+.cgc[aria-pressed=true]{background:var(--chipon)}.cgc[aria-pressed=true] .cgn,.cgc[aria-pressed=true] .cgh,.cgc[aria-pressed=true] .cgl span{color:var(--onchip)}
+.cgc[aria-pressed=true] .cgd i.k,.cgc[aria-pressed=true] .cgd i.u{box-shadow:0 0 0 1.5px var(--onchip)}
+.cgh{font-size:max(10px,.625rem);line-height:1.1;color:var(--warn);font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cgd{display:flex;align-items:center;justify-content:center;gap:2px;min-height:12px}
+.cgd i{display:block;width:6px;height:6px;border-radius:50%}.cgd i.k,.cgdot.k{background:var(--krt)}.cgd i.u,.cgdot.u{background:var(--acc)}
+.cgd i.s{width:auto;height:auto;background:none;font-style:normal;font-size:10px;line-height:1;color:var(--imp)}.cgc[aria-pressed=true] .cgd i.s{color:var(--onchip)}
+.cgdot{display:inline-block;width:8px;height:8px;border-radius:50%}
+.cgtoday{display:inline-block;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px var(--acc)}
+.cgl{display:none}.cgx{display:none}
+@media (min-width:640px){
+ .cgrid{padding:14px}.cgg{gap:4px}.cgc{min-height:6rem;align-items:stretch;padding:6px}
+ .cgc .cgn,.cgh{align-self:flex-start}.cgd{justify-content:flex-start}.cgx{display:inline}
+ .cgl{display:flex;flex-direction:column;gap:2px;text-align:left}
+ .cgl span{font-size:max(11px,.6875rem);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub)}
+ .cgl span.k{color:var(--krt)}.cgl span.u{color:var(--acc)}
+}
 /* 자세한 차트 */
 .termday{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--md);border:0;background:none;padding:0;text-align:left}
 .termday .b{flex:1}
@@ -966,14 +992,14 @@ function load(){
      for(const k in D)o[k]=typeof x[k]==='string'&&(k==='mode'?['avg','ret','tax'].includes(x[k]):k==='cur'?['원','$'].includes(x[k]):k==='tm'?['kr','us'].includes(x[k]):/^[\d,]{0,17}(\.\d{0,3})?$/.test(x[k]))?x[k]:D[k];return o})(),
    fx:(()=>{const ok=c=>['KRW','USD','JPY','EUR','CNY','GBP'].includes(c),x=d.fx&&typeof d.fx==='object'?d.fx:{},from=ok(x.from)?x.from:'USD',to=ok(x.to)&&x.to!==from?x.to:(from==='KRW'?'USD':'KRW'),num=(v,dec,def)=>typeof v==='string'&&(dec?/^[\d,]{0,17}(\.\d{0,2})?$/:/^[\d,]{0,17}$/).test(v)?v:def;
      return {from,to,amt:num(x.amt,1,'100'),mode:['two','multi','us'].includes(x.mode)?x.mode:'two',pref:[0,.5,.8,.9].includes(x.pref)?x.pref:0,kamt:num(x.kamt,0,'1,000,000'),sc:typeof x.sc==='string'&&STOCK[x.sc]&&STOCK[x.sc].m==='us'?x.sc:'NWTK',qty:num(x.qty,0,'10'),pick:null}})(),
-   dma:Array.isArray(d.dma)?MAS.filter(m=>d.dma.includes(m)):[5,20,60,120],
+   dma:Array.isArray(d.dma)?MAS.filter(m=>d.dma.includes(m)):[5,20,60,120],calv:d.calv==='grid'?'grid':'list',
    calerts:Array.isArray(d.calerts)?d.calerts.filter(a=>a&&typeof a.id==='string'&&typeof a.name==='string'&&['kr','us','all'].includes(a.mkt)&&Array.isArray(a.conds)).map(a=>({id:a.id.slice(0,40),name:a.name.slice(0,20),mkt:a.mkt,
      conds:a.conds.filter(validCond).slice(0,12),on:a.on!==false,out:a.out===true,last:Array.isArray(a.last)?[...new Set(a.last.filter(c=>typeof c==='string'&&STOCK[c]))]:[],
      hist:Array.isArray(a.hist)?a.hist.filter(h=>h&&typeof h.at==='string'&&Array.isArray(h.add)&&Array.isArray(h.out)).slice(0,10).map(h=>({at:h.at.slice(0,20),add:h.add.filter(c=>typeof c==='string'&&STOCK[c]),out:h.out.filter(c=>typeof c==='string'&&STOCK[c])})):[]})).filter(a=>a.conds.length).slice(0,10):[]};
 }
 function validCond(x){return Array.isArray(x)&&!!COND[x[0]]&&Number.isInteger(x[1])&&x[1]>=0&&x[1]<COND[x[0]].o.length}
 function validTarget(t){return typeof t==='string'&&(INST[t]||(t.startsWith('s:')&&STOCK[t.slice(2)]))}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({conds:S.conds,my:S.my,alerts:S.alerts,rem:S.rem,mkt:S.mkt,font:S.font,fontSet:S.fontSet,auto:S.auto,theme:S.theme,pal:S.pal,sim:S.sim,watch:S.watch,itypes:S.itypes,brief:S.brief,calerts:S.calerts,dma:S.dma,onb:S.onb,bkAt:S.bkAt,bkSnz:S.bkSnz,hide:S.hide,recent:S.recent,port:S.port,ic:S.ic,fx:{from:S.fx.from,to:S.fx.to,amt:S.fx.amt,mode:S.fx.mode,pref:S.fx.pref,kamt:S.fx.kamt,sc:S.fx.sc,qty:S.fx.qty}}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({conds:S.conds,my:S.my,alerts:S.alerts,rem:S.rem,mkt:S.mkt,font:S.font,fontSet:S.fontSet,auto:S.auto,theme:S.theme,pal:S.pal,sim:S.sim,watch:S.watch,itypes:S.itypes,brief:S.brief,calerts:S.calerts,dma:S.dma,calv:S.calv,onb:S.onb,bkAt:S.bkAt,bkSnz:S.bkSnz,hide:S.hide,recent:S.recent,port:S.port,ic:S.ic,fx:{from:S.fx.from,to:S.fx.to,amt:S.fx.amt,mode:S.fx.mode,pref:S.fx.pref,kamt:S.fx.kamt,sc:S.fx.sc,qty:S.fx.qty}}))}catch(e){}}
 function syncCA(){native({type:'condalerts:sync',checkAt:{kr:'16:30',us:'07:00'},items:S.calerts.map(a=>({id:a.id,name:a.name,mkt:a.mkt,conds:a.conds,on:a.on,out:a.out,last:a.last}))})}
 function syncWatch(){native({type:'watch:sync',codes:S.watch,types:S.itypes})}
 function syncBrief(){native({type:'brief:sync',am:{on:S.brief.am,time:'07:30'},pm:{on:S.brief.pm,time:'16:00',weekdaysOnly:true}})}
@@ -2261,6 +2287,27 @@ function evCard(e){
    <div class="row between"><span class="small b">${esc(timeLabel(e))}</span><span class="row">${on?'<span class="tag">알림 켜짐</span>':''}${impMark(e)}${ctag(e.c)}</span></div>
    <div class="b" style="margin-top:4px">${esc(e.name)}</div>${nums}${line}</button>`;
 }
+/* 달력 보기: 한 달을 칸으로 보여 주고, 날짜를 누르면 그날 일정이 아래에 나와요 */
+function calGrid(m,all,today){
+  const [y,mo]=m.split('-').map(Number),first=new Date(y,mo-1,1).getDay(),nd=new Date(y,mo,0).getDate(),ds=k=>`${m}-${pd(k)}`;
+  const hk=MHOL('kr'),hu=MHOL('us'),evd=d=>all.filter(e=>e.d===d&&e.cat!=='휴장');
+  const cand=all.filter(e=>e.cat!=='휴장').map(e=>e.d);
+  const sel=S.cald&&S.cald.startsWith(m)?S.cald:(today.startsWith(m)?today:(cand.find(d=>d>=today)||cand[0]||ds(1)));
+  let cells='';for(let k=0;k<first;k++)cells+='<span class="cgc empty" aria-hidden="true"></span>';
+  for(let k=1;k<=nd;k++){const d=ds(k),w=(first+k-1)%7,L=evd(d),i3=L.some(e=>e.imp===3),kr=L.filter(e=>e.c==='kr').length,us=L.length-kr,hol=hk[d]||hu[d];
+    const lab=`${dLong(d)}${d===today?', 오늘':''}${hk[d]?', 한국 휴장':''}${hu[d]?', 미국 휴장':''}${L.length?`, 일정 ${L.length}개`:''}${i3?', 중요 일정 있음':''}`;
+    cells+=`<button type="button" class="cgc${w===0?' sun':w===6?' sat':''}${d===today?' today':''}${L.length?' has':''}" data-act="cald" data-d="${d}" aria-pressed="${d===sel}" aria-label="${lab}">
+     <span class="cgn">${k}</span>${hol?`<span class="cgh">${hk[d]&&hu[d]?'':`<span class="cgx">${hk[d]?'한국':'미국'} </span>`}휴장</span>`:''}
+     <span class="cgd" aria-hidden="true">${i3?'<i class="s">★</i>':''}${kr?'<i class="k"></i>'.repeat(Math.min(kr,2)):''}${us?'<i class="u"></i>'.repeat(Math.min(us,2)):''}</span>
+     <span class="cgl" aria-hidden="true">${L.slice(0,2).map(e=>`<span class="${e.c==='kr'?'k':'u'}">${esc(e.name.replace(/ ?\(.*?\)/g,''))}</span>`).join('')}${L.length>2?`<span>+${L.length-2}</span>`:''}</span></button>`}
+  const L=evd(sel),hs=[hk[sel]&&'한국 증시 휴장 · '+hk[sel],hu[sel]&&'미국 증시 휴장 · '+hu[sel]].filter(Boolean);
+  return `<div class="card cgrid"><div class="cgw" aria-hidden="true">${[...WD].map((x,k)=>`<span class="${k===0?'sun':k===6?'sat':''}">${x}</span>`).join('')}</div>
+   <div class="cgg" role="group" aria-label="${mo}월 달력">${cells}</div>
+   <div class="legend" style="margin-top:10px"><span><i class="cgdot k"></i>국내</span><span><i class="cgdot u"></i>해외</span><span><b class="imp" style="padding:0 5px">★</b>중요</span><span><i class="cgtoday"></i>오늘</span></div></div>
+  <h2 class="dayh" id="day-${sel}">${dLong(sel)}${dDay(sel)?` <span class="tag ${sel===today?'':'grey'}">${dDay(sel)}</span>`:''}</h2>
+  ${hs.map(h=>`<p class="small b" style="margin:0 0 8px;color:var(--warn)">${esc(h)}</p>`).join('')}
+  ${L.length?`<div class="list" style="margin-top:0">${L.map(evCard).join('')}</div>`:`<div class="empty">이 날은 일정이 없어요. 점이 있는 날짜를 눌러 보세요.</div>`}`;
+}
 function viewCal(){
   const months=[...new Set(EV.map(e=>e.d.slice(0,7)))],tm=todayStr().slice(0,7);
   const m=months.includes(S.calm)?S.calm:(months.includes(tm)?tm:(months.find(x=>x>tm)||months[months.length-1]));
@@ -2274,9 +2321,10 @@ function viewCal(){
   <div class="seg" style="margin-top:12px" role="group" aria-label="월 선택">${months.map(x=>`<button type="button" data-act="calm" data-m="${x}" aria-pressed="${x===m}">${+x.slice(5)}월</button>`).join('')}</div>
   <div class="row between" style="margin-top:10px;gap:10px"><div class="seg" style="flex:1" role="group" aria-label="지역">${[['all','전체'],['kr','국내'],['us','해외']].map(c=>`<button type="button" data-act="calc" data-c="${c[0]}" aria-pressed="${S.calc===c[0]}">${c[1]}</button>`).join('')}</div>
    <button type="button" class="chip" data-act="calimp" aria-pressed="${!!S.calimp}">★ 중요만</button></div>
-  ${days.length?`<div class="chips" style="margin-top:12px" aria-label="날짜로 이동">${days.map(d=>{const p=dParts(d),has3=list.some(e=>e.d===d&&e.imp===3);return `<button type="button" class="chip daychip" data-act="calday" data-d="${d}" aria-pressed="${d===today}" aria-label="${dLong(d)}${has3?', 중요 일정 있음':''}">${has3?'<i class="d3" aria-hidden="true"></i>':''}${p.d}<small>${WD[p.w]}</small></button>`}).join('')}</div>`:''}
+  <div class="seg" style="margin-top:10px" role="group" aria-label="보기 방식">${[['grid','달력으로 보기'],['list','목록으로 보기']].map(([k,l])=>`<button type="button" data-act="calv" data-v="${k}" aria-pressed="${(S.calv||'list')===k}">${l}</button>`).join('')}</div>
+  ${S.calv==='grid'?calGrid(m,all,today):`${days.length?`<div class="chips" style="margin-top:12px" aria-label="날짜로 이동">${days.map(d=>{const p=dParts(d),has3=list.some(e=>e.d===d&&e.imp===3);return `<button type="button" class="chip daychip" data-act="calday" data-d="${d}" aria-pressed="${d===today}" aria-label="${dLong(d)}${has3?', 중요 일정 있음':''}">${has3?'<i class="d3" aria-hidden="true"></i>':''}${p.d}<small>${WD[p.w]}</small></button>`}).join('')}</div>`:''}
   ${pastN&&!S.calpast?`<button type="button" class="btn ghost" style="width:100%;margin-top:10px" data-act="calpast">지난 일정 ${pastN}개 보기</button>`:''}
-  ${days.length?days.map(d=>`<h2 class="dayh" id="day-${d}">${dLong(d)}${dDay(d)?` <span class="tag ${d===today?'':'grey'}">${dDay(d)}</span>`:''}</h2><div class="list" style="margin-top:0">${list.filter(e=>e.d===d).map(evCard).join('')}</div>`).join(''):'<div class="empty">이 달에 해당하는 일정이 없어요.</div>'}
+  ${days.length?days.map(d=>`<h2 class="dayh" id="day-${d}">${dLong(d)}${dDay(d)?` <span class="tag ${d===today?'':'grey'}">${dDay(d)}</span>`:''}</h2><div class="list" style="margin-top:0">${list.filter(e=>e.d===d).map(evCard).join('')}</div>`).join(''):'<div class="empty">이 달에 해당하는 일정이 없어요.</div>'}`}
   <p class="small muted" style="margin-top:16px">날짜는 각 기관의 공식 일정·보도·규칙을 따랐고(일정을 누르면 출처가 나와요), 예상치·발표치와 기업 실적 일정은 샘플이에요.</p>`;
 }
 function evSheet(id){
@@ -2598,6 +2646,8 @@ document.addEventListener('click',e=>{
    case 'calm':S.calm=d.m;S.calpast=false;render();scrollTo(0,0);break;
    case 'calc':S.calc=d.c;render(true);break;
    case 'calimp':S.calimp=!S.calimp;render(true);break;
+   case 'calv':S.calv=d.v;save();render(true);{const x=document.querySelector(`[data-act=calv][data-v="${d.v}"]`);if(x)x.focus({preventScroll:true})}break;
+   case 'cald':S.cald=d.d;render(true);{const x=document.querySelector(`[data-act=cald][data-d="${d.d}"]`);if(x)x.focus({preventScroll:true})}break;
    case 'calpast':S.calpast=true;render(true);break;
    case 'calday':{if(d.d<todayStr()&&!S.calpast){S.calpast=true;render(true)}const g=document.getElementById('day-'+d.d);if(g)g.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});break}
    case 'rem':{const i=S.rem.indexOf(d.id);if(i>=0){S.rem.splice(i,1);toast('일정 알림을 껐어요')}else{S.rem.push(d.id);toast('발표 30분 전에 알려 드릴게요')}save();syncRem();if(!$('#sheet').hidden&&b.closest('.sheet')){evSheet(d.id)}else render(true);break}

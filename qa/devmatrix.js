@@ -11,6 +11,8 @@ const URL='file://'+require('path').resolve(__dirname,'../index.html');
   ['detail',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0')}],
   ['detail1y',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');await p.click('[data-act=sper][data-p="1Y"]')}],
   ['detailday',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');await p.click('[data-act=sper][data-p="1D"]')}],
+  ['calgrid',async p=>{await p.click('.tabs [data-tab=cal]');await p.click('[data-act=calv][data-v=grid]')}],
+  ['calgridjan',async p=>{await p.click('.tabs [data-tab=cal]');await p.click('[data-act=calm][data-m="2027-01"]');await p.click('[data-act=calv][data-v=grid]')}],
   ['market',async p=>{await p.click('.tabs [data-act=tab][data-tab=market]')}],
   ['inst',async p=>{await p.click('.tabs [data-act=tab][data-tab=market]');await p.click('.item[data-act=inst] >> nth=3')}],
   ['alertsheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=newalert]')}],
