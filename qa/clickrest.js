@@ -1,0 +1,11 @@
+// '모든 버튼 누르기'에서 3단계 안쪽이라 못 누른 동작 중, 기능 검사에도 없는 것을 눌러 봐요
+const {chromium}=require('playwright');const {open}=require('./_seed');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(c,m)=>R.push((c?'OK  ':'BAD ')+m);let errs=[];
+const go=async(steps,label,check)=>{const p=await open(b,steps);try{await check(p);ok(!p.errs.length,label+(p.errs.length?' '+p.errs.join('|'):''))}catch(e){ok(false,label+' '+e.message.split('\n')[0])}await p.context().close()};
+await go(['.tabs [data-tab=find]','.preset >> nth=1'],'tocond: 이 조건 알림 켜짐 → 알림 탭',async p=>{await p.click('[data-act=newca]');await p.click('[data-act=ca-save]');await p.click('.tabs [data-tab=find]');await p.click('[data-act=tocond]');if(!(await p.$('[data-act=aseg][data-s=cond][aria-pressed=true]')))throw new Error('조건 탭 아님')});
+await go(['[data-act=wseg][data-v=news]'],'tonews: 관심 종목 소식 전체 보기',async p=>{await p.click('[data-act=tonews]');if(!(await p.$('[data-act=aseg][data-s=news][aria-pressed=true]')))throw new Error('소식 탭 아님')});
+await go(['[data-act=calcmenu]','.cm[data-act=icavg]'],'iccur: 단위 $로',async p=>{await p.click('[data-act=iccur][data-v="$"]');if(!(await p.textContent('#ic-res')).includes('$'))throw new Error('단위 안 바뀜')});
+await go(['.tabs [data-tab=market]','.item[data-act=inst][data-id=kospi]','#ixwrap [data-act=iper][data-p="1D"]'],'dint: 당일 10분',async p=>{await p.click('[data-act=dint][data-m="10"]');if(await p.$$eval('#ixwrap .chart.dchart[data-dd] svg.pp rect',x=>x.length)!==39)throw new Error('막대 수')});
+await go(['[data-act=settings]','#sheet [data-act=backup]'],'bkcancel: 불러오기 취소',async p=>{await p.click('[data-act=bkcopy]');await p.waitForTimeout(100);const code=await p.evaluate(async()=>{const t=document.getElementById('bk-out');return t&&!t.hidden?t.value:await navigator.clipboard.readText().catch(()=>'')});
+  const c=code||await p.evaluate(()=>'JGB1:'+btoa(unescape(encodeURIComponent(JSON.stringify({app:'jusik-gilljabi',v:1,at:new Date().toISOString(),data:{watch:['000010']}})))));await p.fill('#bk-code',c);await p.click('[data-act=bkpaste]');await p.click('[data-act=bkcancel]');if(!(await p.$('#bk-code')))throw new Error('취소 안 됨')});
+console.log(R.join('\n'));await b.close();process.exit(R.some(x=>x.startsWith('BAD'))?1:0)})();
