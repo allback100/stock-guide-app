@@ -40,12 +40,12 @@ ok(code.startsWith('JGB1:'),'code copy');await p.context().close();
 p=await mk({sim:false,onb:true,watch:['000080'],port:[{id:'z',c:'000020',q:5,p:45000,fx:null}]});
 await p.click('[data-act=settings]');await p.click('[data-act=backup]');await p.fill('#bk-code','엉터리');await p.click('[data-act=bkpaste]');ok((await p.textContent('#bk-msg')).includes('맞지 않아요'),'bad code message');
 await p.fill('#bk-code',code);await p.click('[data-act=bkpaste]');ok((await p.textContent('#sheet')).includes('내 주식 2종목'),'incoming counts');
-await p.click('[data-act=bkapply][data-m=merge]');await p.waitForTimeout(600);
+await Promise.all([p.waitForEvent('load'),p.click('[data-act=bkapply][data-m=merge]')]);await p.waitForTimeout(300);
 st=await p.evaluate(()=>JSON.parse(localStorage.getItem('jusik-gilljabi-v1')));
 ok(st.port.length===3&&st.watch.includes('000080')&&st.watch.includes('BPKS')&&st.alerts.length===1,'merge port3 watch∪ alerts1');
 // 파일로 불러와서 바꾸기
 await p.click('[data-act=settings]');await p.click('[data-act=backup]');await p.setInputFiles('#bk-file',fpath);await p.waitForTimeout(150);ok((await p.textContent('#sheet')).includes('불러올 기록'),'file import');
-await p.click('[data-act=bkapply][data-m=replace]');await p.waitForTimeout(600);st=await p.evaluate(()=>JSON.parse(localStorage.getItem('jusik-gilljabi-v1')));
+await Promise.all([p.waitForEvent('load'),p.click('[data-act=bkapply][data-m=replace]')]);await p.waitForTimeout(300);st=await p.evaluate(()=>JSON.parse(localStorage.getItem('jusik-gilljabi-v1')));
 ok(st.port.length===2&&!st.watch.includes('000080'),'replace '+JSON.stringify({port:st.port&&st.port.length,watch:st.watch}));ok(await p.locator('.pfcard').textContent().then(t=>t.includes('2종목')),'home reflects import');
 await p.context().close();
 // 4) 비교
