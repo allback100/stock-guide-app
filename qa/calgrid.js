@@ -5,8 +5,9 @@ let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('BAD',m)}else console.log('O
  // EV·MHOL을 꺼내 보는 복사본으로 열어요
  const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'cg-')),'index.html');
  {let h=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8');const i=h.lastIndexOf('</script>'),j=h.lastIndexOf('}',i);fs.writeFileSync(tmp,h.slice(0,j)+'window.__T={EV,MHOL};'+h.slice(j))}
- const ctx=await b.newContext({viewport:{width:390,height:844}});await ctx.addInitScript(s=>{if(!sessionStorage.getItem('sd')){localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(s));sessionStorage.setItem('sd','1')}},sd.STORE);
- const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+tmp);await p.waitForTimeout(150);
+ /* file:// 에서는 '한 번만 넣기'가 새로고침 때 다시 넣어질 수 있어서, 처음에 직접 넣고 새로고침해요 */
+ const ctx=await b.newContext({viewport:{width:390,height:844}});
+ const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+tmp);await p.evaluate(s=>localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(s)),sd.STORE);await p.reload();await p.waitForTimeout(150);
  await p.click('.tabs [data-tab=cal]');
  ok(await p.$eval('[data-act=calv][aria-pressed=true]',e=>e.dataset.v)==='list','default is list view');
  await p.click('[data-act=calv][data-v=grid]');
@@ -44,7 +45,7 @@ let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('BAD',m)}else console.log('O
  // 일정 누르면 시트
  await p.click('.cgc[data-d="2026-12-10"]');await p.click('.ev >> nth=0');ok(await p.isVisible('#sheet'),'event opens detail sheet');await p.click('[data-act=close]');
  // 다시 열어도 달력 보기
- await p.reload();await p.waitForTimeout(150);await p.click('.tabs [data-tab=cal]');ok(await p.$$eval('.cgg',e=>e.length)===1,'grid view remembered after reload');
+ const cv0=await p.evaluate(()=>JSON.parse(localStorage.getItem('jusik-gilljabi-v1')).calv);await p.reload();await p.waitForTimeout(150);const cv1=await p.evaluate(()=>JSON.parse(localStorage.getItem('jusik-gilljabi-v1')).calv);await p.click('.tabs [data-tab=cal]');ok(await p.$$eval('.cgg',e=>e.length)===1,'grid view remembered after reload (saved '+cv0+' → '+cv1+', tab '+(await p.$eval('.tabs [aria-current=page]',e=>e.dataset.tab))+', sheet '+(await p.isVisible('#sheet'))+')');
  // 목록으로 돌아가기 (기존 화면 그대로)
  await p.click('[data-act=calv][data-v=list]');ok(await p.$$eval('.cgg',e=>e.length)===0&&await p.$$eval('.daychip',e=>e.length)>0,'list view back with day chips');
  // 잘못 저장된 값
