@@ -56,7 +56,10 @@ p{margin:0 0 8px}
 .hero .art{position:absolute;right:-6px;top:44px;width:64%;max-width:24rem;height:auto;pointer-events:none}
 .hero .top{position:relative;justify-content:space-between}
 .hero .icon-btn{color:#fff}
-.brandmark{font-weight:800;font-size:.875rem;color:var(--lime)}
+.brandmark{font-weight:800;font-size:.875rem;color:var(--lime);border:0;background:none;padding:0 8px 0 0;min-height:var(--md);display:inline-flex;align-items:center}
+.topbar{display:flex;align-items:center;padding-top:6px}
+.brandbtn{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0 10px 0 0;min-height:var(--md);font-weight:800;font-size:.9375rem;color:var(--acc)}
+.topbar+h1{margin-top:4px}.topbar+.back{margin-top:0}
 .hero h1{position:relative;color:#fff;margin:6px 0 8px;font-size:2rem}
 .hero .date{position:relative;display:inline-flex;align-items:center;font-size:.8125rem;font-weight:700;color:var(--lime);background:color-mix(in srgb,var(--lime) 16%,transparent);border-radius:999px;padding:4px 12px}
 .hero .grid2{position:relative;margin-top:18px}
@@ -2036,7 +2039,7 @@ const HERO_ART=`<svg class="art" viewBox="0 0 300 150" aria-hidden="true">
 function viewHome(){
   const cards=S.my.slice(0,4).map(id=>{const i=INST[id];return `<button type="button" class="item" data-act="inst" data-id="${id}"><div class="muted small">${esc(i.name)}</div><div class="b num" style="font-size:1.15rem">${esc(fmtInst(i))}</div><div class="row between"><span class="small b num ${sign(i.ch)}">${chTxt(i.ch)}</span>${spark(SER[id],56,22)}</div></button>`}).join('');
   const day=TERMS[(new Date().getDate())%TERMS.length];
-  return `<section class="hero">${HERO_ART}<div class="row top"><span class="brandmark">주식 길잡이</span><span class="row" style="gap:0"><button type="button" class="icon-btn" data-act="search" aria-label="종목 검색">${ic('find')}</button><button type="button" class="icon-btn" data-act="calcmenu" aria-label="계산기">${ic('calc')}</button><button type="button" class="icon-btn" data-act="settings" aria-label="설정">${ic('gear')}</button></span></div>
+  return `<section class="hero">${HERO_ART}<div class="row top"><button type="button" class="brandmark" data-act="home" aria-label="주식 길잡이, 홈 처음으로">주식 길잡이</button><span class="row" style="gap:0"><button type="button" class="icon-btn" data-act="search" aria-label="종목 검색">${ic('find')}</button><button type="button" class="icon-btn" data-act="calcmenu" aria-label="계산기">${ic('calc')}</button><button type="button" class="icon-btn" data-act="settings" aria-label="설정">${ic('gear')}</button></span></div>
   <h1>오늘의 증시</h1><span class="date">12월 18일 금요일 장 마감 기준</span>${hid('mkt')?'':mktBadges()}
   <div class="grid2">${cards}</div></section>
   ${bkNudge()}${hid('pf')?'':pfCard()}
@@ -2445,7 +2448,7 @@ function render(keepScroll){
   applyLook();
   const y=scrollY;
   const v={home:viewHome,find:viewFind,market:viewMarket,cal:viewCal,alert:viewAlert,words:viewWords}[S.tab]||viewHome;
-  $('#main').innerHTML=v();
+  $('#main').innerHTML=(S.tab==='home'?'':`<div class="topbar"><button type="button" class="brandbtn" data-act="home" aria-label="주식 길잡이, 홈으로 가기">${ic('home',18)}주식 길잡이</button></div>`)+v();
   $('#tabs').innerHTML=TABS.map(([id,l,i])=>`<button type="button" data-act="tab" data-tab="${id}" ${S.tab===id?'aria-current="page"':''}><span class="ti">${ic(i,24)}</span>${l}</button>`).join('');
   if(keepScroll)scrollTo(0,y);
 }
@@ -2458,6 +2461,7 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act,d=b.dataset;
   switch(a){
    case 'tab':closeSheet();go(d.tab);break;
+   case 'home':closeSheet();go('home');break;
    case 'term':termSheet(d.id);break;
    case 'close':closeSheet();render(true);break;
    case 'settings':settingsSheet();break;
