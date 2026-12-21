@@ -1,0 +1,22 @@
+// 앱(Expo): 화면↔앱 메시지, 뒤로 가기 순서, 백업 공유 메시지 (번들 확인은 app 폴더에서 npx expo export)
+const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+const src=fs.readFileSync(path.resolve(__dirname,'../app/App.js'),'utf8');const BACK=eval(src.match(/const BACK_JS = (`[\s\S]*?`);/)[1]);
+(async()=>{const b=await chromium.launch();const R=[];const ok=(c,m)=>R.push((c?'OK  ':'BAD ')+m);
+const p=await b.newPage({viewport:{width:390,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.__msgs=[];window.ReactNativeWebView={postMessage:m=>window.__msgs.push(JSON.parse(m))};if(!sessionStorage.getItem('sd')){localStorage.setItem('jusik-gilljabi-v1',JSON.stringify({onb:true,sim:false}));sessionStorage.setItem('sd','1')}});
+await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(200);
+const types=()=>p.evaluate(()=>window.__msgs.map(m=>m.type));
+const t0=await types();ok(['ready','ui:sync','brief:sync','watch:sync','condalerts:sync'].every(x=>t0.includes(x)),'시작 메시지 '+[...new Set(t0)].join(','));
+ok(src.includes("case 'backup:share'")&&src.includes('Share.share'),'App.js에 백업 공유 처리');
+ok(/LOAD_TIMEOUT_MS = 5000/.test(src),'시작 대기 5초');
+await p.evaluate(()=>window.dispatchEvent(new MessageEvent('message',{data:JSON.stringify({type:'os:fontScale',value:1.2})})));ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('jusik-gilljabi-v1')).font)===3,'os:fontScale 1.2 → 아주 크게');
+await p.click('[data-act=settings]');await p.click('#sheet [data-act=backup]');ok((await p.textContent('[data-act=bksave]')).includes('공유'),'앱에서는 "공유해서 보관하기"');
+await p.click('[data-act=bksave]');const m=await p.evaluate(()=>window.__msgs.find(x=>x.type==='backup:share'));ok(m&&m.text.startsWith('JGB1:'),'backup:share 메시지');
+await p.click('[data-act=close]');
+await p.click('.tabs [data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');await p.click('[data-act=dchart]');
+const back=()=>p.evaluate(BACK);
+await back();ok(await p.evaluate(()=>document.getElementById('sheet').hidden),'뒤로: 창 닫기');
+await back();ok(!!(await p.$('.item[data-act=stock]')),'뒤로: 결과 목록');
+for(let k=0;k<5&&!(await types()).includes('back:exit');k++)await back();ok((await types()).includes('back:exit'),'뒤로: 첫 화면에서 앱 닫기');
+await p.evaluate(()=>{window.__msgs=[]});await p.click('.tabs [data-tab=cal]');await p.click('[data-act=calm][data-m="2027-01"]').catch(()=>{});
+console.log(R.join('\n'));console.log('에러',errs.length?errs:'없음');await b.close();process.exit(R.some(x=>x.startsWith('BAD'))||errs.length?1:0)})();
