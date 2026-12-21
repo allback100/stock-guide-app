@@ -187,12 +187,6 @@ input,select{font:inherit;font-size:max(16px,1rem);width:100%;min-height:var(--l
 .setrow{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
 .setrow .body{flex:1}
 .affect{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-/* 그림: 화면색 따라가기 */
-.a-halo{fill:var(--lime);opacity:.12}.a-sun{fill:var(--lime);opacity:.9}.a-far{fill:var(--lime);opacity:.09}
-.a-mid{fill:var(--art1);opacity:.55}.a-near{fill:var(--art2)}.a-shade{fill:var(--art3);opacity:.7}
-.a-edge{fill:none;stroke:var(--lime);stroke-width:1.6;stroke-linejoin:round;opacity:.45}
-.a-trail{fill:none;stroke:var(--lime);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round;opacity:.8}
-.a-pole{stroke:var(--lime);stroke-width:2.2;stroke-linecap:round}.a-flag{fill:var(--flag)}
 .illus-img{display:inline-block;width:clamp(12.5rem,70%,22rem)}
 .cols{display:contents}
 /* 설정 */
@@ -462,6 +456,23 @@ mark{background:var(--warnbg);color:inherit;border-radius:3px;padding:0 1px}
 .lsw{display:inline-block;width:14px;height:0;border-top:3px solid;flex:none}
 .dsec{margin-top:16px}
 .dsec>.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+/* 입체감: 여러 겹 부드러운 그림자 · 위쪽 빛 반사 (어두운 화면에서는 그림자 대신 얇은 빛 테두리) */
+.hero{background:radial-gradient(120% 80% at 85% 0%,color-mix(in srgb,var(--lime) 14%,transparent),transparent 60%),linear-gradient(165deg,var(--hero1) 50%,var(--hero2));box-shadow:0 14px 30px -12px rgba(0,40,30,.45)}
+.card,.item,.setrow,.cond,.fxentry,.pfcard{box-shadow:0 1px 1px rgba(8,40,30,.04),0 2px 4px rgba(8,40,30,.04),0 8px 16px -4px rgba(8,40,30,.08),0 18px 32px -12px rgba(8,40,30,.10);border:1px solid color-mix(in srgb,var(--line) 60%,transparent);background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 94%,var(--soft)))}
+.card .item{border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(8,40,30,.06)}
+.hero .item{border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 4px rgba(0,30,22,.12),0 12px 24px -6px rgba(0,30,22,.35)}
+.btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--pri) 82%,#fff),var(--pri));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px -4px color-mix(in srgb,var(--pri) 60%,transparent)}
+.btn:not(.pri):not(.ghost){box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(8,40,30,.08)}
+.seg button[aria-pressed=true]{box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 10px -2px rgba(0,0,0,.12)}
+.tabs button[aria-current=page] .ti{background:linear-gradient(180deg,color-mix(in srgb,var(--accbg) 70%,#fff),var(--accbg));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 8px -2px color-mix(in srgb,var(--acc) 40%,transparent)}
+.chip[aria-pressed=true]{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 10px -3px color-mix(in srgb,var(--chipon) 60%,transparent)}
+.bdot,.sigic,.fxbadge{box-shadow:inset 0 -2px 0 rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card,:root:not([data-theme=light]) .item{border-color:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 24px -10px rgba(0,0,0,.6)}}
+:root[data-theme=dark] .card,:root[data-theme=dark] .item{border-color:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 24px -10px rgba(0,0,0,.6)}
+:root[data-theme=dark] .card .item{box-shadow:none}
+:root[data-theme=dark] .tabs button[aria-current=page] .ti{background:var(--accbg);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}:root[data-theme=dark] .btn:not(.pri):not(.ghost),:root[data-theme=dark] .bdot,:root[data-theme=dark] .sigic,:root[data-theme=dark] .fxbadge,:root[data-theme=dark] .seg button[aria-pressed=true]{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-current=page] .ti{background:var(--accbg);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}:root:not([data-theme=light]) .btn:not(.pri):not(.ghost),:root:not([data-theme=light]) .bdot,:root:not([data-theme=light]) .sigic,:root:not([data-theme=light]) .fxbadge,:root:not([data-theme=light]) .seg button[aria-pressed=true]{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card .item{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -2052,15 +2063,31 @@ function viewAlertCond(){
 
 /* ───────────── 화면: 홈 ───────────── */
 const HERO_ART=`<svg class="art" viewBox="0 0 300 150" aria-hidden="true">
- <circle class="a-halo" cx="252" cy="32" r="30"/><circle class="a-sun" cx="252" cy="32" r="17"/>
- <path class="a-far" d="M0 122 C40 104 70 110 100 94 C130 78 160 92 190 72 C220 54 250 66 300 46 V150 H0Z"/>
- <path class="a-mid" d="M20 150 L74 112 L104 124 L146 86 L174 100 L212 66 L238 80 L300 54 V150Z"/>
- <path class="a-near" d="M92 150 L140 120 L168 130 L210 96 L236 108 L272 76 L300 90 V150Z"/>
- <path class="a-shade" d="M272 76 L300 90 V150 H272Z"/>
- <polyline class="a-edge" points="92,150 140,120 168,130 210,96 236,108 272,76 300,90"/>
- <path class="a-trail" d="M150 150 C170 138 182 132 200 120 C214 110 232 104 252 92 C260 87 266 82 270 78"/>
- <line class="a-pole" x1="272" y1="77" x2="272" y2="48"/>
- <path class="a-flag" d="M273 49 L294 56 L273 63Z"/>
+ <defs>
+  <radialGradient id="hSun" cx="252" cy="34" r="54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--lime)" stop-opacity=".5"/><stop offset=".3" stop-color="var(--lime)" stop-opacity=".16"/><stop offset="1" stop-color="var(--lime)" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lime)" stop-opacity=".2"/><stop offset="1" stop-color="var(--lime)" stop-opacity="0"/></linearGradient>
+  <linearGradient id="hLit" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--art1)"/><stop offset="1" stop-color="var(--art2)"/></linearGradient>
+  <linearGradient id="hDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--art3)"/><stop offset="1" stop-color="var(--hero1)"/></linearGradient>
+  <linearGradient id="hFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".14"/></linearGradient>
+  <linearGradient id="hSnow" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="var(--lime)" stop-opacity=".6"/></linearGradient>
+ </defs>
+ <circle cx="252" cy="34" r="54" fill="url(#hSun)"/><circle cx="252" cy="34" r="12" fill="var(--lime)"/><circle cx="249" cy="31" r="5" fill="#fff" opacity=".45"/>
+ <path fill="url(#hFar)" d="M0 118 C30 104 52 108 78 96 C104 84 122 94 146 80 C170 66 196 74 222 60 C250 46 272 58 300 44 V150 H0Z"/>
+ <path fill="url(#hDark)" opacity=".75" d="M84 150 L118 104 L126 108 L150 64 L157 150Z"/>
+ <path fill="url(#hLit)" opacity=".8" d="M157 150 L150 64 L164 84 L171 80 L202 150Z"/>
+ <path fill="#fff" opacity=".5" d="M150 64 L157 76 L153 80 L149 74 L145 78Z"/>
+ <rect x="0" y="96" width="300" height="54" fill="url(#hFog)"/>
+ <path fill="url(#hDark)" d="M124 150 L172 84 L180 88 L198 54 L214 22 L221 150Z"/>
+ <path fill="url(#hLit)" d="M221 150 L214 22 L232 50 L240 46 L262 84 L270 80 L300 106 V150Z"/>
+ <path fill="#fff" opacity=".42" d="M198 54 L214 22 L216 52 L209 46 L204 56Z"/>
+ <path fill="url(#hSnow)" d="M214 22 L232 50 L225 47 L220 57 L216 50Z"/>
+ <polyline points="214,22 232,50 240,46 262,84 270,80 300,106" fill="none" stroke="var(--lime)" stroke-width="1.2" stroke-linejoin="round" opacity=".45"/>
+ <path fill="none" stroke="var(--lime)" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round" opacity=".85" d="M176 150 C196 138 206 128 224 118 C238 110 246 98 236 88 C228 80 232 66 226 56 C222 48 218 36 215 24"/>
+ <line x1="214.5" y1="23" x2="214.5" y2="3" stroke="var(--lime)" stroke-width="1.8" stroke-linecap="round"/>
+ <path fill="var(--flag)" d="M215.5 3.5 L234 10 L215.5 16.5Z"/><path fill="#fff" opacity=".25" d="M215.5 3.5 L234 10 L215.5 8Z"/>
+ <path fill="var(--hero1)" d="M0 150 C34 130 70 138 104 128 C138 118 168 134 206 128 C240 123 270 132 300 126 V150Z"/>
+ <path fill="none" stroke="var(--lime)" stroke-width="1" opacity=".22" d="M0 150 C34 130 70 138 104 128 C138 118 168 134 206 128 C240 123 270 132 300 126"/>
+ <g fill="var(--art3)"><path d="M58 136 L63 122 L68 136Z"/><path d="M66 134 L72 116 L78 134Z"/><path d="M76 133 L80 123 L84 133Z"/><path d="M252 131 L257 118 L262 131Z"/><path d="M261 132 L265 122 L269 132Z"/></g>
 </svg>`;
 function viewHome(){
   const cards=S.my.slice(0,4).map(id=>{const i=INST[id];return `<button type="button" class="item" data-act="inst" data-id="${id}"><div class="muted small">${esc(i.name)}</div><div class="b num" style="font-size:1.15rem">${esc(fmtInst(i))}</div><div class="row between"><span class="small b num ${sign(i.ch)}">${chTxt(i.ch)}</span>${spark(SER[id],56,22)}</div></button>`}).join('');
@@ -2298,7 +2325,7 @@ function calGrid(m,all,today){
     const lab=`${dLong(d)}${d===today?', 오늘':''}${hk[d]?', 한국 휴장':''}${hu[d]?', 미국 휴장':''}${L.length?`, 일정 ${L.length}개`:''}${i3?', 중요 일정 있음':''}`;
     cells+=`<button type="button" class="cgc${w===0?' sun':w===6?' sat':''}${d===today?' today':''}${L.length?' has':''}" data-act="cald" data-d="${d}" aria-pressed="${d===sel}" aria-label="${lab}">
      <span class="cgn">${k}</span>${hol?`<span class="cgh">${hk[d]&&hu[d]?'':`<span class="cgx">${hk[d]?'한국':'미국'} </span>`}휴장</span>`:''}
-     <span class="cgd" aria-hidden="true">${i3?'<i class="s">★</i>':''}${kr?'<i class="k"></i>'.repeat(Math.min(kr,2)):''}${us?'<i class="u"></i>'.repeat(Math.min(us,2)):''}</span>
+     <span class="cgd" aria-hidden="true">${i3?'<i class="s">★</i>':''}${kr?'<i class="k"></i>':''}${us?'<i class="u"></i>':''}</span>
      <span class="cgl" aria-hidden="true">${L.slice(0,2).map(e=>`<span class="${e.c==='kr'?'k':'u'}">${esc(e.name.replace(/ ?\(.*?\)/g,''))}</span>`).join('')}${L.length>2?`<span>+${L.length-2}</span>`:''}</span></button>`}
   const L=evd(sel),hs=[hk[sel]&&'한국 증시 휴장 · '+hk[sel],hu[sel]&&'미국 증시 휴장 · '+hu[sel]].filter(Boolean);
   return `<div class="card cgrid"><div class="cgw" aria-hidden="true">${[...WD].map((x,k)=>`<span class="${k===0?'sun':k===6?'sat':''}">${x}</span>`).join('')}</div>

@@ -19,7 +19,7 @@ let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('BAD',m)}else console.log('O
    const {EV,MHOL}=window.__T,hk=MHOL('kr'),hu=MHOL('us'),out=[];
    cells.forEach((c,k)=>{const d=`${m}-${String(k+1).padStart(2,'0')}`;if(c.dataset.d!==d)out.push('date '+c.dataset.d+'≠'+d);
     const L=EV.filter(e=>e.d===d&&e.cat!=='휴장'),dots=c.querySelectorAll('.cgd i.k,.cgd i.u').length,star=!!c.querySelector('.cgd i.s');
-    const kr=L.filter(e=>e.c==='kr').length,us=L.length-kr;if(dots!==Math.min(kr,2)+Math.min(us,2))out.push(d+' dots '+dots);
+    const kr=L.filter(e=>e.c==='kr').length,us=L.length-kr;if(dots!==(kr?1:0)+(us?1:0))out.push(d+' dots '+dots);
     if(star!==L.some(e=>e.imp===3))out.push(d+' star');if(!!c.querySelector('.cgh')!==!!(hk[d]||hu[d]))out.push(d+' holiday');
     const w=new Date(d+'T12:00:00').getDay();if((w===0)!==c.classList.contains('sun')||(w===6)!==c.classList.contains('sat'))out.push(d+' weekend');
     if(c.classList.contains('has')!==L.length>0)out.push(d+' has');
