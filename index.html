@@ -122,7 +122,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 /* chart */
 .chart{position:relative;margin-top:8px;touch-action:pan-y}
 .chart svg{display:block;width:100%;height:clamp(10.5rem,min(40vw,38vh),18rem)}
-.tip{position:absolute;top:0;transform:translateX(-50%);background:var(--tipbg);color:var(--tipfg);font-size:.75rem;border-radius:8px;padding:4px 8px;white-space:pre;line-height:1.4;pointer-events:none;z-index:2}
+.tip{position:absolute;top:0;transform:translateX(-50%);background:var(--tipbg);color:var(--tipfg);font-size:max(12px,.75rem);border-radius:8px;padding:4px 8px;white-space:pre;line-height:1.4;pointer-events:none;z-index:2}
 .vline{position:absolute;top:0;bottom:0;width:1px;background:var(--sub);pointer-events:none}
 /* scenario */
 .scn{border-radius:16px;padding:14px;margin-top:10px}
@@ -269,6 +269,7 @@ input,select{font:inherit;font-size:max(16px,1rem);width:100%;min-height:var(--l
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* 관심 종목·처음 안내·백업·비교 */
+.bknudge{background:var(--warnbg);box-shadow:none}.bknudge b{color:var(--warn)}
 .wlist{margin-top:6px}
 .wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 2px;text-align:left;min-height:var(--lg)}
 .wlist .wrow:last-child{border-bottom:0}
@@ -404,10 +405,10 @@ mark{background:var(--warnbg);color:inherit;border-radius:3px;padding:0 1px}
 .chart.dchart svg.vv{height:clamp(3rem,13vw,5rem);margin-top:4px;border-top:1px solid var(--line)}
 .chart.dchart svg.ii{height:clamp(6.5rem,28vw,11rem)}
 .dchart .pz{position:relative}
-.yl{position:absolute;right:0;transform:translateY(-50%);font-size:.75rem;line-height:1.25;padding:1px 4px;border-radius:4px;background:var(--card);background:color-mix(in srgb,var(--card) 85%,transparent);color:var(--sub);pointer-events:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.yl{position:absolute;right:0;transform:translateY(-50%);font-size:max(12px,.75rem);line-height:1.25;padding:1px 4px;border-radius:4px;background:var(--card);background:color-mix(in srgb,var(--card) 85%,transparent);color:var(--sub);pointer-events:none;font-variant-numeric:tabular-nums;white-space:nowrap}
 .yl.now{background:var(--ink);color:var(--card);font-weight:700;z-index:1}
-.pl{position:absolute;left:0;top:2px;font-size:.75rem;color:var(--sub);pointer-events:none;background:var(--card);background:color-mix(in srgb,var(--card) 85%,transparent);padding:0 4px;border-radius:4px;white-space:nowrap}
-.dates{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;color:var(--sub);margin-top:4px;font-variant-numeric:tabular-nums}
+.pl{position:absolute;left:0;top:2px;font-size:max(12px,.75rem);color:var(--sub);pointer-events:none;background:var(--card);background:color-mix(in srgb,var(--card) 85%,transparent);padding:0 4px;border-radius:4px;white-space:nowrap}
+.dates{display:flex;justify-content:space-between;gap:8px;font-size:max(12px,.75rem);color:var(--sub);margin-top:4px;font-variant-numeric:tabular-nums}
 .machips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .machips .chip{display:inline-flex;align-items:center;gap:6px;padding:0 12px}
 .lsw{display:inline-block;width:14px;height:0;border-top:3px solid;flex:none}
@@ -935,7 +936,8 @@ function load(){
    watch:Array.isArray(d.watch)?[...new Set(d.watch.filter(c=>typeof c==='string'&&STOCK[c]))].slice(0,30):DEF_WATCH.slice(),
    itypes:Object.fromEntries(ITYPES.map(([k])=>[k,d.itypes&&typeof d.itypes[k]==='boolean'?d.itypes[k]:true])),
    brief:{am:!!(d.brief&&d.brief.am===true),pm:!!(d.brief&&d.brief.pm===true)},
-   onb:d.onb===true,bkAt:typeof d.bkAt==='string'&&!isNaN(Date.parse(d.bkAt))?d.bkAt:null,
+   onb:d.onb===true,bkSnz:typeof d.bkSnz==='string'&&!isNaN(Date.parse(d.bkSnz))?d.bkSnz:null,hide:Array.isArray(d.hide)?d.hide.filter(k=>['mkt','pf','brief','watch','preset','ev','term'].includes(k)):[],
+   bkAt:typeof d.bkAt==='string'&&!isNaN(Date.parse(d.bkAt))?d.bkAt:null,
    recent:Array.isArray(d.recent)?[...new Set(d.recent.filter(c=>typeof c==='string'&&STOCK[c]))].slice(0,8):[],
    port:Array.isArray(d.port)?d.port.filter(x=>x&&typeof x.id==='string'&&STOCK[x.c]&&Number.isInteger(x.q)&&x.q>0&&x.q<1e9&&Number.isFinite(x.p)&&x.p>0).slice(0,50).map(x=>({id:x.id.slice(0,40),c:x.c,q:x.q,p:x.p,fx:STOCK[x.c].m==='us'?(Number.isFinite(x.fx)&&x.fx>100?x.fx:1342.5):null})):[],
    ic:(()=>{const x=d.ic&&typeof d.ic==='object'?d.ic:{},D={mode:'avg',cur:'원',q1:'10',p1:'80,000',q2:'5',p2:'70,000',now:'70,000',rb:'70,000',rq:'10',rs:'77,000',tm:'kr',tb:'70,000',ts:'77,000',tq:'10',fee:'0.015',tax:'0.20'},o={};
@@ -949,7 +951,7 @@ function load(){
 }
 function validCond(x){return Array.isArray(x)&&!!COND[x[0]]&&Number.isInteger(x[1])&&x[1]>=0&&x[1]<COND[x[0]].o.length}
 function validTarget(t){return typeof t==='string'&&(INST[t]||(t.startsWith('s:')&&STOCK[t.slice(2)]))}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({conds:S.conds,my:S.my,alerts:S.alerts,rem:S.rem,mkt:S.mkt,font:S.font,fontSet:S.fontSet,auto:S.auto,theme:S.theme,pal:S.pal,sim:S.sim,watch:S.watch,itypes:S.itypes,brief:S.brief,calerts:S.calerts,dma:S.dma,onb:S.onb,bkAt:S.bkAt,recent:S.recent,port:S.port,ic:S.ic,fx:{from:S.fx.from,to:S.fx.to,amt:S.fx.amt,mode:S.fx.mode,pref:S.fx.pref,kamt:S.fx.kamt,sc:S.fx.sc,qty:S.fx.qty}}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({conds:S.conds,my:S.my,alerts:S.alerts,rem:S.rem,mkt:S.mkt,font:S.font,fontSet:S.fontSet,auto:S.auto,theme:S.theme,pal:S.pal,sim:S.sim,watch:S.watch,itypes:S.itypes,brief:S.brief,calerts:S.calerts,dma:S.dma,onb:S.onb,bkAt:S.bkAt,bkSnz:S.bkSnz,hide:S.hide,recent:S.recent,port:S.port,ic:S.ic,fx:{from:S.fx.from,to:S.fx.to,amt:S.fx.amt,mode:S.fx.mode,pref:S.fx.pref,kamt:S.fx.kamt,sc:S.fx.sc,qty:S.fx.qty}}))}catch(e){}}
 function syncCA(){native({type:'condalerts:sync',checkAt:{kr:'16:30',us:'07:00'},items:S.calerts.map(a=>({id:a.id,name:a.name,mkt:a.mkt,conds:a.conds,on:a.on,out:a.out,last:a.last}))})}
 function syncWatch(){native({type:'watch:sync',codes:S.watch,types:S.itypes})}
 function syncBrief(){native({type:'brief:sync',am:{on:S.brief.am,time:'07:30'},pm:{on:S.brief.pm,time:'16:00',weekdaysOnly:true}})}
@@ -1231,7 +1233,7 @@ function dTip(c,e){
   const on=MAS.filter(m=>S.dma.includes(m));for(let j=0;j<on.length;j+=2)L.push(on.slice(j,j+2).map(m=>`${m}일선 ${sv(smaAt(d.C,m,i))}`).join(' · '));
   if(kr)L.push(`외국인 ${qty(d.F[i],1)} · 기관 ${qty(d.G[i],1)}`,`개인 ${qty(d.P[i],1)} · 외국인 보유 ${nf(d.FH[i]/d.sh*100,2)}%`);
   t.textContent=L.join('\n');
-  const px=(k+.5)/n*r.width,hw=t.offsetWidth/2+2;l.style.left=px+'px';t.style.left=Math.min(Math.max(px,hw),r.width-hw)+'px';
+  const px=(k+.5)/n*r.width,hw=t.offsetWidth/2+2;l.style.left=px+'px';placeTip(t,px,hw,r.width);
 }
 
 /* ───────────── 기간 고르기 (당일·일주일… / 손가락으로 끌기·벌리기) ───────────── */
@@ -1349,7 +1351,7 @@ function dayTip(c,e){
   if(!t){t=document.createElement('div');t.className='tip';l=document.createElement('div');l.className='vline';c.append(l,t)}
   const q=(dd.C[k]/dd.prev-1)*100,L=[`${tmin(dd.T0[k])}~${tmin(dd.T[k])}`,`${F(dd.C[k])}  전일보다 ${q>0?'▲':q<0?'▼':''} ${nf(Math.abs(q),2)}%`,`시가 ${F(dd.O[k])} · 고가 ${F(dd.H[k])}`,`저가 ${F(dd.L[k])}`];
   t.textContent=L.join('\n');
-  const px=(k+.5)/dd.K*r.width,hw=t.offsetWidth/2+2;l.style.left=px+'px';t.style.left=Math.min(Math.max(px,hw),r.width-hw)+'px';
+  const px=(k+.5)/dd.K*r.width,hw=t.offsetWidth/2+2;l.style.left=px+'px';placeTip(t,px,hw,r.width);
 }
 function intChips(){const m=DINT.includes(S.dint)?S.dint:5;return `<div class="machips" role="group" aria-label="시간 간격">${DINT.map(x=>`<button type="button" class="chip" data-act="dint" data-m="${x}" aria-pressed="${x===m}">${dLbl(x)}</button>`).join('')}</div>`}
 const SESS=i=>i.id==='gold'||i.grp==='지수'?[540,930]:i.grp==='환율'?[540,1560]:[480,1860];
@@ -1487,7 +1489,7 @@ function iTip(c,e){
   if(d.idx)L.push(`거래대금 ${eok(d.V[j])}`,`외국인 ${d.F[j]>0?'+':d.F[j]<0?'-':''}${eok(Math.abs(d.F[j]))} · 기관 ${d.G[j]>0?'+':d.G[j]<0?'-':''}${eok(Math.abs(d.G[j]))}`,`개인 ${d.P[j]>0?'+':d.P[j]<0?'-':''}${eok(Math.abs(d.P[j]))}`);
   if(S.iev!==false){const ev=instEvents(d,E-n+1,E).filter(y=>y.j===j);ev.forEach(y=>L.push('★ '+y.e.name))}
   t.textContent=L.join('\n');
-  const px=(k+.5)/n*r.width,hw=t.offsetWidth/2+2;l.style.left=px+'px';t.style.left=Math.min(Math.max(px,hw),r.width-hw)+'px';
+  const px=(k+.5)/n*r.width,hw=t.offsetWidth/2+2;l.style.left=px+'px';placeTip(t,px,hw,r.width);
 }
 
 /* ───────────── 환율 계산기 (두 통화 · 여러 통화 · 미국 주식) ───────────── */
@@ -1618,7 +1620,10 @@ document.addEventListener('input',e=>{const id=e.target.id;
 const nowReal=()=>window.__NOW?new Date(window.__NOW):new Date();
 /* 한국 시간(UTC+9)의 날짜·시각 숫자를 돌려줘요 */
 function kst(d=nowReal()){const t=new Date(d.getTime()+9*3600e3);return {y:t.getUTCFullYear(),mo:t.getUTCMonth()+1,da:t.getUTCDate(),wd:t.getUTCDay(),m:t.getUTCHours()*60+t.getUTCMinutes(),ds:`${t.getUTCFullYear()}-${pd(t.getUTCMonth()+1)}-${pd(t.getUTCDate())}`,ms:d.getTime()}}
-const MHOL=c=>Object.fromEntries(EV.filter(e=>e.cat==='휴장'&&e.c===c&&!/거래일/.test(e.name)).map(e=>[e.d,e.name.replace(/ ?\((한국|미국)\)/,'').replace(/ 휴장$/,'')]));
+/* 캘린더에 없는 2027년 4월~12월 휴장일. 한국은 공휴일·대체공휴일 규칙으로 넣은 값이라 정부·거래소 발표로 바뀔 수 있어요. */
+const HOLX={kr:{'2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-08-16':'광복절 대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-04':'개천절 대체공휴일','2027-10-11':'한글날 대체공휴일','2027-12-27':'성탄절 대체공휴일','2027-12-31':'연말 휴장'},
+ us:{'2027-03-26':'성 금요일','2027-05-31':'메모리얼 데이','2027-06-18':'준틴스 (대체)','2027-07-05':'독립기념일 (대체)','2027-09-06':'노동절','2027-11-25':'추수감사절','2027-12-24':'성탄절 (대체)'}};
+const MHOL=c=>Object.assign({},HOLX[c],Object.fromEntries(EV.filter(e=>e.cat==='휴장'&&e.c===c&&!/거래일/.test(e.name)).map(e=>[e.d,e.name.replace(/ ?\((한국|미국)\)/,'').replace(/ 휴장$/,'')])));
 /* 미국 서머타임: 3월 둘째 일요일 ~ 11월 첫째 일요일 */
 function usDST(y,mo,da){if(mo<3||mo>11)return false;if(mo>3&&mo<11)return true;const f=new Date(Date.UTC(y,mo-1,1)).getUTCDay(),sun=1+(7-f)%7;return mo===3?da>=sun+7:da<sun}
 const dKey=(y,mo,da)=>{const t=new Date(Date.UTC(y,mo-1,da));return {y:t.getUTCFullYear(),mo:t.getUTCMonth()+1,da:t.getUTCDate(),wd:t.getUTCDay(),ds:`${t.getUTCFullYear()}-${pd(t.getUTCMonth()+1)}-${pd(t.getUTCDate())}`}};
@@ -1654,7 +1659,7 @@ function mktBadges(){const k=krStatus(),u=usStatus();
   return `<button type="button" class="mstat" data-act="mkthours"><span class="mrow"><i class="mdot ${k.on?'on':k.soon?'soon':''}" aria-hidden="true"></i>한국 ${esc(k.t.replace(/^장 /,'장 '))}</span><span class="mrow sub"><i class="mdot ${u.on?'on':''}" aria-hidden="true"></i>${esc(u.t)}</span></button>`}
 function mktSheet(){
   const k=krStatus(),u=usStatus(),n=kst(),dst=usDST(n.y,n.mo,n.da);
-  const hol=EV.filter(e=>e.cat==='휴장'&&e.d>=n.ds&&!/거래일/.test(e.name)).slice(0,6);
+  const hol=[...EV.filter(e=>e.cat==='휴장'&&!/거래일/.test(e.name)),...['kr','us'].flatMap(c=>Object.entries(HOLX[c]).map(([d,nm])=>({d,c,name:`${nm} 휴장 (${c==='kr'?'한국':'미국'})`})))].filter(e=>e.d>=n.ds).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.c<b.c?-1:1).slice(0,6);
   const row=(t,a,b,on)=>`<div class="tt ${on?'now':''}"><b class="num">${t}</b><span>${a}</span>${b?`<span class="small muted">${b}</span>`:''}</div>`;
   const hol0=MHOL('kr'),kday=n.wd>0&&n.wd<6&&!hol0[n.ds],km=n.m,inK=(a,b)=>kday&&km>=a&&km<b;
   openSheet('장 운영 시간',`<div class="mbox"><div class="mrow b"><i class="mdot ${k.on?'on':k.soon?'soon':''}"></i>한국 · ${esc(k.t)}</div><div class="small muted" style="margin-left:18px">${esc(k.s)}</div>
@@ -1665,7 +1670,7 @@ function mktSheet(){
    <div class="ttl">${row(dst?'22:30~05:00':'23:30~06:00','정규장','',u.on)}${row(dst?'17:00~22:30':'18:00~23:30','프리마켓 (장 시작 전)','증권사마다 달라요',false)}${row(dst?'05:00~09:00':'06:00~10:00','애프터마켓 (장 끝난 뒤)','증권사마다 달라요',false)}</div>
    <p class="small muted" style="margin-top:6px">지금은 ${dst?'서머타임 중이라 한 시간 빨라요':'서머타임이 아니에요. 3월 둘째 일요일부터 11월 첫째 일요일까지는 한 시간씩 빨라져요'}.</p>
    <h3 class="sh">다가오는 휴장일</h3>
-   <div>${hol.map(e=>`<button type="button" class="item lrow" data-act="ev" data-id="${e.id}"><div class="row between"><span class="b">${dShort(e.d)}</span><span class="row">${ctag(e.c)}</span></div><div class="small muted">${esc(e.name)}</div></button>`).join('')||'<p class="small muted">캘린더에 있는 휴장일이 없어요.</p>'}</div>
+   <div>${hol.map(e=>{const inner=`<div class="row between"><span class="b">${dShort(e.d)}</span><span class="row">${ctag(e.c)}</span></div><div class="small muted">${esc(e.name)}</div>`;return e.id?`<button type="button" class="item lrow" data-act="ev" data-id="${e.id}">${inner}</button>`:`<div class="item lrow">${inner}</div>`}).join('')||'<p class="small muted">캘린더에 있는 휴장일이 없어요.</p>'}</div>
    <p class="small muted" style="margin-top:10px">이 화면은 휴대폰의 지금 시각으로 계산해요. 화면의 시세는 ${ymd(DATESX[DATESX.length-1])} 장 마감 기준 샘플이에요.</p>`);
 }
 
@@ -1991,18 +1996,24 @@ function viewHome(){
   const cards=S.my.slice(0,4).map(id=>{const i=INST[id];return `<button type="button" class="item" data-act="inst" data-id="${id}"><div class="muted small">${esc(i.name)}</div><div class="b num" style="font-size:1.15rem">${esc(fmtInst(i))}</div><div class="row between"><span class="small b num ${sign(i.ch)}">${chTxt(i.ch)}</span>${spark(SER[id],56,22)}</div></button>`}).join('');
   const day=TERMS[(new Date().getDate())%TERMS.length];
   return `<section class="hero">${HERO_ART}<div class="row top"><span class="brandmark">주식 길잡이</span><span class="row" style="gap:0"><button type="button" class="icon-btn" data-act="search" aria-label="종목 검색">${ic('find')}</button><button type="button" class="icon-btn" data-act="calcmenu" aria-label="계산기">${ic('calc')}</button><button type="button" class="icon-btn" data-act="settings" aria-label="설정">${ic('gear')}</button></span></div>
-  <h1>오늘의 증시</h1><span class="date">12월 18일 금요일 장 마감 기준</span>${mktBadges()}
+  <h1>오늘의 증시</h1><span class="date">12월 18일 금요일 장 마감 기준</span>${hid('mkt')?'':mktBadges()}
   <div class="grid2">${cards}</div></section>
-  ${pfCard()}
-  <div class="cols">${briefCard()}
-  ${watchCard()}
-  <div class="card"><div class="row between"><h2 style="margin:0">초보자 추천 조건</h2><button type="button" class="btn sm ghost" data-act="tab" data-tab="find">전체 보기</button></div>
-   <div class="chips" style="margin-top:10px">${PRESETS.map(p=>`<button type="button" class="chip" data-act="preset" data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div></div>
-  <div class="card"><div class="row between"><h2 style="margin:0">다가오는 중요 일정</h2><button type="button" class="btn sm ghost" data-act="tab" data-tab="cal">캘린더</button></div>
-   <div style="margin-top:4px">${EV.filter(e=>e.imp===3&&evAt(e)>=new Date()).slice(0,2).map(e=>`<button type="button" class="item lrow" data-act="ev" data-id="${e.id}"><div class="row between"><span class="small b">${dShort(e.d)} ${esc(timeLabel(e))}</span><span class="row">${ctag(e.c)}<span class="small muted">${dDay(e.d)}</span></span></div><div class="b" style="margin-top:2px">${esc(e.name)}</div></button>`).join('')||'<p class="muted small">다가오는 중요 일정이 없어요.</p>'}</div></div>
-  <div class="card" style="padding:12px 18px"><button type="button" class="termday" data-act="term" data-id="${day.id}"><span class="small muted">오늘의 용어</span><span class="b">${esc(day.name)}</span><span class="why">쉬운 설명${ic('chev',16)}</span></button></div></div>`;
+  ${bkNudge()}${hid('pf')?'':pfCard()}
+  <div class="cols">${hid('brief')?'':briefCard()}
+  ${hid('watch')?'':watchCard()}
+  ${hid('preset')?'':`<div class="card"><div class="row between"><h2 style="margin:0">초보자 추천 조건</h2><button type="button" class="btn sm ghost" data-act="tab" data-tab="find">전체 보기</button></div>
+   <div class="chips" style="margin-top:10px">${PRESETS.map(p=>`<button type="button" class="chip" data-act="preset" data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div></div>`}
+  ${hid('ev')?'':`<div class="card"><div class="row between"><h2 style="margin:0">다가오는 중요 일정</h2><button type="button" class="btn sm ghost" data-act="tab" data-tab="cal">캘린더</button></div>
+   <div style="margin-top:4px">${EV.filter(e=>e.imp===3&&evAt(e)>=new Date()).slice(0,2).map(e=>`<button type="button" class="item lrow" data-act="ev" data-id="${e.id}"><div class="row between"><span class="small b">${dShort(e.d)} ${esc(timeLabel(e))}</span><span class="row">${ctag(e.c)}<span class="small muted">${dDay(e.d)}</span></span></div><div class="b" style="margin-top:2px">${esc(e.name)}</div></button>`).join('')||'<p class="muted small">다가오는 중요 일정이 없어요.</p>'}</div></div>`}
+  ${hid('term')?'':`<div class="card" style="padding:12px 18px"><button type="button" class="termday" data-act="term" data-id="${day.id}"><span class="small muted">오늘의 용어</span><span class="b">${esc(day.name)}</span><span class="why">쉬운 설명${ic('chev',16)}</span></button></div>`}</div>`;
 }
 
+const HOMEP=[['mkt','장 열림 표시'],['pf','내 주식'],['brief','오늘 증시 3줄 요약'],['watch','관심 종목'],['preset','초보자 추천 조건'],['ev','다가오는 중요 일정'],['term','오늘의 용어']];
+const hid=k=>(S.hide||[]).includes(k);
+function bkNudge(){const has=(S.port||[]).length||(S.alerts||[]).length||(S.calerts||[]).length,at=S.bkAt?Date.parse(S.bkAt):0,snz=S.bkSnz?Date.parse(S.bkSnz):0,now=nowReal().getTime();
+  if(!has||(at&&now-at<30*864e5)||(snz&&now<snz))return '';
+  return `<div class="card bknudge"><div class="row" style="gap:10px;align-items:flex-start"><span class="sigic" aria-hidden="true">${ic('book',18)}</span><div style="flex:1"><b>${at?'백업한 지 30일이 지났어요':'기록을 아직 백업하지 않았어요'}</b><div class="small muted">장부·알림은 이 휴대폰 안에만 있어요.</div></div></div>
+   <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn sm" data-act="backup">지금 백업</button><button type="button" class="btn sm ghost" data-act="bksnooze">7일 뒤에</button></div></div>`}
 function briefCard(){
   const k=S.bk||(new Date().getHours()<16?'am':'pm'),B=BRIEF[k];
   return `<div class="card"><div class="row between"><h2 style="margin:0">오늘 증시 3줄 요약</h2><span class="tag">샘플</span></div>
@@ -2330,6 +2341,7 @@ function settingsSheet(){
    <h3 class="sh">화면 크기</h3>
    <div class="setrow" style="box-shadow:none;background:var(--soft)"><div class="body"><div class="b">화면 크기에 맞춰 자동 조절</div><div class="small muted">폴드를 펼치거나 태블릿에서 보면 글자·버튼·그림이 조금 더 커지고, 화면을 두 줄로 넓게 써요. 끄면 글자·버튼 크기는 어디서나 같아요.</div></div><button type="button" class="switch" role="switch" aria-checked="${S.auto}" aria-label="화면 크기에 맞춰 자동 조절" data-act="autosize"></button></div>
    <p class="small muted" style="margin-top:8px">지금 화면: ${screenKind()} · 폭 ${innerWidth}px · 기본 글자 ${Math.round(base*10)/10}px</p>
+   <h3 class="sh">홈에 보일 것</h3><div class="list" style="margin-top:0">${HOMEP.map(([k,l])=>`<div class="setrow" style="box-shadow:none;background:var(--soft)"><div class="body"><div class="b">${l}</div></div><button type="button" class="switch" role="switch" aria-checked="${!hid(k)}" aria-label="홈에 ${l} 보이기" data-act="homep" data-k="${k}"></button></div>`).join('')}</div>
    <h3 class="sh">내 기록</h3><button type="button" class="btn lg" data-act="backup">${ic('book',20)} 내 기록 옮기기 (백업)</button><button type="button" class="btn ghost lg" style="margin-top:8px" data-act="onbagain">처음 안내 다시 보기</button>
    <button type="button" class="btn ghost lg" style="margin-top:10px" data-act="resetlook">처음 설정으로 되돌리기</button>`);
 }
@@ -2417,6 +2429,8 @@ document.addEventListener('click',e=>{
    case 'fv':S.fv=d.v;render();scrollTo(0,0);break;
    case 'partial':S.partial=!S.partial;render(true);break;
    case 'stock':S.code=d.c;S.fv='detail';pushRecent(d.c);render();scrollTo(0,0);break;
+   case 'homep':{const k=d.k;S.hide=hid(k)?S.hide.filter(x=>x!==k):[...(S.hide||[]),k];save();render(true);reSettings(`[data-act=homep][data-k="${k}"]`);break}
+   case 'bksnooze':S.bkSnz=new Date(nowReal().getTime()+7*864e5).toISOString();save();render(true);toast('7일 뒤에 다시 알려 드릴게요');break;
    case 'watchlist':S.wedit=false;watchSheet();break;
    case 'wseg':S.wseg=d.v;render(true);{const x=document.querySelector(`[data-act=wseg][data-v="${d.v}"]`);if(x)x.focus({preventScroll:true})}break;
    case 'wmk':S.wm=d.v;watchSheet(`[data-act=wmk][data-v="${d.v}"]`);break;
@@ -2524,7 +2538,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{if(e.target.id==='al-t'){S._al.t=e.target.value;alertFill(true)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden){closeSheet();render(true)}});
 
-/* 차트 훑기 */
+/* 차트 훑기 · 정보 창은 손가락 반대쪽 위에 띄워서 보고 있는 곳을 가리지 않아요 */
+function placeTip(t,px,hw,w){t.style.left=(px>w/2?Math.min(hw+2,w-hw):Math.max(w-hw-2,hw))+'px'}
 let chartActive=false;
 function chartMove(e){
   const c=e.target.closest&&e.target.closest('.chart');if(!c)return;
@@ -2539,7 +2554,7 @@ function chartMove(e){
   const dt=DATES[N-n+i];let tx=`${dt.getMonth()+1}/${dt.getDate()} · ${fmtAny(c.dataset.fmt,a[i])}`;
   if(c.dataset.ma){const A=SER[c.dataset.key],j=N-n+i;tx+=`\n5일선 ${fmtAny(c.dataset.fmt,smaAt(A,5,j))}\n20일선 ${fmtAny(c.dataset.fmt,smaAt(A,20,j))}`}
   t.textContent=tx;
-  const px=i/(n-1)*r.width,hw=t.offsetWidth/2+2;l.style.left=px+'px';t.style.left=Math.min(Math.max(px,hw),r.width-hw)+'px';
+  const px=i/(n-1)*r.width,hw=t.offsetWidth/2+2;l.style.left=px+'px';placeTip(t,px,hw,r.width);
 }
 function chartEnd(){chartActive=false;document.querySelectorAll('.chart .tip,.chart .vline').forEach(n=>n.remove())}
 document.addEventListener('pointermove',chartMove);

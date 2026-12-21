@@ -10,7 +10,7 @@ import PAGE from './page';
 // 주소가 아직 안 열렸거나(404) 인터넷이 없으면, 앱 안에 들어 있는 같은 화면(page.js)을 대신 보여 줘요.
 // 두 경우 모두 같은 주소(origin)라서 설정·알림 같은 저장 값이 그대로 이어져요.
 const BASE_URL = 'https://allback100.github.io/stock-guide-app/';
-const LOAD_TIMEOUT_MS = 8000;
+const LOAD_TIMEOUT_MS = 5000;
 const CHANNEL = 'default';
 
 Notifications.setNotificationHandler({
