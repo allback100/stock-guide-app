@@ -9,6 +9,8 @@ const URL='file://'+require('path').resolve(__dirname,'../index.html');
   ['addmenu',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=addc]')}],
   ['results',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]')}],
   ['detail',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0')}],
+  ['detail1y',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');await p.click('[data-act=sper][data-p="1Y"]')}],
+  ['detailday',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');await p.click('[data-act=sper][data-p="1D"]')}],
   ['market',async p=>{await p.click('.tabs [data-act=tab][data-tab=market]')}],
   ['inst',async p=>{await p.click('.tabs [data-act=tab][data-tab=market]');await p.click('.item[data-act=inst] >> nth=3')}],
   ['alertsheet',async p=>{await p.click('.tabs [data-act=tab][data-tab=alert]');await p.click('[data-act=newalert]')}],
