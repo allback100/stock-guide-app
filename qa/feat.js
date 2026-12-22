@@ -1,7 +1,7 @@
 // 장 열림 표시 · 종목 검색 · 내 주식 장부 · 투자 계산기
 const {chromium}=require('playwright');const URL='file://'+require('path').resolve(__dirname,'../index.html');
 (async()=>{const b=await chromium.launch();const errs=[],R=[];const ok=(c,m)=>R.push((c?'OK  ':'BAD ')+m);
-const page=async(now,store)=>{const ctx=await b.newContext({viewport:{width:390,height:844}});await ctx.addInitScript(([n,s])=>{if(n)window.__NOW=n;if(s&&!sessionStorage.getItem('seeded')){localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(s));sessionStorage.setItem('seeded','1')}},[now,store||{sim:false}]);const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.waitForTimeout(150);return p};
+const page=async(now,store)=>{const ctx=await b.newContext({viewport:{width:390,height:844}});await ctx.addInitScript(n=>{if(n)window.__NOW=n},now);const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.evaluate(s=>localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(s)),store||{sim:false});await p.reload();await p.waitForTimeout(150);return p};
 const badge=async p=>(await p.textContent('.mstat')).replace(/\s+/g,' ').trim();
 // 1) 장 열림
 for(const [iso,kr,us] of [

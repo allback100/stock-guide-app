@@ -1,6 +1,7 @@
 // 모든 버튼 누르기: 화면 15개 상태와 그 안에서 열리는 창(2단계)의 버튼을 하나씩 눌러 오류를 확인해요
 const {chromium}=require('playwright');const fs=require('fs');const {STATES,open}=require('./_seed');
-const ACTS=[...new Set([...fs.readFileSync(require('path').resolve(__dirname,'../index.html'),'utf8').matchAll(/case '([a-z0-9-]+)'/g)].map(m=>m[1]))].filter(a=>!['cap','per','pbr','ma20','high52','rsi','fs','is','vr','opt'].includes(a));
+/* 누르기 처리기 안의 동작만 세요 */
+const ACTS=[...new Set([...fs.readFileSync(require('path').resolve(__dirname,'../index.html'),'utf8').split("document.addEventListener('click',e=>{\n  const b=")[1].matchAll(/case '([a-z0-9-]+)'/g)].map(m=>m[1]))].filter(a=>!['cap','per','pbr','ma20','high52','rsi','fs','is','vr','opt'].includes(a));
 const W=+(process.env.W||3);
 (async()=>{const b=await chromium.launch();let clicks=0,bad=[];const seenAct=new Set(),seenSheet=new Set();
  /* 지금 보이는 버튼을 '다시 찾을 수 있는 선택자'로 모아요 */
