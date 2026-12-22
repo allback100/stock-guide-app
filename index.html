@@ -3228,7 +3228,8 @@ document.addEventListener('click',e=>{
    case 'home':closeSheet();go('home');break;
    case 'term':termSheet(d.id);break;
    case 'shback':sheetBack();break;
-   case 'close':closeSheet();render(true);break;
+   /* 폰의 뒤로 가기(App.js)는 닫기 버튼을 대신 눌러요. 창 안에 '뒤로'가 있으면 한 단계만 돌아가요 */
+   case 'close':{const bk=!e.isTrusted&&window.ReactNativeWebView&&$('#sheet .back');if(bk){bk.click();break}closeSheet();render(true);break}
    case 'settings':settingsSheet();break;
    case 'font':S.font=+d.f;S.fontSet=true;save();render(true);reSettings(`[data-act=font][data-f="${d.f}"]`);break;
    case 'theme':S.theme=d.v;save();applyLook();reSettings(`[data-act=theme][data-v="${d.v}"]`);break;
