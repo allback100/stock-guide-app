@@ -22,6 +22,7 @@ await p.click('.tabs [data-tab=find]');await p.evaluate(()=>{const x=document.cr
 await t('종목 차트 1년 (캔들 250개)','#sxwrap [data-act=sper][data-p="1Y"]',300);
 await t('종목 차트 10일선 켜기','#sxwrap [data-act=sma][data-m="10"]',300);
 await t('종목 차트 기간 이동','#sxwrap [data-act=wmove][data-d="-1"]',300);
+await p.click('.tabs [data-tab=home]');await t('흐름 분석 목록 (24종목 모두 분석)','.quick [data-act=whylist]',600);await t('흐름 분석 열기','#sheet .wrow[data-act=why][data-c="000130"]',200);await t('시각 옮기기','#sheet .chip[data-act=wyj] >> nth=1'.split(' >>')[0],100);await t('하루 다시 보기 시작','#wy-pl',100);await t('다시 보기 멈춤','#wy-pl',100);await p.keyboard.press('Escape');
 const bad=R.filter(([,ms,l])=>ms>l);
 R.forEach(([l,ms,lim])=>console.log(`${ms>lim?'느림':'OK  '} ${l}: ${ms.toFixed(0)}ms (기준 ${lim}ms, CPU 4배 느리게)`));
 console.log('에러',p.errs.length?p.errs:'없음');await b.close();process.exit(bad.length||p.errs.length?1:0)})();

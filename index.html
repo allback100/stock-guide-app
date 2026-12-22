@@ -486,7 +486,7 @@ h2+.brow,.todo>.row+.brow{border-top:0}.todo .brow{grid-template-columns:auto mi
 /* 오늘 흐름 분석 */
 a.btn{text-decoration:none}
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min-height:var(--md);margin:0;display:block}
-.wycard{margin-top:12px}.wycard .why,.wyreal .why{align-self:center}
+.wycard{margin-top:12px}.wycard b{word-break:keep-all}.wycard .why,.wyreal .why{align-self:center}
 .wyreal{background:var(--accbg);margin-top:4px}.wyreal .sigic{background:var(--card)}
 .wyhd{font-size:1.4375rem;font-weight:800;line-height:1.3;letter-spacing:-.02em;margin:4px 0 10px;word-break:keep-all}
 .wytiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:8px}
@@ -506,7 +506,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min
 .wycur{position:absolute;top:0;bottom:0;border-left:2px solid var(--ink);margin-left:-1px;opacity:.45}
 .wydot{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--ln);box-shadow:0 0 0 2px var(--card);transform:translate(-50%,-50%)}
 .wyj{margin-top:12px}.wyj label{margin:0;font-size:.9375rem}.wyj .chips{padding-bottom:0}.wypl svg{vertical-align:-3px;margin-right:2px}
-.wyst{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.375rem),1fr));word-break:keep-all}
+.wyst{display:flex;flex-wrap:wrap;margin-top:12px;word-break:keep-all}.wyst>div{flex:1 1 6.375rem}
 .drow.b .dn{font-weight:700}
 .wyr{border-top:1px solid var(--line)}.dsec>h3+.wyr,.dsec>h3+p+.wyr,.wylow>summary+.wyr{border-top:0}
 .wyr>summary{display:grid;grid-template-columns:2.375rem minmax(0,1fr) auto;gap:10px;padding:10px 0;font-weight:400}
@@ -2538,7 +2538,7 @@ const WYMAC={wti:{n:'유가',min:.8,s:{에너지:[1,'기름을 파는 값이 올
 const sgn=(v,t)=>v>=t?1:v<=-t?-1:0;
 const rd2=v=>Math.round(v*100)/100;
 /* 한국 주식의 호가 단위: 실제로 거래되는 가격으로 맞춰 보여 줘요 */
-const krTick=v=>{const u=v<2e3?1:v<5e3?5:v<2e4?10:v<5e4?50:v<2e5?100:v<5e5?500:1e3;return Math.round(v/u)*u};
+const krU=v=>v<2e3?1:v<5e3?5:v<2e4?10:v<5e4?50:v<2e5?100:v<5e5?500:1e3,krTick=v=>Math.round(v/krU(v))*krU(v);
 const josa=(w,a,b)=>{const s=String(w),c=s.charCodeAt(s.length-1);return s+((c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28>0:/[013678lmn]$/i.test(s))?a:b)};
 /* 하루 거래가 시각마다 보통 몇 %쯤 쌓이는지: 장 초반과 끝에 몰리는 U자 모양 */
 const volShare=f=>(1.7*f-1.2*(1-Math.cos(Math.PI*f))/Math.PI)/(1.7-2.4/Math.PI);
@@ -2651,7 +2651,10 @@ function wySeg(Q,j,rg,nm){
   const nk=(nm||[]).filter(m=>m>=5&&m>=j-WYW&&m<=j-5).pop(),cut=nk!=null?[0,nk,j]:j>=WYW+25?[0,j-WYW,j]:[0,j];
   while(cut.length<6){let best=null;for(let c=0;c<cut.length-1;c++){const a=cut[c],b=cut[c+1];if(b-a<50||(cut.length>2&&b===j))continue;const A=sm(a),B=sm(b);for(let i=a+25;i<=b-25;i++){const d=Math.abs(sm(i)-(A+(B-A)*(i-a)/(b-a)));if(!best||d>best.d)best={d,i,c}}}
     if(!best||best.d<tol)break;cut.splice(best.c+1,0,best.i)}
-  let S=[];for(let c=0;c<cut.length-1;c++){const a=cut[c],b=cut[c+1],r=(Q[b]/Q[a]-1)*100;S.push({a,b,r,c:sgn(r,b===j?tn:th)})}const z=S[S.length-1],now={a:z.a,w:j-z.a,r:z.r,c:z.c};
+  /* '지금'은 오늘 폭의 15%만큼 움직였거나, 작아도 한쪽으로 꾸준히 움직였으면 오름·내림이에요 */
+  const go=(a,b,r)=>{let h=-Infinity,l=Infinity;for(let i=a;i<=b;i++){h=Math.max(h,Q[i]);l=Math.min(l,Q[i])}const v=Math.abs(r);if(v>=tn)return Math.sign(r);const w=Math.max(1,Math.floor((b-a)/3)),av=i=>{let t=0;for(let k=i;k<=i+w;k++)t+=Q[k];return t/(w+1)},q=(av(b-w)-av(a))/Q[a]*150*Math.sign(r);
+    return v>=Math.max(.15,.03*rs)&&v>=.65*(h-l)/Q[a]*100&&q>=.7*v?Math.sign(r):0};
+  let S=[];for(let c=0;c<cut.length-1;c++){const a=cut[c],b=cut[c+1],r=(Q[b]/Q[a]-1)*100;S.push({a,b,r,c:b===j?go(a,b,r):sgn(r,th)})}const z=S[S.length-1],now={a:z.a,w:j-z.a,r:z.r,c:z.c};
   for(let i=1;i<S.length;){if(S[i].c===S[i-1].c){S[i-1].b=S[i].b;S[i-1].r=(Q[S[i].b]/Q[S[i-1].a]-1)*100;S.splice(i,1)}else i++}
   S.forEach(p=>{p.lo=Infinity;p.hi=-Infinity;for(let i=p.a;i<=p.b;i++){p.lo=Math.min(p.lo,Q[i]);p.hi=Math.max(p.hi,Q[i])}});
   return {S,now,rs}}
@@ -2733,7 +2736,7 @@ const wyBrief=(X,f)=>{if(X.man)return null;const i=f.id==='mkt'?(X.kr?(X.closed?
 function wyTop(X,E,meta){const n=X.seg?X.seg.now:X.now,z=X.closed,t=(h,c,b,v,say,tag)=>`<div class="wyt ${WYC[c][0]}"><div class="row between wrap" style="gap:4px 8px"><span class="wytv"><span class="small">${h}</span><b><i aria-hidden="true">${WYC[c][1]}</i>${b}</b>${v==null?'':`<span class="num b">${pctT(rd2(v))}</span>`}</span>${tag||''}</div><p>${esc(say)}</p></div>`;
   return `<p class="small muted" style="margin:0">${meta} · <b class="num" style="white-space:nowrap">${esc(X.F(X.p))}</b></p><h3 class="wyhd">${wyDay3(E.day,n?n.c:null,z).replace('어제',X.td===false?'전날':'어제').replace('전날와','전날과')}</h3>
    <div class="wytiles">${t(X.td===false?'마지막 장':'오늘',E.day,['내렸어요','제자리예요','올랐어요'][E.day+1],X.R,E.line,`<span class="tag ${E.cert===2?'':'grey'}">${['이유 못 찾음','짐작되는 정도','이유가 뚜렷한 편'][E.cert]}</span>`)}${n?t(n.lb?n.lb:z?`마감 전 ${n.w}분`:n.a===0&&n.w!==WYW?`장 시작 뒤 ${n.w}분`:`최근 ${n.w||WYW}분`,n.c,(z?['내렸어요','횡보했어요','올랐어요']:['내리는 중','횡보 중','오르는 중'])[n.c+1],n.r,X.seg?wyNowSay(X,E):wyNowMan(X,E)):''}</div>${wyMine(X)}`}
-function wyMine(X){const h=X.c&&(S.port||[]).find(h=>h.c===X.c);if(!h)return '';const v=h.q*(X.p-X.p0)*(X.kr?1:fxRate('USD'));return `<p class="small wymy">내 ${nf(h.q)}주는 오늘 <b class="num ${sign(rd2(X.R))}">${v>0?'+':v<0?'−':''}${nf(Math.abs(Math.round(v)))}원</b> 움직였어요.</p>`}
+function wyMine(X){const h=X.c&&(S.port||[]).find(h=>h.c===X.c);if(!h)return '';const v=h.q*(X.kr?krTick(X.p)-krTick(X.p0):(rd2(X.p)-rd2(X.p0))*fxRate('USD'));return `<p class="small wymy">내 ${nf(h.q)}주는 오늘 <b class="num ${sign(rd2(X.R))}">${v>0?'+':v<0?'−':''}${nf(Math.abs(Math.round(v)))}원</b> 움직였어요.</p>`}
 function wyNext(X,E){const o=[],nw=E.top&&E.top.id==='news'&&E.top;
   if(nw)o.push(X.man?'뉴스 제목만 보지 말고, 회사가 공식으로 알린 공시가 있는지 확인해 보세요.':/^뉴스/.test(nw.t)?'기사 내용을 회사가 공식 발표했는지 확인해 보세요.':'공시 원문에서 금액과 기간을 확인해 보세요.');
   else if(E.day&&!E.cert)o.push('이유가 안 보일 때는 서둘러 따라 사거나 팔지 말고, 소식이 나오는지 먼저 보세요.');
@@ -2755,7 +2758,7 @@ function wyBody(X,E){
    ${E.A.length?`<div class="box wyno"><h3>안 맞는 점도 있어요</h3><ul>${E.A.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}${notes.map(t=>`<p class="small muted" style="margin:8px 0 0">${esc(t)}</p>`).join('')}</section>
   ${X.seg?`<section class="dsec"><h3 class="sh" style="margin:0">시간대별로 보면</h3><ol class="wytl">${X.seg.S.map((p,i)=>wyRow(i,p.c,`${X.hm(p.a)}~${X.hm(p.b)}`,p.r,wyPhSay(p,X))).join('')}</ol></section>`:X.log?wmTl(X):''}
   ${nx.length?`<section class="dsec"><h3 class="sh" style="margin:0">다음에 볼 것</h3><ul class="wynx">${nx.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>`:''}`}
-const WYHOW=()=>`<details class="fold wyhow" data-id="how"><summary>어떻게 계산했나요? 못 보는 것은?</summary><div class="small"><p><b>시장 몫</b> 모든 종목이 시장만큼 움직인다고 단순하게 봤어요. 원래 더 많이 움직이는 종목도 있어서 대략의 값이에요.</p><p><b>소식</b> 나온 뒤 10분 동안 시장을 빼고 얼마나 움직였는지로 확인해요. 나오기 전에 움직였으면 이유로 치지 않아요.</p><p><b>거래량</b> 최근 20일 평균을 같은 시각과 견줘요.</p><p><b>횡보</b> 최근 30분 움직임이 오늘 움직인 폭의 15%(최소 0.15%)보다 작으면 횡보예요. 30분 안에 소식이 나왔으면 소식 뒤부터 봐요.</p><p><b>가능성</b> 방향·크기·시각이 얼마나 맞는지로 매긴 앱의 규칙이에요. 확률이 아니에요.</p><p><b>못 보는 것</b> 프로그램 매매, 증권사 보고서, 소문, 큰손이 사고판 속마음은 알 수 없어요. 투자 추천이 아니에요.</p><p class="row wrap" style="gap:4px 12px">${T('sideways')} ${T('gapopen')} ${T('priced')}</p></div></details>`;
+const WYHOW=()=>`<details class="fold wyhow" data-id="how"><summary>어떻게 계산했나요? 못 보는 것은?</summary><div class="small"><p><b>시장 몫</b> 모든 종목이 시장만큼 움직인다고 단순하게 봤어요. 원래 더 많이 움직이는 종목도 있어서 대략의 값이에요.</p><p><b>소식</b> 나온 뒤 10분 동안 시장을 빼고 얼마나 움직였는지로 확인해요. 나오기 전에 움직였으면 이유로 치지 않아요.</p><p><b>거래량</b> 최근 20일 평균을 같은 시각과 견줘요.</p><p><b>횡보</b> 최근 30분 움직임이 오늘 움직인 폭의 15%(최소 0.15%)보다 작고, 한쪽으로 꾸준히 움직인 것도 아니면 횡보예요. 30분 안에 소식이 나왔으면 소식 뒤부터 봐요.</p><p><b>가능성</b> 방향·크기·시각이 얼마나 맞는지로 매긴 앱의 규칙이에요. 확률이 아니에요.</p><p><b>못 보는 것</b> 프로그램 매매, 증권사 보고서, 소문, 큰손이 사고판 속마음은 알 수 없어요. 투자 추천이 아니에요.</p><p class="row wrap" style="gap:4px 12px">${T('sideways')} ${T('gapopen')} ${T('priced')}</p></div></details>`;
 
 /* ── 하루 차트 ── 가격 선 + '시장만큼 움직였다면' 선. 고른 시각 뒤는 흐리게 가려요 */
 function wyChart(X,nn){
@@ -2787,7 +2790,8 @@ function wySheet(){
    <input type="range" id="wy-j" min="5" max="${K}" step="5" value="${X.j}"><div class="chips" role="group" aria-label="시각 바로 가기"><button type="button" class="chip wypl" id="wy-pl" data-act="wyplay" aria-pressed="false"></button>${jp.map(([v,l])=>`<button type="button" class="chip" data-act="wyj" data-v="${v}">${l}</button>`).join('')}</div>
    <p class="small muted" style="margin:6px 0 0">시각을 옮기면 그때까지 나온 것만으로 다시 분석해요.${X.kr?'':' 시각은 한국 시간이에요.'}</p></div>
    <div id="wy-body"></div>${WYHOW()}
-   <div class="act3" style="margin-top:14px"><button type="button" class="btn pri" data-act="ccnew" data-c="${X.c}">사기 전 점검</button><button type="button" class="btn" data-act="newalert" data-t="s:${X.c}">가격 알림</button><button type="button" class="btn" data-act="gostock" data-c="${X.c}">종목 화면</button></div>`);
+   <button type="button" class="btn pri lg" style="margin-top:14px" data-act="ccnew" data-c="${X.c}">${ic('shield',20)} 살까? 사기 전 점검</button>
+   <div class="act3" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" class="btn" data-act="newalert" data-t="s:${X.c}">가격 알림</button><button type="button" class="btn" data-act="gostock" data-c="${X.c}">종목 화면</button></div>`);
   lastFocus=lf&&document.contains(lf)?lf:null;wyPlB(false);wyPaint()}
 function wyTip(c,e){const w=S.wy;if(!w)return;const X=w.X&&w.X.c===w.c?w.X:(w.X=wyCtx(w.c)),r=c.getBoundingClientRect(),f=Math.min(Math.max((e.clientX-r.left)/r.width,0),1),m=Math.round(f*X.K);
   let t=c.querySelector('.tip'),l=c.querySelector('.vline');if(!t){t=document.createElement('div');t.className='tip';l=document.createElement('div');l.className='vline';c.append(l,t)}
@@ -2848,6 +2852,8 @@ function wyForm(sel){
   lastFocus=lf&&document.contains(lf)?lf:null;const sh=$('#sheet .sheet');if(keep)sh.scrollTop=keep;const f=sel&&sh.querySelector(sel);if(f)f.focus({preventScroll:true})}
 /* 오늘(실제 날짜) 캘린더 일정 */
 function wmEv(kr){const t=wmDay(false),L=EV.filter(e=>(e.d===t&&e.imp>=2||e.imp===3&&dayGap(t,e.d)===1)&&e.cat!=='휴장'&&evAt(e)>nowReal()&&!e.stock).slice(0,2).map(e=>`${e.d===t?'오늘':'내일'} ${timeLabel(e).split(' ~')[0]} ‘${e.name}’`);return {ev:L,exdiv:kr&&EV.some(e=>e.d===t&&/배당락/.test(e.name))?{}:null}}
+/* 두 기록 사이 방향. 한 칸(호가 단위)만 움직인 것은 제자리로 봐요 */
+const wmC=(a,b,kr)=>kr&&Math.abs(b-a)<=krU(b)?0:sgn((b/a-1)*100,.15);
 function wmX(){
   const w=S.mw,n=k=>w[k]===''?null:fxNum(w[k]),us=w.m==='us',kr=!us,p0=n('p0'),p=n('p'),o=n('o'),h=n('h'),l=n('l'),ix=n('ix'),sx=n('sx'),st=wmSt(us);
   if(!(p0>0))return ['p0',`${st.td?'어제':'전날'} 종가를 적어 주세요.`];if(!(p>0))return ['p',`${st.on?'지금 가격을':st.td?'오늘 종가를':'마지막 종가를'} 적어 주세요.`];const R=(p/p0-1)*100;
@@ -2856,10 +2862,10 @@ function wmX(){
   if(h!=null&&(h<p||o!=null&&h<o))return ['h','고가는 시가·지금 가격보다 낮을 수 없어요.'];if(l!=null&&(l<=0||l>p||o!=null&&l>o))return ['l','저가는 시가·지금 가격보다 높을 수 없어요.'];
   const F=wmF(us),e=wmEv(kr),nw=w.nw==='1'||w.nw==='-1',P=v=>v==null?null:(v/p0-1)*100,vt={'.6':'평소보다 적어요','2':'평소보다 많아요','4':'평소보다 아주 많아요','1':'평소와 비슷해요'}[w.vol],t=wmHm(),M=ix==null?null:ix*w.ixs;
   /* 5분 넘게 지난 기록이 있으면 그때와 견줘요 */
-  const old=wmLog().filter(z=>wmMin(t,us)-wmMin(z[0],us)>=5),pv=old[old.length-1],r=pv?(p/pv[1]-1)*100:0,now=w.now!=null?{c:+w.now,r:null,w:WYW}:pv?{c:sgn(r,.15),r,w:wmMin(t,us)-wmMin(pv[0],us),lb:`${pv[0]} 뒤로`,pv:pv[1]}:null;
+  const old=wmLog().filter(z=>wmMin(t,us)-wmMin(z[0],us)>=5),pv=old[old.length-1],r=pv?(p/pv[1]-1)*100:0,now=w.now!=null?{c:+w.now,r:null,w:WYW}:pv?{c:wmC(pv[1],p,kr),r,w:wmMin(t,us)-wmMin(pv[0],us),lb:`${pv[0]} 뒤로`,pv:pv[1]}:null;
   return {man:true,kr,us:null,name:w.n.trim()||'내가 넣은 종목',F,p,p0,R,M,mn:WMN[w.m],S:sx==null?null:sx*w.sxs,gap:P(o),hiR:P(h),loR:P(l),hi:h,lo:l,avg:null,vr:w.vol==null?null:+w.vol,vt,fl:kr&&w.fl!=null?{f:null,dir:+w.fl,mix:w.fl==='0'}:null,news:nw?[{e:+w.nw,title:w.nt.trim()||(w.nw==='1'?'좋은 소식':'나쁜 소식'),q:null,tm:w.nq==null?0:+w.nq}]:[],nw:w.nw==='0',now,log:[...old,[t,p,M]].slice(-8),ev:e.ev,exdiv:e.exdiv,closed:!st.on,td:st.td}}
 /* 오늘 넣은 기록을 이어서 시간대별로 */
-const wmTl=X=>X.log.length<2?'':`<section class="dsec"><h3 class="sh" style="margin:0">오늘 넣은 기록으로 보면</h3><ol class="wytl">${X.log.slice(1).map((b,i)=>{const a=X.log[i],r=(b[1]/a[1]-1)*100,m=a[2]!=null&&b[2]!=null?b[2]-a[2]:null;return wyRow(i,sgn(r,.15),`${a[0]}~${b[0]}`,r,esc(`${X.F(a[1])} → ${X.F(b[1])}.${m==null?'':` 같은 시간 ${josa(X.mn,'은','는')} ${pctT(rd2(m))} 움직였어요.`}`))}).join('')}</ol></section>`;
+const wmTl=X=>X.log.length<2?'':`<section class="dsec"><h3 class="sh" style="margin:0">오늘 넣은 기록으로 보면</h3><ol class="wytl">${X.log.slice(1).map((b,i)=>{const a=X.log[i],r=(b[1]/a[1]-1)*100,m=a[2]!=null&&b[2]!=null?b[2]-a[2]:null;return wyRow(i,wmC(a[1],b[1],X.kr),`${a[0]}~${b[0]}`,r,esc(`${X.F(a[1])} → ${X.F(b[1])}.${m==null?'':` 같은 시간 ${josa(X.mn,'은','는')} ${pctT(rd2(m))} 움직였어요.`}`))}).join('')}</ol></section>`;
 function wyMan(){
   const X=wmX();if(Array.isArray(X)){const m=$('#wm-msg'),e=$('#wm-'+X[0]);if(m)m.textContent=X[1];if(e){const d=e.closest('details');if(d)d.open=true;e.focus()}return}
   const w=S.mw,nm=w.n.trim(),E=wyEval(X),t=kst(),lf=lastFocus;if(!E.cert&&X.M==null&&!X.news.length)E.line='가격만으로는 이유를 알 수 없어요. 시장 등락률과 소식을 넣으면 따져 볼 수 있어요.';if(nm)S.mwr=[{n:nm,m:w.m,d:wmDay(!X.kr),p0:X.p0,log:X.log},...S.mwr.filter(x=>x.n!==nm)].slice(0,8);save();
@@ -3068,7 +3074,7 @@ function termSheet(id){
    ${rel.length?`<h3 style="margin-top:16px">같이 보면 좋은 용어</h3><div class="row wrap">${rel.map(r=>`<button type="button" class="chip" data-act="term" data-id="${r.id}">${esc(r.name)}</button>`).join('')}</div>`:''}`);
   w.firstElementChild.dataset.term='1';if(shKeep)lastFocus=shKeep.lf;
 }
-function sheetBack(){const k=shKeep,w=$('#sheet');shKeep=null;if(!k||w.hidden){closeSheet();return}w.replaceChildren(k.el);k.el.scrollTop=k.y;lastFocus=k.lf;k.el.querySelector('[data-act=close]').focus({preventScroll:true})}
+function sheetBack(){const k=shKeep,w=$('#sheet');shKeep=null;if(!k||w.hidden){closeSheet();return}w.replaceChildren(k.el);k.el.scrollTop=k.y;lastFocus=k.lf;k.el.querySelector('[data-act=close]').focus({preventScroll:true});if($('#wy-pl')){clearTimeout(wyP);wyP=0;wyPlB(false)}}
 function condSheet(k,newId){
   const id=newId||S.conds[k][0],c=COND[id],cur=newId?c.def:S.conds[k][1],t=TERM[c.term];
   S._edit={k,id,o:cur};

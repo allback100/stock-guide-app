@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const {open}=require('./_seed');
 (async()=>{const b=await chromium.launch();const R=[];let bad=0;const ok=(c,m)=>{R.push((c?'OK  ':'BAD ')+m);if(!c)bad++};
 const store=Object.assign({},require('./_seed').STORE,{fontSet:false,font:1});
-const scr=[['home',[]],['stock',['.tabs [data-tab=find]','[data-act=results]','[data-act=partial]','.item[data-act=stock] >> nth=0']],['kospi',['.tabs [data-tab=market]','.item[data-act=inst][data-id=kospi]']],['calc',['[data-act=calcmenu]','.cm[data-act=fxopen]']],['port',['.pfcard']],['settings',['[data-act=settings]']]];
+const scr=[['home',[]],['stock',['.tabs [data-tab=find]','[data-act=results]','[data-act=partial]','.item[data-act=stock] >> nth=0']],['kospi',['.tabs [data-tab=market]','.item[data-act=inst][data-id=kospi]']],['calc',['[data-act=calcmenu]','.cm[data-act=fxopen]']],['port',['.pfcard']],['settings',['[data-act=settings]']],['why',['.quick [data-act=whylist]','#sheet .wrow[data-act=why][data-c="000130"]']],['whyform',['.quick [data-act=whylist]','#sheet [data-act=whyman]']]];
 for(const [v,want] of [[.85,0],[.9,0],[1,1],[1.15,2],[1.3,3]])for(const w of [320,360,412]){
  const p=await open(b,[],{store,vp:{width:w,height:800}});
  await p.evaluate(v=>window.dispatchEvent(new MessageEvent('message',{data:JSON.stringify({type:'os:fontScale',value:v})})),v);await p.waitForTimeout(80);

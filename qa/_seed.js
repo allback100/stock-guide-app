@@ -10,7 +10,9 @@ module.exports={URL:'file://'+require('path').resolve(__dirname,'../index.html')
   ['stock',['.tabs [data-tab=find]','[data-act=results]','[data-act=partial]','.item[data-act=stock] >> nth=0']],['stockus',['.tabs [data-tab=find]','[data-act=mkt][data-m=us]','[data-act=results]','[data-act=partial]','.item[data-act=stock] >> nth=0']],
   ['market',['.tabs [data-tab=market]']],['kospi',['.tabs [data-tab=market]','.item[data-act=inst][data-id=kospi]']],['usd',['.tabs [data-tab=market]','.item[data-act=inst][data-id=usd]']],
   ['cal',['.tabs [data-tab=market]','main [data-act=tab][data-tab=cal]']],['alert',['.tabs [data-tab=more]','main [data-act=tab][data-tab=alert]']],['alertcond',['.tabs [data-tab=more]','main [data-act=tab][data-tab=alert]','[data-act=aseg][data-s=cond]']],['alertnews',['.tabs [data-tab=more]','main [data-act=tab][data-tab=alert]','[data-act=aseg][data-s=news]']],['alertbrief',['.tabs [data-tab=more]','main [data-act=tab][data-tab=alert]','[data-act=aseg][data-s=brief]']],
-  ['words',['.tabs [data-tab=more]','main [data-act=tab][data-tab=words]']]],
+  ['words',['.tabs [data-tab=more]','main [data-act=tab][data-tab=words]']],
+  ['whylist',['.quick [data-act=whylist]']],['why',['.quick [data-act=whylist]','#sheet .wrow[data-act=why][data-c="000130"]','#sheet .chip[data-act=wyj] >> nth=1']],
+  ['whyform',['.quick [data-act=whylist]','#sheet [data-act=whyman]','[data-act=wmset][data-k=nw][data-v="1"]','#sheet details summary']]],
  async open(b,steps,opt={}){const ctx=await b.newContext({viewport:opt.vp||{width:390,height:844},acceptDownloads:true});await ctx.addInitScript(([s,now])=>{if(now)window.__NOW=now;if(!sessionStorage.getItem('sd')){localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(s));sessionStorage.setItem('sd','1')}},[opt.store||module.exports.STORE,opt.now||'2026-12-21T01:00:00Z']);
   const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',d=>d.accept().catch(()=>{}));await p.goto(module.exports.URL);await p.waitForTimeout(150);
   for(const s of steps){await p.click(s,{timeout:4000});await p.waitForTimeout(60)}return p}};
