@@ -125,7 +125,7 @@ function isDark(hex) {
 
 export default function App() {
   const web = useRef(null);
-  const [bar, setBar] = useState('#00463c');
+  const [bar, setBar] = useState('#2b2747');
   const [bottom, setBottom] = useState('#ffffff');
   const [local, setLocal] = useState(false); // true면 앱 안에 들어 있는 화면
   const timer = useRef(null);
@@ -160,7 +160,7 @@ export default function App() {
       case 'ready': sendFontScale(); break;
       case 'ui:sync':
         if (typeof m.bar === 'string') setBar(m.bar);
-        setBottom(m.mode === 'dark' ? '#141d1a' : '#ffffff');
+        setBottom(typeof m.bottom === 'string' ? m.bottom : m.mode === 'dark' ? '#191626' : '#ffffff'); // 아래 막대 색도 화면색을 따라가요
         break;
       case 'alert:fired':
       case 'condalert:fired':
