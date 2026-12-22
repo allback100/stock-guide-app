@@ -8,7 +8,7 @@ let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('BAD',m)}else console.log('O
  /* file:// 에서는 '한 번만 넣기'가 새로고침 때 다시 넣어질 수 있어서, 처음에 직접 넣고 새로고침해요 */
  const ctx=await b.newContext({viewport:{width:390,height:844}});
  const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+tmp);await p.evaluate(s=>localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(s)),sd.STORE);await p.reload();await p.waitForTimeout(150);
- await p.click('.tabs [data-tab=cal]');
+ await p.click('.tabs [data-tab=market]');await p.click('main [data-act=tab][data-tab=cal]');
  ok(await p.$eval('[data-act=calv][aria-pressed=true]',e=>e.dataset.v)==='list','default is list view');
  await p.click('[data-act=calv][data-v=grid]');
  ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('jusik-gilljabi-v1')).calv)==='grid','grid view saved');
@@ -45,14 +45,14 @@ let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('BAD',m)}else console.log('O
  // 일정 누르면 시트
  await p.click('.cgc[data-d="2026-12-10"]');await p.click('.ev >> nth=0');ok(await p.isVisible('#sheet'),'event opens detail sheet');await p.click('[data-act=close]');
  // 다시 열어도 달력 보기
- const cv0=await p.evaluate(()=>JSON.parse(localStorage.getItem('jusik-gilljabi-v1')).calv);await p.reload();await p.waitForTimeout(150);const cv1=await p.evaluate(()=>JSON.parse(localStorage.getItem('jusik-gilljabi-v1')).calv);await p.click('.tabs [data-tab=cal]');ok(await p.$$eval('.cgg',e=>e.length)===1,'grid view remembered after reload (saved '+cv0+' → '+cv1+', tab '+(await p.$eval('.tabs [aria-current=page]',e=>e.dataset.tab))+', sheet '+(await p.isVisible('#sheet'))+')');
+ const cv0=await p.evaluate(()=>JSON.parse(localStorage.getItem('jusik-gilljabi-v1')).calv);await p.reload();await p.waitForTimeout(150);const cv1=await p.evaluate(()=>JSON.parse(localStorage.getItem('jusik-gilljabi-v1')).calv);await p.click('.tabs [data-tab=market]');await p.click('main [data-act=tab][data-tab=cal]');ok(await p.$$eval('.cgg',e=>e.length)===1,'grid view remembered after reload (saved '+cv0+' → '+cv1+', tab '+(await p.$eval('.tabs [aria-current=page]',e=>e.dataset.tab))+', sheet '+(await p.isVisible('#sheet'))+')');
  // 목록으로 돌아가기 (기존 화면 그대로)
  await p.click('[data-act=calv][data-v=list]');ok(await p.$$eval('.cgg',e=>e.length)===0&&await p.$$eval('.daychip',e=>e.length)>0,'list view back with day chips');
  // 잘못 저장된 값
- await p.evaluate(()=>{const d=JSON.parse(localStorage.getItem('jusik-gilljabi-v1'));d.calv='weird';localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(d))});await p.reload();await p.waitForTimeout(150);await p.click('.tabs [data-tab=cal]');
+ await p.evaluate(()=>{const d=JSON.parse(localStorage.getItem('jusik-gilljabi-v1'));d.calv='weird';localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(d))});await p.reload();await p.waitForTimeout(150);await p.click('.tabs [data-tab=market]');await p.click('main [data-act=tab][data-tab=cal]');
  ok(await p.$eval('[data-act=calv][aria-pressed=true]',e=>e.dataset.v)==='list','bad saved view falls back to list');
  // 홈 버튼
- for(const t of ['find','market','cal','alert','words']){await p.click(`.tabs [data-tab=${t}]`);await p.evaluate(()=>scrollTo(0,400));
+ for(const t of ['find','mine','market','more']){await p.click(`.tabs [data-tab=${t}]`);await p.evaluate(()=>scrollTo(0,400));
   const has=await p.$$eval('.topbar [data-act=home]',e=>e.length);await p.click('.topbar [data-act=home]');
   ok(has===1&&await p.$eval('.tabs [aria-current=page]',e=>e.dataset.tab)==='home'&&await p.evaluate(()=>scrollY)===0,`${t}: top-left name goes home`)}
  ok(await p.$$eval('.topbar',e=>e.length)===0&&await p.$$eval('.hero .brandmark[data-act=home]',e=>e.length)===1,'home: no extra bar, hero name is a button');
@@ -60,7 +60,7 @@ let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('BAD',m)}else console.log('O
  // 넓은 화면·좁은 화면 넘침
  for(const [vp,font] of [[{width:320,height:640},3],[{width:360,height:740},2],[{width:820,height:1180},3],[{width:1280,height:800},1]]){
   const c2=await b.newContext({viewport:vp});await c2.addInitScript(([s,f])=>{if(!sessionStorage.getItem('sd')){localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(Object.assign({},s,{font:f,calv:'grid'})));sessionStorage.setItem('sd','1')}},[sd.STORE,font]);
-  const q=await c2.newPage();q.on('pageerror',e=>errs.push(e.message));await q.goto(sd.URL);await q.waitForTimeout(120);await q.click('.tabs [data-tab=cal]');
+  const q=await c2.newPage();q.on('pageerror',e=>errs.push(e.message));await q.goto(sd.URL);await q.waitForTimeout(120);await q.click('.tabs [data-tab=market]');await q.click('main [data-act=tab][data-tab=cal]');
   for(const m of ['2026-12','2027-01']){await q.click(`[data-act=calm][data-m="${m}"]`);
    const o=await q.evaluate(()=>{const W=document.documentElement.clientWidth,out=[];if(document.documentElement.scrollWidth>W+1)out.push('page scroll');
     document.querySelectorAll('.cgg .cgc:not(.empty)').forEach(c=>{const r=c.getBoundingClientRect();if(r.width<32||r.height<32)out.push('small '+c.dataset.d+' '+Math.round(r.width)+'x'+Math.round(r.height));

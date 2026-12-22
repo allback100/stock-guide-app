@@ -18,5 +18,5 @@ const back=()=>p.evaluate(BACK);
 await back();ok(await p.evaluate(()=>document.getElementById('sheet').hidden),'뒤로: 창 닫기');
 await back();ok(!!(await p.$('.item[data-act=stock]')),'뒤로: 결과 목록');
 for(let k=0;k<5&&!(await types()).includes('back:exit');k++)await back();ok((await types()).includes('back:exit'),'뒤로: 첫 화면에서 앱 닫기');
-await p.evaluate(()=>{window.__msgs=[]});await p.click('.tabs [data-tab=cal]');await p.click('[data-act=calm][data-m="2027-01"]').catch(()=>{});
+await p.evaluate(()=>{window.__msgs=[]});await p.click('.tabs [data-tab=market]');await p.click('main [data-act=tab][data-tab=cal]');await p.click('[data-act=calm][data-m="2027-01"]').catch(()=>{});
 console.log(R.join('\n'));console.log('에러',errs.length?errs:'없음');await b.close();process.exit(R.some(x=>x.startsWith('BAD'))||errs.length?1:0)})();

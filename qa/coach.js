@@ -1,0 +1,54 @@
+// 사기 전 점검 · 내 원칙 · 점검 일지 · 판 기록 · 위기 연습 · 메뉴 5개 · 뒤로 가기 · 백업 합치기
+const {chromium}=require('playwright');const sd=require('./_seed.js');let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log(c?'OK ':'BAD',m)};
+const KEY='jusik-gilljabi-v1',num=t=>parseFloat(String(t).replace(/−/g,'-').replace(/[^\d.\-]/g,'')),near=(a,b,e=1)=>Math.abs(a-b)<=e;
+(async()=>{const b=await chromium.launch();const errs=[];
+ const mk=async(store,o={})=>{const ctx=await b.newContext({viewport:{width:390,height:844}});if(o.now)await ctx.addInitScript(n=>{window.__NOW=n},o.now);if(o.rn)await ctx.addInitScript(()=>{window.__m=[];window.ReactNativeWebView={postMessage:x=>window.__m.push(JSON.parse(x))}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());p.setDefaultTimeout(5000);await p.goto(sd.URL);await p.evaluate(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[KEY,{sim:false,onb:true,...store}]);await p.reload();await p.waitForTimeout(150);return p};
+ const st=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY),txt=async(p,s)=>(await p.textContent(s)).replace(/\s+/g,' ');
+ const port=[{id:'a',c:'000010',q:10,p:74000,fx:null},{id:'b',c:'000020',q:20,p:47000,fx:null},{id:'c',c:'NWTK',q:3,p:390,fx:1320}];
+ // 1) 메뉴
+ let p=await mk({port});
+ ok((await p.$$eval('.tabs button',e=>e.map(x=>x.dataset.tab).join()))==='home,find,mine,market,more','아래 메뉴 5개');
+ for(const [par,ch] of [['market','cal'],['more','alert'],['more','words']]){await p.click(`.tabs [data-tab=${par}]`);await p.click(`main [data-act=tab][data-tab=${ch}]`);ok(await p.$eval('.tabs [aria-current=page]',e=>e.dataset.tab)===par,`${ch} 화면에서 ${par} 메뉴가 켜져 있음`)}
+ await p.click('main .back');ok((await txt(p,'h1'))==='전체','용어집에서 뒤로 → 전체');
+ // 2) 뒤로 가기: 온 곳으로
+ await p.click('.tabs [data-tab=home]');await p.evaluate(()=>scrollTo(0,900));await p.click('.wrow >> nth=0');ok((await txt(p,'main .back')).includes('홈'),'홈에서 연 종목은 "홈"으로 뒤로');await p.click('main .back');ok(await p.$eval('.tabs [aria-current=page]',e=>e.dataset.tab)==='home'&&await p.evaluate(()=>scrollY)>300,'홈의 보던 위치로 돌아감');
+ await p.click('.tabs [data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');ok((await txt(p,'main .back')).includes('결과 목록'),'결과에서 연 종목은 "결과 목록"');
+ // 3) 점검 계산: 한빛반도체 30주 (손계산과 비교)
+ await p.click('.tabs [data-tab=home]');await p.click('.quick [data-act=ccnew]');await p.click('[data-act=ccstep][data-s="2"]');ok((await txt(p,'#cc-msg')).includes('1 이상'),'수량 비우면 안내');
+ await p.selectOption('#cc-c','000010');await p.fill('#cc-q','30');let g=await p.$$eval('#cc-live b',e=>e.map(x=>x.textContent));
+ const P=78400,TOT=3347538,buy=30*P,W=(10*P+buy)/(TOT+buy)*100;ok(num(g[0])===buy,'필요한 돈 '+g[0]);ok(near(num(g[1]),W,.06),`비중 ${g[1]} (계산 ${W.toFixed(1)}%)`);ok(num(g[2])===(740000+buy)/40,'새 평균단가 '+g[2]);
+ await p.click('[data-act=ccstep][data-s="2"]');await p.click('[data-act=ccq][data-w=stop][data-v="-10"]');await p.click('[data-act=ccq][data-w=tgt][data-v="20"]');g=await p.$$eval('#cc-live b',e=>e.map(x=>x.textContent));ok(num(g[0])===-30*7840&&num(g[1])===30*15680,`손절 ${g[0]} · 목표 ${g[1]}`);
+ // 원칙에 맞는 최대 수량을 하나씩 세어 비교
+ let best=0;for(let q=1;q<200;q++){const t=TOT+q*P;if((10*P+q*P)/t*100<=30&&q*7840/t*100<=2)best=q}ok(+(await p.$eval('[data-act=ccfit]',e=>e.dataset.q))===best,`최대 수량 ${best}주`);
+ await p.click('[data-act=ccstep][data-s="3"]');let v=await txt(p,'.sheet');ok(v.includes('한 종목에 몰지 않기')&&v.includes('아직 안 골랐어요'),'비중 초과·이유 없음이 걸림');
+ const nb=await p.$$eval('.sheet .dot.no',e=>e.length);ok(v.includes(`걸리는 점이 ${nb}개`),`걸린 개수 표시 ${nb}`);ok(await p.$eval('.ccdo .pri',e=>e.dataset.v)===(nb?'wait':'buy'),'걸리면 "하루 더"가 먼저');
+ await p.click('[data-act=ccstep][data-s="2"]');await p.click('[data-act=ccfit]');await p.click('[data-act=ccwhy][data-k=earn]');await p.fill('#cc-memo','시험 <b>메모</b>');await p.click('[data-act=ccstep][data-s="3"]');v=await txt(p,'.ccv');console.log('    ',v);
+ await p.click('[data-act=ccdo][data-v=buy]');let s=await st(p);const h=s.port.find(x=>x.c==='000010');ok(h.q===10+best&&near(h.p,(740000+best*P)/(10+best),.01),`장부에 합쳐짐 ${h.q}주 평균 ${h.p.toFixed(0)}`);
+ ok(s.alerts.some(a=>a.dir==='down'&&a.v===70560)&&s.alerts.some(a=>a.dir==='up'&&a.v===94080),'손절·목표 알림 자동');ok(s.notes.length===1&&s.notes[0].st==='buy'&&s.notes[0].stop===70560,'일지에 기록');
+ await p.click('[data-act=mseg][data-v=note]');ok((await p.$$('.note b b')).length===0&&(await txt(p,'.note')).includes('<b>메모</b>'),'메모의 태그는 글자로만 보임');
+ // 4) 하루 더 → 다음 날 다시
+ p=await mk({port},{now:'2026-12-21T03:00:00Z',rn:1});await p.click('.quick [data-act=ccnew]');await p.fill('#cc-q','2');await p.click('[data-act=ccstep][data-s="2"]');await p.click('[data-act=ccstep][data-s="3"]');await p.click('[data-act=ccdo][data-v=wait]');
+ s=await st(p);ok(s.notes[0].due==='2026-12-22T03:00:00.000Z','하루 뒤 시각 '+s.notes[0].due);const m=await p.evaluate(()=>window.__m.filter(x=>x.type==='checks:sync').pop());ok(m.items.length===1&&m.items[0].at===s.notes[0].due,'앱에 알림 예약 요청');
+ p=await mk(s,{now:'2026-12-22T04:00:00Z'});ok((await txt(p,'.todo')).includes('생각할 시간이 지났어요'),'다음 날 홈 할 일에 나옴');await p.click('.todo [data-act=ccre]');ok((await p.$$('.ccdo')).length===1,'할 일에서 바로 점검 결과로');await p.click('[data-act=ccdo][data-v=skip]');s=await st(p);ok(s.notes.length===1&&s.notes[0].st==='skip','같은 기록이 "안 샀어요"로 바뀜 (중복 없음)');
+ // 5) 원칙 끄기·기준
+ await p.click('[data-act=mseg][data-v=rule]');for(const k of ['max','stop','loss','fomo','run','rsi','prof','debt','earn'])if(k!=='rsi')await p.click(`[data-act=rule][data-k=${k}]`);await p.click('[data-act=rulev][data-k=rsi][data-v="80"]');await p.fill('#rl-cap','10000000');s=await st(p);ok(s.rules.v.rsi===80&&s.rules.cap===1e7&&s.rules.on.max===false,'원칙 저장');
+ await p.click('[data-act=mseg][data-v=hold]');await p.click('main [data-act=ccnew]');await p.fill('#cc-q','1');g=await p.$$eval('#cc-live b',e=>e.map(x=>x.textContent));await p.click('[data-act=ccstep][data-s="2"]');await p.click('[data-act=ccstep][data-s="3"]');ok(await p.$$eval('.sheet .chk',e=>e.length)===1,'켠 원칙만 점검');await p.keyboard.press('Escape');
+ // 6) 적자·은행·실적 임박 판정
+ p=await mk({});const ev=async(c)=>{await p.click('.tabs [data-tab=mine]');await p.click('main [data-act=ccnew]');await p.selectOption('#cc-c',c);await p.fill('#cc-q','1');await p.click('[data-act=ccstep][data-s="2"]');await p.click('[data-act=ccstep][data-s="3"]');const r=await p.$$eval('.sheet .chk',e=>Object.fromEntries(e.map(x=>[x.querySelector('.b').textContent,x.querySelector('.dot').className.replace('dot ','')])));await p.keyboard.press('Escape');return r};
+ let r=await ev('000050');ok(r['적자 회사 피하기']==='no','적자 회사 걸림');r=await ev('000060');ok(r['빚 많은 회사 피하기']==='na'&&r['적자 회사 피하기']==='ok','은행은 부채 안 따짐');r=await ev('LMNM');ok(r['빚 많은 회사 피하기']==='no','부채 210% 걸림');ok(r['한 종목에 몰지 않기']==='na','기록·투자금 없으면 비중은 해당 없음');
+ // 7) 판 기록
+ p=await mk({port});await p.click('.tabs [data-tab=mine]');await p.click('.pfrow[aria-label^="한빛반도체"]');await p.click('[data-act=sellopen]');await p.fill('#sl-q','11');await p.click('[data-act=sellsave]');ok((await txt(p,'#sl-msg')).includes('10주까지'),'가진 것보다 많이 못 팖');await p.fill('#sl-q','4');await p.fill('#sl-p','80000');ok((await txt(p,'#sl-live')).includes('+24,000원 (+8.11%)'),'번 돈 24,000');await p.click('[data-act=sellsave]');s=await st(p);ok(s.port.find(x=>x.c==='000010').q===6&&s.sold[0].pl===24000,'수량 줄고 판 기록 남음');
+ await p.click('.pfrow[aria-label^="Northwind"]');await p.click('[data-act=sellopen]');await p.fill('#sl-p','400');await p.click('[data-act=sellsave]');s=await st(p);const us=Math.round((400*1342.5-390*1320)*3);ok(s.sold[0].pl===us&&!s.port.some(x=>x.c==='NWTK'),`미국 전량 매도 ${s.sold[0].pl}원 (환율 반영 ${us})`);ok((await txt(p,'.fold')).includes('판 기록 2개'),'판 기록 합계');
+ // 8) 위기 연습
+ p=await mk({port});await p.click('.tabs [data-tab=mine]');const cr=async k=>{await p.click(`[data-act=crs][data-v=${k}]`);return p.$$eval('.card',e=>{const c=e.find(x=>x.querySelector('h2')&&x.querySelector('h2').textContent==='위기 연습');return [...c.querySelectorAll('.icgrid b')].map(x=>x.textContent)})};
+ let c=await cr('m20');ok(near(num(c[0]),TOT*.8,2)&&(await txt(p,'main')).includes('+25.0%'),'−20% → '+c[0]);c=await cr('fx');ok(near(num(c[1]),-1660538*.1,2),'환율 −10% → '+c[1]);c=await cr('worst');ok(num(c[1])<0,'최악의 한 달 → '+c[1]);
+ // 9) 돌아보기·성적표
+ p=await mk({port,notes:sd.NOTES,sold:sd.SOLD});await p.click('.tabs [data-tab=mine]');await p.click('[data-act=mseg][data-v=note]');const S1=await p.$$eval('.statr',e=>e.map(x=>x.lastElementChild.textContent));ok(near(num(S1[0]),(154000/171000-1)*100,.06)&&near(num(S1[1]),(78400/74000-1)*100,.06)&&near(num(S1[2]),(412.3/430-1)*100,.06),'성적표 '+S1.join(' / '));
+ ok((await p.$$eval('.note b',e=>e[0].textContent))==='바다조선','생각 중인 것이 맨 위');await p.click('[data-act=revopen][data-id=n1]');await p.click('[data-act=revsave]');ok((await txt(p,'#rv-msg')).includes('골라'),'돌아보기 빈 값 안내');await p.fill('#rv-t','잘 기다렸다');await p.click('[data-act=revok][data-v="1"]');ok(await p.inputValue('#rv-t')==='잘 기다렸다','고르는 동안 글 유지');await p.click('[data-act=revsave]');s=await st(p);ok(s.notes.find(x=>x.id==='n1').rev.ok===true,'돌아보기 저장');
+ // 10) 백업 합치기에 일지·판 기록 포함
+ const code='JGB1:'+Buffer.from(JSON.stringify({app:'jusik-gilljabi',v:1,at:'2026-12-01',data:{notes:sd.NOTES,sold:sd.SOLD}})).toString('base64');p=await mk({port,notes:[{...sd.NOTES[0],id:'mine1'}]});await p.click('.tabs [data-tab=more]');await p.click('main [data-act=backup]');const ta=await p.$('#bk-code');if(!await ta.isVisible())await p.evaluate(()=>{let e=document.querySelector('#bk-code');while(e){if(e.tagName==='DETAILS')e.open=true;e.hidden=false;e=e.parentElement}});await p.fill('#bk-code',code);await p.click('[data-act=bkpaste]');await Promise.all([p.waitForEvent('load'),p.click('[data-act=bkapply][data-m=merge]')]);s=await st(p);ok(s.notes.length===5&&s.sold.length===1,'백업 합치기: 일지 5·판 기록 1');
+ // 11) 망가진 저장값
+ p=await mk({port,notes:[{id:1},{id:'x',c:'없음',at:'x'},{...sd.NOTES[0],why:['zzz'],bad:['zzz'],stop:'abc'}],sold:[{id:'s'}],rules:{on:'x',v:{max:999},cap:-5}});await p.click('.tabs [data-tab=mine]');await p.click('[data-act=mseg][data-v=note]');ok(await p.$$eval('.note',e=>e.length)===1,'망가진 일지는 거름');await p.click('[data-act=mseg][data-v=rule]');ok(await p.$eval('[data-act=rulev][data-k=max][aria-pressed=true]',e=>e.dataset.v)==='30','망가진 원칙은 기본값');
+ // 12) 체질: 점수 범위
+ for(const x of ['000010','000050','000060','LMNM']){await p.click('[data-act=search] >> nth=0');await p.fill('#sq',x);await p.click('#sres .srow');const B=await p.$$eval('.bodyl b',e=>e.map(y=>+y.textContent));ok(B.length===5&&B.every(y=>y>=0&&y<=5),`체질 ${x} ${B.join(' ')}`)}
+ ok(!errs.length,'화면 오류 없음 '+errs.join('|'));console.log(bad,'BAD');await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('BAD',e.message.split('\n').slice(0,4).join(' '));process.exit(1)});

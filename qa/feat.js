@@ -27,7 +27,7 @@ await p.fill('#sq','');await p.type('#sq','바다');await p.click('#sres .srow')
 await p.click('.tabs [data-tab=home]');await p.click('.hero [data-act=search]');ok((await p.textContent('#sres')).includes('최근 본 종목')&&(await p.textContent('#sres .machips')).includes('바다조선'),'recent');
 await p.click('[data-act=close]');
 // 3) 장부
-await p.click('.pfcard');ok((await p.textContent('#sheet')).includes('아직 기록이 없어요'),'empty port');
+await p.click('.pfcard');ok((await p.textContent('main')).includes('아직 기록이 없어요'),'empty port');
 const add=async(c,q,pr,fx)=>{await p.click('[data-act=pfnew]');await p.selectOption('#pf-c',c);await p.fill('#pf-q',q);await p.fill('#pf-p',pr);if(fx)await p.fill('#pf-fx',fx);await p.click('[data-act=pfsave]')};
 await p.click('[data-act=pfnew]');await p.fill('#pf-q','0');await p.click('[data-act=pfsave]');ok((await p.textContent('#pf-msg')).includes('1주 이상'),'validation');await p.click('[data-act=pfcancel]');
 await add('000010','10','74000');await add('000020','20','47000');await add('NWTK','3','390','1320');
@@ -36,12 +36,11 @@ await add('000010','10','82800');ok((await p.textContent('.pflist')).includes('2
 await p.click('.pfrow >> nth=1');await p.click('[data-act=pfavg]');ok((await p.textContent('#sheet-t'))==='투자 계산기'&&(await p.inputValue('#ic-q1'))==='20','port → avg calc prefill');
 await p.click('[data-act=close]');await p.reload();await p.waitForTimeout(150);
 ok((await p.textContent('.pfcard')).replace(/\s+/g,' ').includes('3종목'),'persist + home card');
-p.on('dialog',d=>d.accept());await p.click('.pfcard');await p.click('.pfrow >> nth=1');await p.click('[data-act=pfdel]');ok(await p.locator('.pfrow').count()===2,'delete');
-await p.click('[data-act=close]');
+p.on('dialog',d=>d.accept());await p.click('.pfcard');await p.click('.pfrow >> nth=1');await p.click('[data-act=pfdel]');ok(await p.locator('.pfrow').count()===2,'delete');await p.click('.tabs [data-tab=home]');
 // 종목 화면에서 기록
-await p.click('.hero [data-act=search]');await p.type('#sq','청솔');await p.click('#sres .srow');await p.click('[data-act=pfadd]');ok((await p.inputValue('#pf-p'))==='112,000','add from stock page prefill price');await p.click('[data-act=pfcancel]');await p.click('[data-act=close]');
+await p.click('.hero [data-act=search]');await p.type('#sq','청솔');await p.click('#sres .srow');await p.click('[data-act=pfadd]');ok((await p.inputValue('#pf-p'))==='112,000','add from stock page prefill price');await p.click('[data-act=pfcancel]');
 // 4) 계산기
-await p.click('.tabs [data-tab=home]');await p.click('.hero [data-act=calcmenu]');ok(await p.locator('.cm').count()===4,'calc menu 4');
+await p.click('.tabs [data-tab=home]');await p.click('.quick [data-act=calcmenu]');ok(await p.locator('.cm').count()===4,'calc menu 4');
 await p.click('.cm[data-act=icavg]');await p.fill('#ic-q1','');await p.type('#ic-q1','10');await p.fill('#ic-p1','');await p.type('#ic-p1','80000');await p.fill('#ic-q2','');await p.type('#ic-q2','5');await p.fill('#ic-p2','');await p.type('#ic-p2','70000');await p.fill('#ic-now','');await p.type('#ic-now','70000');
 let res=(await p.textContent('#ic-res')).replace(/\s+/g,' ');ok(res.includes('76,667원')&&res.includes('4.17% 낮아져요')&&res.includes('본전까지 필요한 상승+9.52%'),'avg '+res.slice(0,120));
 await p.click('[data-act=icmode][data-v=ret]');await p.fill('#ic-rb','70,000');await p.type('#ic-rb','');await p.fill('#ic-rq','');await p.type('#ic-rq','10');await p.fill('#ic-rs','');await p.type('#ic-rs','77000');

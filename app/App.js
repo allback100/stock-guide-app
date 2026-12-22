@@ -67,6 +67,19 @@ function syncReminders(items) {
   return syncScheduled('rem-', want);
 }
 
+/* 사기 전 점검에서 '하루 더 생각하기'를 고르면, 정한 시각에 다시 물어봐요 (앱을 꺼도 와요) */
+function syncChecks(items) {
+  const now = Date.now();
+  const want = (Array.isArray(items) ? items : [])
+    .filter((it) => it && typeof it.id === 'string' && Date.parse(it.at) > now + 5000)
+    .map((it) => ({
+      identifier: `chk-${it.id}-${Date.parse(it.at)}`,
+      content: { title: String(it.title || '아직도 사고 싶나요?'), body: String(it.body || '') },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: Date.parse(it.at), channelId: CHANNEL },
+    }));
+  return syncScheduled('chk-', want);
+}
+
 function syncBrief(m) {
   const want = [];
   const hm = (t) => String(t || '').split(':').map(Number);
@@ -154,6 +167,7 @@ export default function App() {
         nowNotify(String(m.title || '주식 길잡이'), String(m.body || '')).catch(() => {});
         break;
       case 'reminders:sync': syncReminders(m.items).catch(() => {}); break;
+      case 'checks:sync': syncChecks(m.items).catch(() => {}); break;
       case 'brief:sync': syncBrief(m).catch(() => {}); break;
       case 'back:exit': BackHandler.exitApp(); break;
       case 'backup:share': // 내 기록 옮기기: 카카오톡·메모·드라이브 등으로 공유

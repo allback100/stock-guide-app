@@ -6,7 +6,7 @@ require('fs').mkdirSync(SH,{recursive:true});
  const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
  const errs=[];p.on('pageerror',e=>errs.push('pageerror: '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
  const step=async(name,fn)=>{try{await fn();console.log('OK  ',name)}catch(e){console.log('FAIL',name,e.message.split('\n')[0])}};
- await p.goto(URL);await p.waitForTimeout(300);
+ await p.goto(URL);await p.evaluate(()=>localStorage.setItem('jusik-gilljabi-v1',JSON.stringify({sim:true})));await p.reload();await p.waitForTimeout(300);
  await step('home render',async()=>{await p.getByRole('heading',{name:'오늘의 증시'}).waitFor()});
  await p.screenshot({path:SH+'1home.png'});
  await step('term popup from home',async()=>{await p.click('[data-act=bk][data-k=pm]');await p.locator('.brow').first().click();await p.getByRole('dialog').waitFor();await p.locator('.sheet .term').first().click();await p.getByRole('dialog').waitFor();await p.screenshot({path:SH+'2term.png'});await p.keyboard.press('Escape');});
@@ -25,14 +25,16 @@ require('fs').mkdirSync(SH,{recursive:true});
  await step('US stock na',async()=>{await p.evaluate(()=>{});await p.locator('[data-act=fv][data-v=results]').click();await p.locator('.item[data-act=stock]',{hasText:'Harbor'}).count()});
  await step('market tab + inst detail',async()=>{await p.locator('.tabs [data-act=tab][data-tab=market]').click();await p.locator('.preset',{hasText:'환율이 오르면?'}).click();await p.getByRole('heading',{name:'원/달러'}).waitFor();await p.screenshot({path:SH+'8inst.png',fullPage:true});await p.getByRole('button',{name:'▼ 내리면'}).click();});
  await step('inst picker add jpy',async()=>{await p.locator('[data-act=instback]').click();await p.getByRole('button',{name:/지표 추가/}).click();await p.locator('[data-act=toggleinst][data-id=jpy]').click();await p.getByRole('button',{name:'완료'}).click();await p.locator('.item',{hasText:'엔/원'}).waitFor()});
- await step('alert create + fire',async()=>{await p.locator('.tabs [data-act=tab][data-tab=alert]').click();await p.getByRole('button',{name:/새 알림 만들기/}).click();await p.selectOption('#al-t','usd');await p.fill('#al-v','1');console.log('    msg-bad:',await p.locator('#al-msg').textContent());
+ await step('alert create + fire',async()=>{await p.click('.tabs [data-tab=more]');await p.click('main [data-act=tab][data-tab=alert]');await p.getByRole('button',{name:/새 알림 만들기/}).click();await p.selectOption('#al-t','usd');await p.fill('#al-v','1');console.log('    msg-bad:',await p.locator('#al-msg').textContent());
    await p.locator('[data-act=al-q][data-p="1"]').click();await p.getByRole('button',{name:'알림 만들기',exact:true}).click();
    // force fire by lowering threshold in state via UI: create down alert just under current then wait sim ticks
    await p.getByRole('button',{name:/새 알림 만들기/}).click();await p.selectOption('#al-t','kospi');await p.getByRole('button',{name:'▼ 이하가 되면'}).click();const cur=await p.evaluate(()=>0);
    const v=await p.locator('#al-cur').textContent();const n=parseFloat(v.replace(/[^0-9.]/g,''));await p.fill('#al-v',(n-0.01).toFixed(2));await p.getByRole('button',{name:'알림 만들기',exact:true}).click();
+   /* 시세는 무작위라 한쪽으로만 가면 오래 안 울려요. 위쪽 알림도 함께 걸어서 바로 울리게 해요 */
+   await p.getByRole('button',{name:/새 알림 만들기/}).click();await p.selectOption('#al-t','kospi');const n2=parseFloat((await p.locator('#al-cur').textContent()).replace(/[^0-9.]/g,''));await p.fill('#al-v',(n2+0.01).toFixed(2));await p.getByRole('button',{name:'알림 만들기',exact:true}).click();
    await p.locator('#push:not([hidden])').waitFor({timeout:60000});console.log('    push:',(await p.locator('#push').textContent()).trim())});
  await p.screenshot({path:SH+'9alert.png',fullPage:true});
- await step('words search + chart term',async()=>{await p.locator('.tabs [data-act=tab][data-tab=words]').click();await p.fill('#gq','골든');console.log('    words:',await p.locator('#wlist .item').count());await p.locator('#wlist .item').first().click();await p.getByRole('dialog').waitFor();await p.screenshot({path:SH+'10wordsheet.png'});await p.getByRole('button',{name:'닫기'}).click()});
+ await step('words search + chart term',async()=>{await p.click('.tabs [data-tab=more]');await p.click('main [data-act=tab][data-tab=words]');await p.fill('#gq','골든');console.log('    words:',await p.locator('#wlist .item').count());await p.locator('#wlist .item').first().click();await p.getByRole('dialog').waitFor();await p.screenshot({path:SH+'10wordsheet.png'});await p.getByRole('button',{name:'닫기'}).click()});
  await step('words cat chart',async()=>{await p.fill('#gq','');await p.getByRole('button',{name:'차트',exact:true}).click();console.log('    chart terms:',await p.locator('#wlist .item').count())});
  await p.screenshot({path:SH+'11words.png',fullPage:true});
  await step('reload persists',async()=>{await p.reload();const s=await p.evaluate(()=>localStorage.getItem('jusik-gilljabi-v1'));const o=JSON.parse(s);console.log('    saved conds',o.conds.length,'alerts',o.alerts.length,'my',o.my.join(','))});

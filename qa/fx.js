@@ -7,7 +7,7 @@ await ctx.addInitScript(([t,p])=>localStorage.setItem('jusik-gilljabi-v1',JSON.s
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.goto(URLX);await p.waitForTimeout(200);
 if(w===390){
- await p.click('.hero [data-act=calcmenu]');await p.click('.cm[data-act=fxopen]');ok((await p.textContent('#sheet-t'))==='환율 계산기','opens from home');
+ await p.click('.quick [data-act=calcmenu]');await p.click('.cm[data-act=fxopen]');ok((await p.textContent('#sheet-t'))==='환율 계산기','opens from home');
  ok((await p.inputValue('#fx-amt'))==='100','default 100');
  ok((await p.textContent('#fx-out'))==='134,250','100 USD = 134,250 '+(await p.textContent('#fx-out')));
  ok((await p.textContent('#fx-read-to'))==='13만 4,250원','korean reading '+(await p.textContent('#fx-read-to')));
@@ -23,7 +23,7 @@ if(w===390){
  await p.click('[data-act=fxpick][data-w=to]');ok(await p.locator('.fxopt').count()===6,'picker 6');
  await p.click('.fxopt[data-c=JPY]');ok((await p.textContent('[data-act=fxpick][data-w=to] b')).startsWith('JPY'),'pick JPY');
  ok((await p.textContent('#fx-out'))==='110,461','1,000,000 KRW = 110,461 JPY '+(await p.textContent('#fx-out')));
- const saved=await p.evaluate(()=>localStorage.getItem('jusik-gilljabi-v1'));const p2=await b.newPage();await p2.goto(URLX);await p2.evaluate(v=>localStorage.setItem('jusik-gilljabi-v1',v),saved);await p2.reload();await p2.click('.hero [data-act=calcmenu]');await p2.click('.cm[data-act=fxopen]');ok((await p2.inputValue('#fx-amt'))==='1,000,000'&&(await p2.textContent('[data-act=fxpick][data-w=to] b')).startsWith('JPY'),'persisted after reload');await p2.close();
+ const saved=await p.evaluate(()=>localStorage.getItem('jusik-gilljabi-v1'));const p2=await b.newPage();await p2.goto(URLX);await p2.evaluate(v=>localStorage.setItem('jusik-gilljabi-v1',v),saved);await p2.reload();await p2.click('.quick [data-act=calcmenu]');await p2.click('.cm[data-act=fxopen]');ok((await p2.inputValue('#fx-amt'))==='1,000,000'&&(await p2.textContent('[data-act=fxpick][data-w=to] b')).startsWith('JPY'),'persisted after reload');await p2.close();
  // 여러 통화
  await p.click('[data-act=fxmode][data-v=multi]');await p.click('[data-act=fxclr][data-w=kamt]');
  await p.click('[data-act=fxqk][data-v="1000000"]');ok((await p.inputValue('#fx-kamt'))==='1,000,000','multi 100만');
