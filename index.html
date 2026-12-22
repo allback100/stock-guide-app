@@ -1964,9 +1964,9 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(/^cc-(q|p|stop|tgt)$/.test(t.id)){const k=t.id.slice(3);S.cc[k]=liveFmt(t,k==='q'?0:STOCK[S.cc.c].m==='us'?2:0);$('#cc-live').innerHTML=ccLive()}
   else if(t.id==='cc-cap'||t.id==='rl-cap'){S.rules.cap=Math.min(Math.round(fxNum(liveFmt(t,0))),9e12);save();if(t.id==='cc-cap')$('#cc-live').innerHTML=ccLive()}
   else if(t.id==='wy-j'){wyStop();S.wy.j=+t.value;wyLater()}
-  else if(t.id==='wm-n'){S.mw.n=t.value;$('#wm-lk').innerHTML=wmLinks(t.value);$('#wm-nl').innerHTML=wmNum(t.value);clearTimeout(S._fxT);S._fxT=setTimeout(save,400)}
-  else if(t.id==='wm-nt')S.mw.nt=t.value;
-  else if(/^wm-(p0|p|o|h|l|ix|sx)$/.test(t.id)){const k=t.id.slice(3);S.mw[k]=liveFmt(t,k==='ix'||k==='sx'||S.mw.m==='us'?2:0);$('#wm-r').innerHTML=wmPr();$('#wm-msg').textContent=''}
+  else if(t.id==='wm-n'){S.mw.n=t.value;$('#wm-lk').innerHTML=wmLinks(t.value);$('#wm-nl').innerHTML=wmNum(t.value);wmSv()}
+  else if(t.id==='wm-nt'){S.mw.nt=t.value;wmSv()}
+  else if(/^wm-(p0|p|o|h|l|ix|sx)$/.test(t.id)){const k=t.id.slice(3);S.mw[k]=liveFmt(t,k==='ix'||k==='sx'||S.mw.m==='us'?2:0);$('#wm-r').innerHTML=wmPr();$('#wm-msg').textContent='';wmSv()}
   else if(t.id==='cc-memo')S.cc.memo=t.value;
   else if(t.id==='rv-t')S.rev.txt=t.value;
   else if(t.id==='sl-q'||t.id==='sl-p'){S.sell[t.id.slice(3)]=liveFmt(t,t.id==='sl-q'?0:2);$('#sl-live').innerHTML=sellLive()}});
@@ -2806,7 +2806,7 @@ function wyList(){
   const mk=isLive('kospi')?'':[['pm-idx','코스피',BASE_I.kospi.ch],['am-us','미국 S&P 500',.8]].map(([id,n,ch])=>`<button type="button" class="wrow" data-act="brief" data-id="${id}"><span class="wn"><b>${esc(n)}</b><span class="small muted">${BRI[id].why().replace(/<[^>]*>/g,'').split('요. ')[0].replace(/요\.?$/,'')}요.</span></span><span class="num wv"><b class="${sign(ch)}">${chTxt(ch)}</b><span class="small muted">브리핑 보기</span></span></button>`).join('');
   const rest=STOCKS.filter(s=>!mine.includes(s.c)).map(s=>[s.c,Math.abs(G(s.c).E.own)/G(s.c).X.avg]).sort((a,b)=>b[1]-a[1]).slice(0,mine.length?5:10).map(x=>x[0]),re=!$('#sheet').hidden,lf=re?lastFocus:document.activeElement;
   openSheet('오늘 흐름 분석',`<p class="muted" style="margin-top:0">오늘 왜 오르고, 내리고, 횡보하는지 근거를 따져 봐요.</p>
-   <button type="button" class="sigbar wyreal" data-act="whyman"><span class="sigic" aria-hidden="true">${ic('edit',18)}</span><span class="sigt"><b>실제 종목 분석하기</b><span class="small muted">어제 종가와 지금 가격만 넣으면 돼요</span></span><span class="why">넣기${ic('chev',16)}</span></button>
+   <button type="button" class="sigbar wyreal" data-act="whyman"><span class="sigic" aria-hidden="true">${ic('edit',18)}</span><span class="sigt"><b>실제 종목 분석하기</b><span class="small muted">어제 종가와 지금 가격만 넣으면 돼요</span></span><span class="why">넣기${ic('chev',16)}</span></button>${wmChips('최근에 넣은 실제 종목')}
    ${mk?`<h3 class="sh">시장 전체</h3><div class="wlist">${mk}</div>`:''}
    ${mine.length?`<h3 class="sh">내 종목 · 관심 종목</h3><div class="wlist">${mine.map(row).join('')}</div>`:''}
    <h3 class="sh">${mine.length?'그 밖에 ':''}오늘 평소보다 크게 움직인 종목</h3><div class="wlist">${rest.map(row).join('')}</div>
@@ -2831,14 +2831,18 @@ const wmA=(u,l)=>`<a class="btn sm ghost" href="${esc(u)}" target="_blank" rel="
 const wmNum=n=>n.trim()?wmA('https://search.naver.com/search.naver?query='+encodeURIComponent(n.trim()+' 주가'),'네이버에서 숫자 보기'):'';
 const wmLinks=n=>n.trim()?wmA(nvUrl(n.trim()+' 주가'),'뉴스 찾아보기')+wmA(nvUrl(n.trim()+' 공시'),'공시 찾아보기'):'<span class="small muted">종목 이름을 적으면 뉴스를 바로 찾아볼 수 있어요.</span>';
 const wmF=us=>v=>us?'$'+nf(v,2):nf(Math.round(v))+'원';
+/* 적던 숫자는 바로 저장해요 (뉴스 보러 나갔다 와도 남아 있게) */
+const wmSv=()=>{clearTimeout(S._fxT);S._fxT=setTimeout(save,300)};
 const wmPr=()=>{const w=S.mw,a=fxNum(w.p0),b=fxNum(w.p),r=(b/a-1)*100,L=wmLog(),z=L[L.length-1];return (a>0&&b>0?`<span class="b num ${sign(rd2(r))}">${chTxt(rd2(r))}</span> <span class="small muted">${wmSt(w.m==='us').td?'어제':'전날'}보다</span>`:'<span class="small muted">두 가격을 적으면 등락률을 계산해요.</span>')+(z?` <span class="small muted" style="white-space:nowrap">· ${z[0]}에는 <span class="num">${wmF(w.m==='us')(z[1])}</span></span>`:'')};
+/* 최근에 넣은 종목 단추. 오늘 넣은 기록이 있으면 마지막 등락률도 보여 줘요 */
+const wmChips=(l,end='')=>S.mwr.length?`<div class="chips" style="margin-top:8px" role="group" aria-label="${l}">${S.mwr.map((x,i)=>{const z=x.log&&x.d===wmDay(x.m==='us')?rd2((x.log[x.log.length-1][1]/x.p0-1)*100):null;return `<button type="button" class="chip" data-act="wmrec" data-i="${i}">${esc(x.n)}${z==null?'':` <span class="num ${sign(z)}">${chTxt(z)}</span>`}</button>`}).join('')}${end}</div>`:'';
 function wyForm(sel){
   const w=S.mw,us=w.m==='us',u=us?'$':'원',st=wmSt(us),shut=!st.on,keep=!$('#sheet').hidden&&$('#sheet-t')&&$('#sheet-t').textContent==='실제 종목 분석'?$('#sheet .sheet').scrollTop:0,re=!$('#sheet').hidden,lf=re?lastFocus:document.activeElement,has=w.nw==='1'||w.nw==='-1';
   const ch=(k,ls)=>`<div class="ccwhy" role="group" aria-label="${{now:'최근 30분 흐름',nw:'소식',nq:'소식과 움직임의 순서',vol:'거래량',fl:'외국인·기관'}[k]}">${WMO[k].map(([v,l],i)=>`<button type="button" class="chip" data-act="wmset" data-k="${k}" data-v="${v}" aria-pressed="${w[k]===v}">${ls?ls[i]:l}</button>`).join('')}</div>`;
   const pr=(k,l,ph)=>`<div><label for="wm-${k}">${l}</label><span class="icin"><input id="wm-${k}" class="num" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${esc(w[k])}"><span class="icu">${u}</span></span></div>`;
   const pc=(k,l)=>`<label for="wm-${k}">${l}</label><div class="wmpc"><div class="seg" role="group" aria-label="${l} 방향">${[[1,'▲ 오름'],[-1,'▼ 내림']].map(([v,t])=>`<button type="button" data-act="wmset" data-k="${k}s" data-v="${v}" aria-pressed="${w[k+'s']===v}">${t}</button>`).join('')}</div><span class="icin"><input id="wm-${k}" class="num" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(w[k])}"><span class="icu">%</span></span></div>`;
   openSheet('실제 종목 분석',`<p class="muted" style="margin-top:0">증권사 앱에 보이는 숫자를 그대로 적어 주세요. 가격 2개만 넣어도 돼요.</p>
-   ${S.mwr.length?`<div class="chips" role="group" aria-label="최근에 넣은 종목">${S.mwr.map((x,i)=>`<button type="button" class="chip" data-act="wmrec" data-i="${i}">${esc(x.n)}</button>`).join('')}<button type="button" class="chip" data-act="wmrdel">기록 지우기</button></div>`:''}
+   ${wmChips('최근에 넣은 종목','<button type="button" class="chip" data-act="wmrdel">기록 지우기</button>')}
    <label for="wm-n" style="margin-top:8px">종목 이름</label><input id="wm-n" maxlength="20" autocomplete="off" placeholder="예: 삼성전자" value="${esc(w.n)}"><div id="wm-nl" class="row wrap" style="gap:6px;margin-top:8px">${wmNum(w.n)}</div>
    <div class="seg" style="margin-top:8px" role="group" aria-label="시장">${WMK.map(([k,l])=>`<button type="button" data-act="wmset" data-k="m" data-v="${k}" aria-pressed="${w.m===k}">${l}</button>`).join('')}</div>
    <div class="wm2">${pr('p0',st.td?'어제 종가':'전날 종가',st.td?'어제 마지막':'그 전날')}${pr('p',st.on?'지금 가격':st.td?'오늘 종가':'마지막 종가',st.on?'지금':st.td?'오늘 마지막':'마지막 장')}</div><p id="wm-r" style="margin:8px 0 0" aria-live="polite">${wmPr()}</p>
