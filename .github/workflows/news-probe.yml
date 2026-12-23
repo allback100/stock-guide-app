@@ -1,18 +1,17 @@
-name: 뉴스 요약 채점
+name: 뉴스 요약 실제 연결 확인
 on:
   push:
     branches: [claude/news-probe]
 permissions:
   contents: read
-  actions: read
 jobs:
-  eval:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - uses: actions/download-artifact@v4
-        with: { name: probe, path: out, run-id: 51334970441, github-token: '${{ github.token }}' }
-      - run: node probe/eval.cjs
+      - run: |
+          (cd /tmp && npm i --silent playwright@1.56.1 && npx playwright install --with-deps chromium-headless-shell > /dev/null 2>&1)
+          NODE_PATH=/tmp/node_modules node probe/live.cjs
