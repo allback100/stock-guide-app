@@ -505,6 +505,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min
 .nwf{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;margin-top:8px}
 .nwst{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:var(--lg);padding:11px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.nwst b{display:block;line-height:1.4}
 .nwbusy svg{animation:nwspin 1s linear infinite}@keyframes nwspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.nwbusy svg{animation:none}}
+@media (max-width:639px){.hero [data-nw]:last-child:nth-child(odd){grid-column:1/-1}}
 /* 뉴스 요약 끝 */
 .wycard{margin-top:12px}.wycard b{word-break:keep-all}.wycard .why,.wyreal .why{align-self:center}
 .wyreal{background:var(--accbg);margin-top:4px}.wyreal .sigic{background:var(--card)}
@@ -2366,7 +2367,7 @@ const nwOld=r=>nowReal().getTime()-r.at>36e5;
 function nwCard(){const r=NEWS.r;if(!r)return `<section class="card nwc" id="nwcard" aria-label="지금 증시 요약"><div class="nwt"><h2>지금 증시 요약</h2>${nwBtn()}</div><p class="small muted" style="margin:6px 0 0" role="status">${NEWS.err&&!NEWS.busy?'새 뉴스를 받지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.':'최신 뉴스를 읽고 있어요…'}</p></section>`;
   const L=nwLines(r).filter(x=>x.i!=='fx'||!nwHero()),h=L[0],st=r.st[0];return `<section class="card nwc" id="nwcard" aria-label="지금 증시 요약"><div class="nwt"><h2>지금 증시 요약</h2><span class="tag">진짜 뉴스</span></div>
    ${h?`<p class="nwhd">${esc(h.h)}</p>${h.s.map(x=>`<p class="small muted" style="margin:0">${esc(x)}</p>`).join('')}`:''}
-   <div style="margin-top:10px">${L.slice(1).map(x=>`<div class="nwr">${nwIco(x.i)}<span><b>${esc(x.h)}</b>${x.s.map(y=>`<span class="small muted" style="display:block">${esc(y)}</span>`).join('')}</span></div>`).join('')}${st?`<div class="nwr">${nwIco('st')}<span><b>${esc(st.t)}</b><span class="small muted">가장 많이 다룬 소식 · ${nwOutl(st)}</span></span></div>`:''}</div>
+   <div style="margin-top:10px">${L.slice(1).map(x=>`<div class="nwr">${nwIco(x.i)}<span><b>${esc(x.h)}</b>${x.s.map(y=>`<span class="small muted" style="display:block">${esc(y)}</span>`).join('')}</span></div>`).join('')}${st?`<div class="nwr">${nwIco('st')}<span><b>${esc(st.t)}</b><span class="small muted">${st.o>1?'가장 많이 다룬 소식':'새 소식'} · ${nwOutl(st)}</span></span></div>`:''}</div>
    <div class="nwf"><span class="small muted" role="status">${NEWS.busy?'새 뉴스를 받고 있어요…':NEWS.err?`새로 받지 못해서 ${nwDn(nwDay(r.at))} ${nwHm(r.at)} 것을 보여 줘요`:`${nwOld(r)?nwDn(nwDay(r.at))+' ':''}${nwHm(r.at)} · 기사 ${nf(r.n)}개를 읽었어요`}</span><span class="row" style="gap:6px">${nwBtn()}<button type="button" class="btn sm" data-act="news">자세히</button></span></div></section>`}
 function nwBody(){const r=NEWS.r;if(!r)return `<p class="muted" role="status">${NEWS.busy?'최신 뉴스를 읽고 있어요…':'아직 받은 뉴스가 없어요.'}</p>${nwBtn()}`;const T=Object.fromEntries(NWT.map(x=>[x[0],x]));
   return `<div class="nwf" style="margin:0 0 6px"><span class="small muted" role="status">${nwDate()} · 언론사 ${r.out}곳, 기사 ${nf(r.n)}개</span>${nwBtn()}</div>
@@ -3623,7 +3624,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden
 function placeTip(t,px,hw,w){t.style.left=(px>w/2?Math.min(hw+2,w-hw):Math.max(w-hw-2,hw))+'px'}
 let chartActive=false;
 function chartMove(e){
-  const c=e.target.closest&&e.target.closest('.chart');if(!c)return;
+  const c=e.target.closest&&e.target.closest('.chart');if(!c||c.querySelector('.cmc'))return;/* 비교 그래프는 훑어보기가 없어요 */
   if(PZ||NAV)return;
   if(c.dataset.wy){chartActive=true;wyTip(c,e);return}
   if(c.dataset.dd){chartActive=true;dayTip(c,e);return}
