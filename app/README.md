@@ -1,5 +1,7 @@
 # 주식 길잡이 앱 (Expo)
 
+**폰에 설치하기: https://allback100.github.io/stock-guide-app/install.html** — 폰에서 열어 "앱 받기"를 누르거나, 컴퓨터에서 열어 QR을 찍어요. 늘 가장 최근에 만든 APK를 받아요.
+
 `../index.html` 화면을 WebView로 감싼 안드로이드 앱이에요. 화면은 앱 안에 들어 있어서 인터넷이 없어도 열려요(글꼴만 인터넷에서 받아요).
 
 ## 진행 방식 (냉장고 털기 앱과 같아요)
@@ -14,7 +16,7 @@
 ## 컴퓨터 없이 APK 만들기 (GitHub Actions)
 
 1. GitHub 저장소 → **Actions** 탭 → 왼쪽 **APK 만들기** → **Run workflow** → 초록 **Run workflow** 버튼
-2. 15~25분 뒤 초록 체크가 뜨면, 저장소 첫 화면 오른쪽 **Releases**의 맨 위 항목에서 `jusik-gilljabi.apk`를 폰으로 내려받아 설치해요.
+2. 8~15분 뒤 체크 표시가 뜨면, 폰에서 [설치 주소](https://allback100.github.io/stock-guide-app/install.html)를 열어 **앱 받기**를 눌러요.
 3. 실패(빨간 X)하면 해당 실행을 눌러 오류 메시지를 알려 주세요.
 
 Expo 계정이나 비밀번호가 필요 없어요. 빌드할 때 최신 `index.html`이 앱 안(내장 화면)에도 들어가요.

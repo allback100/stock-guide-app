@@ -38,7 +38,9 @@ WebView에는 `textZoom={100}` 을 넣어 주세요. 글자 크기는 화면 안
 
 ## 안드로이드 앱 (Expo)
 
-`app/` 폴더에 있어요. 폰에 설치하는 방법(APK 빌드)은 `app/README.md`에 적어 두었어요. 앱 아이콘·시작 화면·알림 아이콘은 `node app/scripts/make-icons.js`로 다시 만들어요. `index.html`을 고친 뒤에는 `app`에서 `npm run build:apk`를 실행하면 고친 화면이 앱에 들어가요.
+**폰에 설치하기: https://allback100.github.io/stock-guide-app/install.html** (`install.html`, 늘 가장 최근 APK를 받아요)
+
+`app/` 폴더에 있어요. APK를 만드는 방법은 `app/README.md`에 적어 두었어요. 앱 아이콘·시작 화면·알림 아이콘은 `node app/scripts/make-icons.js`로 다시 만들어요. `index.html`을 고친 뒤에는 `app`에서 `npm run build:apk`를 실행하면 고친 화면이 앱에 들어가요.
 
 ## 시안 이미지
 
