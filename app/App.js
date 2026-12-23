@@ -22,6 +22,28 @@ Notifications.setNotificationHandler({
   }),
 });
 
+// 뉴스 요약: 화면(웹)에서는 다른 사이트의 글을 직접 받을 수 없어서, 앱이 대신 받아 화면에 넘겨줘요.
+// 정해 둔 곳만, 읽기만 해요. 로그인 정보는 보내지 않아요.
+const NET_HOSTS = ['www.yna.co.kr', 'news.einfomax.co.kr', 'www.mk.co.kr', 'www.newsis.com', 'www.fnnews.com', 'www.asiae.co.kr',
+  'biz.chosun.com', 'news.sbs.co.kr', 'www.hankyung.com', 'news.google.com', 'fred.stlouisfed.org'];
+const NET_MAX = 900000;
+async function netGet(url) {
+  const host = /^https:\/\/([a-z0-9.-]+)\/[^\s\\]*$/i.exec(String(url || ''));
+  if (!host || !NET_HOSTS.includes(host[1].toLowerCase())) return { status: 0, body: '' };
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), 12000);
+  try {
+    const r = await fetch(url, { signal: c.signal, credentials: 'omit', headers: { Accept: 'application/rss+xml, text/xml, text/csv, */*', 'Cache-Control': 'no-cache' } });
+    // 본문 요약은 쓰지 않으니 빼고 넘겨요 (제목·주소·시각만)
+    const body = (await r.text()).replace(/<(description|content:encoded)(?:\s[^>]*)?>[\s\S]*?<\/\1>/g, '');
+    return { status: r.status, body: body.slice(0, NET_MAX) };
+  } catch {
+    return { status: 0, body: '' };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 let permAsked = null;
 async function canNotify() {
   if (Platform.OS === 'android') {
@@ -136,12 +158,12 @@ export default function App() {
   }, [local, goLocal]);
   const onEnd = useCallback(() => clearTimeout(timer.current), []);
 
-  const sendFontScale = useCallback(() => {
-    const value = PixelRatio.getFontScale();
-    web.current?.injectJavaScript(
-      `window.dispatchEvent(new MessageEvent('message',{data:${JSON.stringify(JSON.stringify({ type: 'os:fontScale', value }))}}));true;`
-    );
+  const send = useCallback((o) => {
+    // U+2028·2029는 자바스크립트 글 안에서 줄바꿈으로 읽혀서 바꿔 넣어요
+    const js = JSON.stringify(JSON.stringify(o)).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    web.current?.injectJavaScript(`window.dispatchEvent(new MessageEvent('message',{data:${js}}));true;`);
   }, []);
+  const sendFontScale = useCallback(() => send({ type: 'os:fontScale', value: PixelRatio.getFontScale() }), [send]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => s === 'active' && sendFontScale());
@@ -157,7 +179,10 @@ export default function App() {
     try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (!m || typeof m.type !== 'string') return;
     switch (m.type) {
-      case 'ready': sendFontScale(); break;
+      case 'ready': sendFontScale(); send({ type: 'app:net' }); break;
+      case 'net:get': // 뉴스 요약
+        if (typeof m.id === 'string') netGet(m.url).then((r) => send({ type: 'net:res', id: m.id, ...r }));
+        break;
       case 'ui:sync':
         if (typeof m.bar === 'string') setBar(m.bar);
         setBottom(typeof m.bottom === 'string' ? m.bottom : m.mode === 'dark' ? '#191626' : '#ffffff'); // 아래 막대 색도 화면색을 따라가요
@@ -175,7 +200,7 @@ export default function App() {
         break;
       default: break; // alerts:sync, condalerts:sync, watch:sync 는 서버를 붙일 때 써요.
     }
-  }, [sendFontScale]);
+  }, [send, sendFontScale]);
 
   // 앱 밖 주소(공시 원문 등)는 휴대폰 브라우저로 열어요.
   const onNav = useCallback((req) => {
