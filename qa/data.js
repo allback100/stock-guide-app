@@ -8,4 +8,4 @@ const {chromium}=require('playwright');const fs=require('fs');
   const wk=EV.filter(e=>e.cat!=='휴장'&&e.id!=='us-ces-2027').filter(e=>{const w=new Date(e.d+'T12:00:00').getDay();return w===0||w===6}).map(e=>e.id+' '+e.d);
   const bySrc={};EV.forEach(e=>{(bySrc[e.src]=bySrc[e.src]||[]).push(e.id)});
   return {n:EV.length,dup:ids.length-new Set(ids).size,bad,sorted,weekend:wk,imp3:EV.filter(e=>e.imp===3).map(e=>e.id),bySrc}});
- console.log(JSON.stringify(r,null,1));console.log('ERRORS:',errs.length?errs:'none');await b.close()})();
+ console.log(JSON.stringify(r,null,1));const no=r.dup||r.bad.length||!r.sorted||r.weekend.length||!r.n;if(no)console.log('BAD 일정 자료에 문제가 있어요');console.log('ERRORS:',errs.length?errs:'none');await b.close();process.exit(no||errs.length?1:0)})();

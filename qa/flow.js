@@ -5,7 +5,7 @@ require('fs').mkdirSync(SH,{recursive:true});
 (async()=>{
  const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
  const errs=[];p.on('pageerror',e=>errs.push('pageerror: '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
- const step=async(name,fn)=>{try{await fn();console.log('OK  ',name)}catch(e){console.log('FAIL',name,e.message.split('\n')[0])}};
+ let fail=0;const step=async(name,fn)=>{try{await fn();console.log('OK  ',name)}catch(e){fail++;console.log('FAIL',name,e.message.split('\n')[0])}};
  await p.goto(URL);await p.evaluate(()=>localStorage.setItem('jusik-gilljabi-v1',JSON.stringify({sim:true})));await p.reload();await p.waitForTimeout(300);
  await step('home render',async()=>{await p.getByRole('heading',{name:'오늘의 증시'}).waitFor()});
  await p.screenshot({path:SH+'1home.png'});
@@ -39,5 +39,5 @@ require('fs').mkdirSync(SH,{recursive:true});
  await p.screenshot({path:SH+'11words.png',fullPage:true});
  await step('reload persists',async()=>{await p.reload();const s=await p.evaluate(()=>localStorage.getItem('jusik-gilljabi-v1'));const o=JSON.parse(s);console.log('    saved conds',o.conds.length,'alerts',o.alerts.length,'my',o.my.join(','))});
  await step('corrupt storage',async()=>{await p.evaluate(()=>localStorage.setItem('jusik-gilljabi-v1','{"conds":[["zzz",9]],"my":["nope"],"alerts":[{"id":1}],"font":7}'));await p.reload();await p.getByRole('heading',{name:'오늘의 증시'}).waitFor()});
- console.log('ERRORS:',errs.length?errs:'none');await b.close();
+ console.log(fail+' FAIL','ERRORS:',errs.length?errs:'none');await b.close();process.exit(fail||errs.length?1:0);
 })();

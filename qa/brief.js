@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const URL='file://'+require('path').resolve(__dirname,'../index.html');const SH=(d=>(require('fs').mkdirSync(d,{recursive:true}),d))(require('os').tmpdir()+'/sg-shots/');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
  const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
- const step=async(n,f)=>{try{await f();console.log('OK  ',n)}catch(e){console.log('FAIL',n,e.message.split('\n')[0])}};
+ let fail=0;const step=async(n,f)=>{try{await f();console.log('OK  ',n)}catch(e){fail++;console.log('FAIL',n,e.message.split('\n')[0])}};
  const txt=async l=>(await l.textContent()).replace(/\s+/g,' ').trim();
  const dlg=()=>p.getByRole('dialog');
  await p.addInitScript(()=>{window.__m=[];window.ReactNativeWebView={postMessage:m=>window.__m.push(JSON.parse(m))}});
@@ -30,4 +30,4 @@ const URL='file://'+require('path').resolve(__dirname,'../index.html');const SH=
  await step('issue preview push',async()=>{await p.click('.tabs [data-tab=more]');await p.click('main [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=news]');await p.click('[data-act=testiss]');console.log('    ',await txt(p.locator('#push')))});
  await step('empty watch state',async()=>{await p.evaluate(()=>{const o=JSON.parse(localStorage.getItem('jusik-gilljabi-v1'));o.watch=[];localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(o))});await p.reload();const c=p.locator('.card',{hasText:'관심 종목이 없어요'});console.log('    ',(await txt(c)).slice(0,90));await c.getByRole('button',{name:'관심 종목 고르기'}).click();await dlg().getByRole('heading',{name:'관심 종목 고르기'}).waitFor();await p.keyboard.press('Escape')});
  await step('storage validation',async()=>{await p.evaluate(()=>{const o=JSON.parse(localStorage.getItem('jusik-gilljabi-v1'));o.watch=['bogus','000010','000010',5];o.itypes={disc:'x',news:false};o.brief={am:'yes',pm:true};localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(o))});await p.reload();const r=await p.evaluate(()=>window.__m.filter(x=>x.type==='watch:sync'||x.type==='brief:sync').slice(-2));console.log('    ',JSON.stringify(r));if(r[0].codes.join()!=='000010'||r[0].types.disc!==true||r[0].types.news!==false||r[1].am.on!==false||r[1].pm.on!==true)throw new Error('validation')});
- console.log('ERRORS:',errs.length?errs:'none');await b.close()})();
+ console.log(fail+' FAIL','ERRORS:',errs.length?errs:'none');await b.close();process.exit(fail||errs.length?1:0)})();
