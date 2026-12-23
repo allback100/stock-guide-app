@@ -72,6 +72,8 @@ const URL='file://'+require('path').resolve(__dirname,'../index.html');
        if(r.right>W+1||r.left<-1)out.push((el.className||el.tagName)+' '+Math.round(r.left)+'..'+Math.round(r.right));
        const cs=getComputedStyle(el);if(el.matches('button,.tag,.pill')&&el.scrollWidth>el.clientWidth+1&&cs.overflow!=='visible')out.push('clipped '+el.textContent.trim().slice(0,20));}
      for(const el of document.querySelectorAll('.tabs button,.seg button,.chip,.btn,.pill,.tag')){const er=el.getBoundingClientRect();if(!er.width)continue;const rg=document.createRange();rg.selectNodeContents(el);const cr=rg.getBoundingClientRect();if(cr.width&&(cr.left<er.left-1||cr.right>er.right+1))out.push('text overflow '+el.textContent.trim().slice(0,12)+' '+Math.round(cr.width)+'>'+Math.round(er.width))}
+     // 버튼에 다른 모양이 섞이면 가운데 맞춤이 풀리거나 위에만 선이 생겨요
+     for(const el of document.querySelectorAll('button.btn')){if(!el.getBoundingClientRect().width)continue;const cs=getComputedStyle(el);if(!/flex/.test(cs.display)||cs.borderTopWidth!==cs.borderBottomWidth)out.push('button style mixed '+el.textContent.trim().slice(0,14)+' '+cs.display+' '+cs.borderTopWidth+'/'+cs.borderBottomWidth)}
      // small touch targets
      for(const el of document.querySelectorAll('button:not(.term)')){const r=el.getBoundingClientRect();if(r.width&&(r.height<32||r.width<32)&&!el.closest('.hscroll'))out.push('small target '+(el.getAttribute('aria-label')||el.textContent.trim().slice(0,15))+' '+Math.round(r.width)+'x'+Math.round(r.height))}
      return [...new Set(out)].slice(0,6)});
@@ -80,5 +82,5 @@ const URL='file://'+require('path').resolve(__dirname,'../index.html');
   }
   await ctx.close();
  }
- console.log('checked',total,'combos; problems',bad.length);bad.slice(0,40).forEach(x=>console.log(' ',x));console.log('errors',errs.length?[...new Set(errs)]:'none');await b.close();
+ console.log('checked',total,'combos; problems',bad.length);bad.slice(0,40).forEach(x=>console.log(' ',x));console.log('errors',errs.length?[...new Set(errs)]:'none');await b.close();process.exit(bad.length||errs.length||!total?1:0);
 })();

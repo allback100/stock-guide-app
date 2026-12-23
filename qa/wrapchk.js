@@ -8,4 +8,4 @@ for(const [tab,clicks] of Object.entries(SC)){await p.keyboard.press('Escape');f
  const r=await p.evaluate(()=>[...document.querySelectorAll('.tabs button,.seg button,.btn,.chip:not(.daychip),.pill,.tag,.imp')].filter(el=>{const r=el.getBoundingClientRect();if(!r.width)return false;const lh=parseFloat(getComputedStyle(el).fontSize)*1.6;const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,ys=[];while(n=tw.nextNode()){if(!n.textContent.trim()||n.parentElement.closest('svg'))continue;const range=document.createRange();range.selectNodeContents(n);for(const x of range.getClientRects())ys.push((x.top+x.bottom)/2)}ys.sort((a,b)=>a-b);let lines=ys.length?1:0;for(let i=1;i<ys.length;i++)if(ys[i]-ys[i-1]>parseFloat(getComputedStyle(el).fontSize)*0.6)lines++;return lines>1&&!el.closest('.hscroll')}).map(el=>el.textContent.trim().slice(0,14)));
  if(r.length)out.push(`${w} f${f} ${tab}: ${[...new Set(r)].join(', ')}`)}
 await p.close()}}
-console.log(out.length?out.join('\n'):'no wrapped buttons/chips/tags');await b.close()})();
+console.log(out.length?out.join('\n'):'no wrapped buttons/chips/tags');await b.close();process.exit(out.length?1:0)})();

@@ -15,4 +15,4 @@ const r=await p.evaluate(()=>{const T=window.__T,out=[];
  return out});
 let bad=0;for(const x of r){const st=stat[x.c];const ok=st&&Math.abs(x.rsi-st.rsi)<=1.5&&x.ma20===!!st.ma20&&x.hi===!!st.hi&&x.chk5_20<1e-9&&x.chk20_60<1e-9&&(x.r70==null||Math.abs(x.r70-70)<.01)&&(x.r30==null||Math.abs(x.r30-30)<.01)&&Math.abs((x.p/x.prev-1)*100-x.ch)<.02&&x.min>0;
  if(!ok){bad++;console.log(JSON.stringify(x))}console.log(ok?'OK ':'BAD',x.n.padEnd(14),'rsi',x.rsi,'/',st&&st.rsi,'ma20',x.ma20,'hi',x.hi,'|',x.head,'|',x.sub)}
-console.log('stocks',r.length,'bad',bad,'errors',errs.length?errs:'none');await b.close()})();
+console.log('stocks',r.length,'bad',bad,'errors',errs.length?errs:'none');await b.close();process.exit(bad||errs.length||!r.length?1:0)})();

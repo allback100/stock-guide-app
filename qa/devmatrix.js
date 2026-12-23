@@ -94,5 +94,5 @@ const URL='file://'+require('path').resolve(__dirname,'../index.html');
   }
   await ctx.close();
  }
- console.log('group',GROUP,DEV.map(x=>x[0]+' '+x[1].viewport.width+'x'+x[1].viewport.height).join(', '));console.log('smallest text',minFont.toFixed(1)+'px at',minWhere);console.log('checked',total,'combos; problems',bad.length);bad.slice(0,40).forEach(x=>console.log(' ',x));console.log('errors',errs.length?[...new Set(errs)]:'none');await b.close();
+ console.log('group',GROUP,DEV.map(x=>x[0]+' '+x[1].viewport.width+'x'+x[1].viewport.height).join(', '));console.log('smallest text',minFont.toFixed(1)+'px at',minWhere);console.log('checked',total,'combos; problems',bad.length);bad.slice(0,40).forEach(x=>console.log(' ',x));console.log('errors',errs.length?[...new Set(errs)]:'none');await b.close();process.exit(bad.length||errs.length||!total?1:0);
 })();

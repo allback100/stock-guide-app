@@ -18,7 +18,7 @@ for(const [iso,kr,us] of [
 // 2) 검색
 let p=await page();
 await p.click('.hero [data-act=search]');await p.type('#sq','ㅎㅂ');
-let names=await p.$$eval('#sres .srow > span:first-child > b',x=>x.map(y=>y.textContent));ok(names.length===1&&names[0]==='한빛반도체','초성 ㅎㅂ → '+names.join(','));
+let names=await p.$$eval('#sres .srow .wl b',x=>x.map(y=>y.textContent));ok(names.length===1&&names[0]==='한빛반도체','초성 ㅎㅂ → '+names.join(','));
 await p.fill('#sq','');await p.type('#sq','000020');ok((await p.textContent('#sres')).includes('대양로직스'),'code search');
 await p.fill('#sq','');await p.type('#sq','north');ok((await p.textContent('#sres .srow b')).includes('Northwind'),'english search');
 await p.fill('#sq','');await p.type('#sq','달러');ok((await p.textContent('#sres')).includes('원/달러'),'indicator search');

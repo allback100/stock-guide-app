@@ -1,7 +1,7 @@
 // 환율 계산기: 계산·쉼표 입력·맞바꾸기·통화 고르기·자주 쓰는 금액·은행 환전·저장, 폭 390/360/320
 const {chromium}=require('playwright');const URLX='file://'+require('path').resolve(__dirname,'../index.html');
 (async()=>{const b=await chromium.launch();const errs=[],R=[];const ok=(c,m)=>R.push((c?'OK  ':'BAD ')+m);
-for(const [w,theme,pal] of [[390,'light','forest'],[360,'dark','forest'],[320,'light','navy']]){
+for(const [w,theme,pal] of [[390,'light','dawn'],[360,'dark','wood'],[320,'light','navy']]){
 const ctx=await b.newContext({viewport:{width:w,height:844},deviceScaleFactor:2});
 await ctx.addInitScript(([t,p])=>localStorage.setItem('jusik-gilljabi-v1',JSON.stringify({theme:t,pal:p,sim:false})),[theme,pal]);
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));

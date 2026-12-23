@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const URL='file://'+require('path').resolve(__dirname,'../index.html');const SH=(d=>(require('fs').mkdirSync(d,{recursive:true}),d))(require('os').tmpdir()+'/sg-shots/');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
  const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
- const step=async(n,f)=>{try{await f();console.log('OK  ',n)}catch(e){console.log('FAIL',n,e.message.split('\n')[0])}};
+ let fail=0;const step=async(n,f)=>{try{await f();console.log('OK  ',n)}catch(e){fail++;console.log('FAIL',n,e.message.split('\n')[0])}};
  await p.goto(URL);
  await step('home upcoming card',async()=>{const c=p.locator('.card',{hasText:'다가오는 중요 일정'});await c.waitFor();console.log('    home rows:',(await c.locator('[data-act=ev]').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim().slice(0,60)))});
  await p.screenshot({path:SH+'c0home.png',fullPage:true});
@@ -25,4 +25,4 @@ const URL='file://'+require('path').resolve(__dirname,'../index.html');const SH=
  await step('home card -> sheet',async()=>{await p.click('[data-act=tab][data-tab=home]');await p.locator('.card [data-act=ev]').first().click();await p.getByRole('dialog').waitFor();console.log('    tab now cal:',await p.locator('[data-act=tab][data-tab=cal][aria-current=page]').count())});
  await step('words cat 경제일정',async()=>{await p.keyboard.press('Escape');await p.click('.tabs [data-tab=more]');await p.click('main [data-act=tab][data-tab=words]');await p.click('[data-act=wcat][data-c=경제일정]');console.log('    econ terms:',await p.locator('#wlist .item').count())});
  await step('reload keeps rem storage valid',async()=>{await p.evaluate(()=>{const o=JSON.parse(localStorage.getItem('jusik-gilljabi-v1'));o.rem=['us-fomc-2701','bogus',5];localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(o))});await p.reload();await p.click('.tabs [data-tab=more]');await p.click('main [data-act=tab][data-tab=alert]');await p.click('[data-act=aseg][data-s=brief]');await p.getByRole('heading',{name:/일정 알림 1개/}).waitFor()});
- console.log('ERRORS:',errs.length?errs:'none');await b.close()})();
+ console.log(fail+' FAIL','ERRORS:',errs.length?errs:'none');await b.close();process.exit(fail||errs.length?1:0)})();
