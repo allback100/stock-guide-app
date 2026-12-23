@@ -11,9 +11,9 @@ const NW_UP='상승|오른|올라|올랐|오름|↑|▲|급등|반등|강세|강
 const NW_NO=/전망|목표|예심|상장|내년|올해|연말|연초|이번\s?주|지난\s?주|주간|한\s?주|이달|월간|분기|보다|ETF|레버리지|인버스|선물|시총|편입|이전|역대|사상|개월|년\s?만|\d{4}년|야간|애프터|프리마켓|넥스트|가면|간다|갈까|할까|될까|시나리오|관건|부터|하면|이유/;
 const NW_IX={kospi:'코스피(?!\\s?200)|KOSPI(?!\\s?200)',kosdaq:'코스닥|KOSDAQ',ndx:'나스닥',spx:'S&P\\s?500(?:지수)?|에스앤피',dow:'다우'};
 /* 한 제목에서 지수 하나 읽기: {dir,pct,lv,ph}. 다른 지수 이름이 나오면 거기서 끊어요 */
-function nwRead(t,id){const all=new RegExp(Object.values(NW_IX).join('|')+'|필리|원.달러|환율|닛케이|항셍|대만|홍콩|일본|中|日|臺|港','g'),me=new RegExp(NW_IX[id]),m=me.exec(t);if(!m)return null;let seg=t.slice(m.index+m[0].length);all.lastIndex=0;const n=all.exec(seg);if(n)seg=seg.slice(0,n.index);if(NW_NO.test(seg.slice(0,40)))return null;
+function nwRead(t,id){const all=new RegExp(Object.values(NW_IX).join('|')+'|필라|반도체\\s?지수|원.달러|환율|닛케이|항셍|대만|홍콩|일본|中|日|臺|港','g'),me=new RegExp(NW_IX[id]),m=me.exec(t);if(!m)return null;let seg=t.slice(m.index+m[0].length);all.lastIndex=0;const n=all.exec(seg);if(n)seg=seg.slice(0,n.index);if(NW_NO.test(seg.slice(0,40)))return null;
   const pre=t.slice(0,m.index),pm=/(\d{1,2}(?:\.\d+)?)\s?%\s?(대)?/.exec(seg),mv=/(?:상승|하락|급등|급락|올라|내려|오른|내린)?/.exec(''),up=new RegExp(NW_UP).exec(seg),dn=new RegExp(NW_DN).exec(seg);let dir=up&&dn?(pm?Math.abs(up.index-pm.index)<=Math.abs(dn.index-pm.index)?1:-1:up.index<dn.index?1:-1):up?1:dn?-1:0;
-  const lm=/(?:^|[^\d.,])(\d{1,3}(?:,\d{3})+\.\d{1,2}|\d{3,5}\.\d{1,2})(?!\d|\s?%|\s?(?:원|조|억|포인트|p))/.exec(seg),ph=/마감|장종료|종료|마쳤|마쳐|거래\s?마/.test(t)?'close':/출발|개장|장\s?초반|시작/.test(seg)?'open':/장중/.test(t)?'mid':'';
+  const lm=/(?:^|[^\d.,])(\d{1,3}(?:,\d{3})+\.\d{1,2}|\d{3,5}\.\d{1,2})(?!\d|\s?%|\s?(?:원|조|억|포인트|p))/.exec(seg),ph=/마감|장종료|종료|마쳤|마쳐|거래\s?마/.test(t)?'close':/출발|개장|초반/.test(t)||/시작/.test(seg)?'open':/장중|전환|현재|오전|등락|반납|(?:상승|하락|오름|내림|강|약)세/.test(t)?'mid':'';
   if(!dir||!pm&&!lm&&/[가-힣]까(?=[?!…·,\s"'”’]|$)/.test(seg))return null;return {dir,pct:pm&&!pm[2]&&+pm[1]<=30?+pm[1]:null,lv:lm?+lm[1].replace(/,/g,''):null,ap:!!pm,ph,pre}}
 /* 증시가 열린 날(세션) 찾기. 한국: 그날 9시~자정 기사. 미국: 새벽 4시 반~저녁 8시 기사는 간밤 장, 밤 10시 반~새벽은 지금 열린 장 */
 /* 휴장일(화면이 캘린더에서 채워요)에 나온 기사는 지난 장을 다시 말한 것이라 그날 장으로 보지 않아요 */
@@ -28,13 +28,16 @@ function nwIndex(L,id,now){const us=!/^kos/.test(id),ses=us?nwSesU:nwSesK,R=[];f
   return b&&b.shut&&b.dir===a.dir&&(a.lv!==null&&b.lv!==null?a.lv===b.lv:a.pct!==null&&!a.rough&&a.pct===b.pct)?b:a}
 function nwOne(A,id,us){const d=A[0].d,done=x=>us?(h=>h>=4.8&&h<20)(nwHr(x.at)):nwHr(x.at)>=15.5,cl=A.filter(r=>r.ph!=='open'&&done(r)&&r.ph!=='mid'),shut=cl.length>0;
   if(shut)A=cl;else{const t1=Math.max(...A.map(r=>r.at));A=A.filter(r=>t1-r.at<45*6e4)}
-  /* 언론사 수로 정하고, 같으면 숫자가 있는 기사 수로. 그래도 엇갈리면 말하지 않아요 */
-  const num=r=>r.pct!==null||r.lv!==null||r.ap,by=v=>new Set(A.filter(r=>r.dir===v).map(r=>r.s)).size;let U=by(1),D=by(-1);if(U===D){U=A.filter(r=>r.dir>0&&num(r)).length;D=A.filter(r=>r.dir<0&&num(r)).length}
+  /* 언론사 수로 정하고, 같으면 지수 값까지 적은 기사 수로. 그래도 엇갈리면 말하지 않아요 */
+  const num=r=>r.pct!==null||r.lv!==null||r.ap,by=v=>new Set(A.filter(r=>r.dir===v).map(r=>r.s)).size;let U=by(1),D=by(-1);if(U===D){U=A.filter(r=>r.dir>0&&r.lv!==null).length;D=A.filter(r=>r.dir<0&&r.lv!==null).length}
   if(U===D||Math.min(U,D)/Math.max(U,D)>.4)return null;const dir=U>D?1:-1;A=A.filter(r=>r.dir===dir);
   /* 장중에는 숫자가 있는 기사가 있어야 말해요 */
   if(!shut&&!A.some(num))return null;
-  /* 가장 자세한 숫자(소수 둘째 자리)를 우선, 같은 것끼리 모아 가장 많은 값 */
-  /* NW_BIGP */const P=A.filter(r=>r.pct!==null&&(r.pct<=3||new Set(A.filter(q=>q.pct!==null&&Math.abs(q.pct-r.pct)<.5).map(q=>q.s)).size>1)),fine=P.filter(r=>/\.\d\d/.test((/(\d+\.\d+)\s?%/.exec(r.t.slice(r.t.search(new RegExp(NW_IX[id]))))||[])[1]||'')),pm=fine.length?nwMode(fine.map(r=>r.pct)):P.length?nwMode(P.map(r=>r.pct)):null,lv=A.filter(r=>r.lv!==null&&(id==='kosdaq'?r.lv>300&&r.lv<4000:r.lv>1000)),lm=lv.length?nwMode(lv.map(r=>r.lv)):null;
+  /* 숫자 고르기: 비슷한 값(0.07 안)끼리 묶어 가장 많은 언론사가 말한 묶음에서, 가장 자세한(소수 둘째 자리) 값. 3%가 넘는데 한 곳만 말하면 쓰지 않아요(한 주 수익률 등) */
+  /* NW_BIGP */const P=A.filter(r=>r.pct!==null&&(r.pct<=3||new Set(A.filter(q=>q.pct!==null&&Math.abs(q.pct-r.pct)<.5).map(q=>q.s)).size>1));let g=[],gw=0;for(const r of P){const h=P.filter(q=>Math.abs(q.pct-r.pct)<=.07),w=new Set(h.map(q=>q.s)).size*10+(h.some(q=>q.ph==='close')?5:0)+Math.min(h.length,4);if(w>gw){gw=w;g=h}}
+  const fine=g.filter(r=>/\.\d\d/.test((/(\d+\.\d+)\s?%/.exec(r.t.slice(r.t.search(new RegExp(NW_IX[id]))))||[])[1]||'')),pm=fine.length?nwMode(fine.map(r=>r.pct)):g.length?nwMode(g.map(r=>r.pct)):null;
+  /* 지수 값은 고른 등락률과 같은 기사에서 먼저. 다른 등락률을 말한 기사의 값은 쓰지 않아요 */
+  const lo=A.filter(r=>r.lv!==null&&(id==='kosdaq'?r.lv>300&&r.lv<4000:r.lv>1000)),lg=lo.filter(r=>g.includes(r)),lv=lg.length?lg:lo.filter(r=>r.pct===null||!g.length),lm=lv.length?nwMode(lv.map(r=>r.lv)):null;
   const b=A.slice().sort((x,y)=>(y.lv!==null)-(x.lv!==null)||(y.pct!==null)-(x.pct!==null)||y.at-x.at)[0];return {id,d,dir,pct:pm?pm[0]*dir:null,rough:!fine.length,lv:lm?lm[0]:null,shut,at:Math.max(...A.map(r=>r.at)),n:new Set(A.map(r=>r.s)).size,s:b.s,u:b.u}}
 /* 마지막으로 확인한 마감 값. 긴 연휴에 기사가 사라져도 잊지 않게 휴대폰에 적어 둬요(8일까지) */
 const nwKept=(k,id,now)=>{if(!k||typeof k!=='object'||!/^\d{4}-\d\d-\d\d$/.test(k.d))return null;const t=now-Date.parse(k.d+'T00:00:00+09:00'),f=(v,a,b)=>v===null||Number.isFinite(v)&&v>=a&&v<=b;return t>=0&&t<=8*864e5&&(k.dir===1||k.dir===-1)&&f(k.pct,-30,30)&&(k.pct===null||k.pct===0||Math.sign(k.pct)===k.dir)&&f(k.lv,100,1e6)&&Number.isFinite(k.at)&&k.at<=now+6e5?{id,d:k.d,dir:k.dir,pct:k.pct,lv:k.lv,rough:!!k.rough,shut:true,at:k.at,n:1,s:'',u:'',kept:true}:null};
