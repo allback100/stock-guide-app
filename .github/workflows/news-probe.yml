@@ -4,7 +4,6 @@ on:
     branches: [claude/news-probe]
 permissions:
   contents: read
-  models: read
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -13,5 +12,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - env: { GITHUB_TOKEN: '${{ github.token }}' }
-        run: node probe/probe.mjs
+      - run: node probe/probe.mjs
+      - uses: actions/upload-artifact@v4
+        with: { name: probe, path: out, retention-days: 1 }
