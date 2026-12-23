@@ -2,7 +2,7 @@
   "expo": {
     "name": "주식 길잡이",
     "slug": "jusik-gilljabi",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.allback.jusikgilljabi",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "backgroundColor": "#2b2747",
         "backgroundImage": "./assets/android-icon-background.png",
