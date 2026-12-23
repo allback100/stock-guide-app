@@ -14,5 +14,6 @@ module.exports={URL:'file://'+require('path').resolve(__dirname,'../index.html')
   ['whylist',['.quick [data-act=whylist]']],['why',['.quick [data-act=whylist]','#sheet .wrow[data-act=why][data-c="000130"]','#sheet .chip[data-act=wyj] >> nth=1']],
   ['whyform',['.quick [data-act=whylist]','#sheet [data-act=whyman]','[data-act=wmset][data-k=nw][data-v="1"]','#sheet details summary']]],
  async open(b,steps,opt={}){const ctx=await b.newContext({viewport:opt.vp||{width:390,height:844},acceptDownloads:true});await ctx.addInitScript(([s,now])=>{if(now)window.__NOW=now;if(!sessionStorage.getItem('sd')){localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(s));sessionStorage.setItem('sd','1')}},[opt.store||module.exports.STORE,opt.now||'2026-12-21T01:00:00Z']);
-  const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',d=>d.accept().catch(()=>{}));await p.goto(module.exports.URL);await p.waitForTimeout(150);
+  /* NEWS=1이면 진짜 뉴스가 떠 있는 상태로 열어요 */const NW=(opt.news||process.env.NEWS)&&require('./_news.js');if(NW)await NW.net(ctx,'ok');
+  const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',d=>d.accept().catch(()=>{}));await p.goto(NW?NW.HOME:module.exports.URL);await p.waitForTimeout(NW?300:150);if(NW&&!await p.locator('.hero [data-nw]').count())p.errs.push('뉴스가 안 떴어요');
   for(const s of steps){await p.click(s,{timeout:4000});await p.waitForTimeout(60)}return p}};
