@@ -1,8 +1,8 @@
 // 모든 글자의 대비를 실제로 찍힌 바탕색으로 재요: 화면 28개 × 화면색 5가지 × 밝게·어둡게 (약 1분 반, 색을 나눠 돌리면 더 빨라요)
 // 글자를 투명하게 만든 화면을 찍어 글자 자리의 바탕색을 읽고 글자색과 비교해요. 기준: 작은 글자 4.5, 큰 글자(24px 이상, 굵으면 18.7px 이상)와 점 모양 3
-// PAL=dawn,navy  SCR=home,why 로 일부만 볼 수 있어요
+// PAL=honey,sky  SCR=home,why 로 일부만 볼 수 있어요
 const {chromium}=require('playwright');const {URL,STATES,STORE}=require('./_seed.js');
-const PALS=(process.env.PAL||'dawn,navy,sand,ink,wood').split(',');
+const PALS=(process.env.PAL||'honey,sky,grape,latte,ink').split(',');
 const EX=[['onb1',['[data-act=settings]','[data-act=onbagain]']],['onb2',['[data-act=settings]','[data-act=onbagain]','[data-act=onbgo][data-s="2"]']],['settings',['[data-act=settings]']],['fx',['.quick [data-act=calcmenu]','.cm[data-act=fxopen]']],['calcmenu',['.quick [data-act=calcmenu]']],['calpast',['.tabs [data-tab=market]','main [data-act=tab][data-tab=cal]','?[data-act=calpast]']]];/* ?로 시작하면 있을 때만 눌러요 */
 const SCR=[...STATES,...EX].filter(x=>!process.env.SCR||process.env.SCR.split(',').includes(x[0]));
 (async()=>{const b=await chromium.launch();const jobs=[];for(const s of SCR)for(const pal of PALS)for(const th of ['light','dark'])jobs.push([s,pal,th]);
