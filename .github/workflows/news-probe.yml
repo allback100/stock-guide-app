@@ -14,4 +14,4 @@ jobs:
         with: { node-version: 22 }
       - run: |
           true
-          node probe/now.cjs
+          node probe/replay.cjs
