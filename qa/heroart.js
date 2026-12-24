@@ -1,8 +1,8 @@
-// 홈 맨 위 풍경 그림 위의 글자가 잘 읽히는지 확인해요 (약 40초)
+// 홈 맨 위와 큰 그림 위의 글자가 잘 읽히는지, 그림 위 이름표가 얼굴을 가리지 않는지 확인해요 (약 40초)
 // 글자를 숨긴 화면을 찍어서, 글자가 놓이는 자리의 실제 색과 글자색의 대비를 재요.
 // 작은 글자 4.5 이상, 큰 제목과 아이콘 3 이상. 별이나 점선 같은 아주 작은 점은 빼려고 하위 3%는 버려요.
 const {chromium}=require('playwright');const {URL}=require('./_seed.js');
-const PALS=['dawn','navy','sand','ink','wood'];
+const PALS=['honey','sky','grape','latte','ink'];
 const VP=[[320,640,3],[320,640,1],[360,740,2],[390,844,1],[412,892,0],[412,892,3],[740,360,1],[820,1100,1],[820,1100,3],[1180,800,1]];
 const FSN=['작게','보통','크게','아주 크게'];
 (async()=>{const b=await chromium.launch();const jobs=[];for(const pal of PALS)for(const th of ['light','dark'])for(const v of VP)jobs.push([pal,th,v]);
@@ -14,11 +14,10 @@ const FSN=['작게','보통','크게','아주 크게'];
    add(H.querySelector('.brandmark'),'앱 이름',4.5);add(H.querySelector('h1'),'제목',3);add(H.querySelector('.date'),'날짜',4.5);
    H.querySelectorAll('.mstat .mrow').forEach((e,i)=>add(e,'장 시간 '+(i+1),4.5));
    H.querySelectorAll('.icon-btn svg').forEach((e,i)=>add(e,'아이콘 '+(i+1),3,e.getBoundingClientRect()));
-   const fl=H.querySelector('.art').getBoundingClientRect(),ic=[...H.querySelectorAll('.icon-btn svg')].map(e=>e.getBoundingClientRect());
-   const vb=H.querySelector('.art').viewBox.baseVal,sc=fl.width/vb.width,fx=fl.x+(222-vb.x)*sc,fx2=fl.x+(246-vb.x)*sc,fy=fl.y+(9-vb.y)*sc,h1=(()=>{const g=document.createRange();g.selectNodeContents(H.querySelector('h1'));return g.getBoundingClientRect()})();
-   const hit=ic.some(r=>r.right>fx&&r.left<fx2&&r.bottom>fy)?'깃발이 아이콘에 닿아요':'';const top=fl.y-H.getBoundingClientRect().y;
-   out.push({k:'깃발',flag:hit,top});return out});
-  await p.addStyleTag({content:'.hero .brandmark,.hero h1,.hero .date,.hero .mstat,.hero .mstat *{color:transparent!important;text-shadow:none!important}.hero .icon-btn svg,.hero .mdot,.hero .bdg{visibility:hidden!important}*{transition:none!important;animation:none!important}'});
+   add(H.querySelector('.nwpic h2'),'그림 위 이름표',4.5);
+   const a=H.querySelector('.nwpic .nwt').getBoundingClientRect(),e=[...H.querySelectorAll('.fc g ellipse')].slice(3,7).map(x=>x.getBoundingClientRect());
+   out.push({k:'얼굴',flag:e.some(r=>r.left<a.right&&r.right>a.left&&r.top<a.bottom&&r.bottom>a.top)?'이름표가 눈을 가려요':''});return out});
+  await p.addStyleTag({content:'.hero .brandmark,.hero .brandmark *,.hero h1,.hero .date,.hero .mstat,.hero .mstat *,.nwpic h2{color:transparent!important;text-shadow:none!important}.hero .icon-btn svg,.hero .mdot,.hero .bdg{visibility:hidden!important}*{transition:none!important;animation:none!important}'});
   const png=(await p.screenshot({fullPage:false})).toString('base64');
   const res=await p.evaluate(async([png,items])=>{const im=new Image();im.src='data:image/png;base64,'+png;await im.decode();const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
    const L=(r,g,b)=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
@@ -29,7 +28,7 @@ const FSN=['작게','보통','크게','아주 크게'];
     cs.sort((m,n)=>m-n);return {k:i.k,min:i.min,c:+cs[Math.floor(cs.length*.03)].toFixed(2)}})},[png,items]);
   const tag=`${pal}·${th==='dark'?'어둡게':'밝게'}·${w}px·${FSN[f]}`;
   for(const r of res){if(r.c==null){bad.push(tag+' '+r.k+' 화면에 없어요');continue}n++;const k=r.k.replace(/ \d$/,'');if(!low[k]||r.c<low[k][0])low[k]=[r.c,tag];if(r.c<r.min)bad.push(`${tag} ${r.k} 대비 ${r.c} (기준 ${r.min})`)}
-  const fl=items.find(i=>i.k==='깃발');n++;if(fl.flag)bad.push(tag+' '+fl.flag);
+  const fl=items.find(i=>i.k==='얼굴');n++;if(fl.flag)bad.push(tag+' '+fl.flag);
   await c.close()}
  let q=0;await Promise.all([0,1,2,3].map(async()=>{while(q<jobs.length)await one(jobs[q++])}));
  await b.close();for(const [k,v] of Object.entries(low))console.log('가장 낮은 값',k,v[0],v[1]);

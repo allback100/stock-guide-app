@@ -6,7 +6,7 @@ const URL='file://'+require('path').resolve(__dirname,'../index.html');const SH=
  await p.goto(URL);
  await step('home upcoming card',async()=>{const c=p.locator('.card',{hasText:'다가오는 중요 일정'});await c.waitFor();console.log('    home rows:',(await c.locator('[data-act=ev]').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim().slice(0,60)))});
  await p.screenshot({path:SH+'c0home.png',fullPage:true});
- await step('cal tab default month',async()=>{await p.click('[data-act=tab][data-tab=cal]');await p.getByRole('heading',{name:'경제 캘린더'}).waitFor();console.log('    month pressed:',await p.locator('[data-act=calm][aria-pressed=true]').textContent(),'| cards:',await p.locator('.ev').count(),'| past btn:',await p.locator('[data-act=calpast]').textContent().catch(()=>'none'))});
+ await step('cal tab default month',async()=>{await p.click('[data-act=tab][data-tab=cal]');await p.getByRole('heading',{name:'어떤 일정이 있을까?'}).waitFor();console.log('    month pressed:',await p.locator('[data-act=calm][aria-pressed=true]').textContent(),'| cards:',await p.locator('.ev').count(),'| past btn:',await p.locator('[data-act=calpast]').textContent().catch(()=>'none'))});
  await p.screenshot({path:SH+'c1dec.png',fullPage:true});
  await step('show past',async()=>{await p.click('[data-act=calpast]');console.log('    cards after past:',await p.locator('.ev').count());console.log('    past verdicts:',(await p.locator('.ev.past .vline2').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim()))});
  await step('jan month',async()=>{await p.click('[data-act=calm][data-m="2027-01"]');console.log('    jan cards:',await p.locator('.ev').count())});

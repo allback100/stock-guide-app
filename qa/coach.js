@@ -9,7 +9,7 @@ const KEY='jusik-gilljabi-v1',num=t=>parseFloat(String(t).replace(/−/g,'-').re
  let p=await mk({port});
  ok((await p.$$eval('.tabs button',e=>e.map(x=>x.dataset.tab).join()))==='home,find,mine,market,more','아래 메뉴 5개');
  for(const [par,ch] of [['market','cal'],['more','alert'],['more','words']]){await p.click(`.tabs [data-tab=${par}]`);await p.click(`main [data-act=tab][data-tab=${ch}]`);ok(await p.$eval('.tabs [aria-current=page]',e=>e.dataset.tab)===par,`${ch} 화면에서 ${par} 메뉴가 켜져 있음`)}
- await p.click('main .back');ok((await txt(p,'h1'))==='전체','용어집에서 뒤로 → 전체');
+ await p.click('main .back');ok((await txt(p,'h1'))==='무엇을 해 볼까?','용어집에서 뒤로 → 전체');
  // 2) 뒤로 가기: 온 곳으로
  await p.click('.tabs [data-tab=home]');await p.evaluate(()=>scrollTo(0,900));await p.click('.wrow >> nth=0');ok((await txt(p,'main .back')).includes('홈'),'홈에서 연 종목은 "홈"으로 뒤로');await p.click('main .back');ok(await p.$eval('.tabs [aria-current=page]',e=>e.dataset.tab)==='home'&&await p.evaluate(()=>scrollY)>300,'홈의 보던 위치로 돌아감');
  await p.click('.tabs [data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');ok((await txt(p,'main .back')).includes('결과 목록'),'결과에서 연 종목은 "결과 목록"');

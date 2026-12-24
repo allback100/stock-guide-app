@@ -147,7 +147,7 @@ function isDark(hex) {
 
 export default function App() {
   const web = useRef(null);
-  const [bar, setBar] = useState('#2b2747');
+  const [bar, setBar] = useState('#fbf5e9');
   const [bottom, setBottom] = useState('#ffffff');
   const [local, setLocal] = useState(false); // true면 앱 안에 들어 있는 화면
   const timer = useRef(null);
