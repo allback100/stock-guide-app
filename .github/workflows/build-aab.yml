@@ -1,0 +1,108 @@
+name: 스토어용 AAB 만들기
+
+# Play Console 에 올릴 파일(.aab)을 만들어요. 업로드 열쇠는 저장소의 Settings → Secrets 에 넣어 둬요.
+#   UPLOAD_KEYSTORE_BASE64  열쇠 파일(.pfx)을 글자로 바꾼 것
+#   UPLOAD_KEY_PASSWORD     열쇠 비밀번호
+# 만드는 방법: docs/store/업로드열쇠-만들기.md
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "시험(임시 열쇠로 만들어 보기만 하고 파일은 남기지 않아요)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: 업로드 열쇠 준비
+        env:
+          KEY_B64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          KEY_PASS: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          TEST: ${{ inputs.test }}
+        run: |
+          f="$RUNNER_TEMP/upload.p12"
+          if [ "$TEST" = "true" ]; then
+            KEY_PASS="temp-$(openssl rand -hex 12)"
+            keytool -genkeypair -storetype PKCS12 -keystore "$f" -storepass "$KEY_PASS" -alias test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=test"
+          else
+            if [ -z "$KEY_B64" ] || [ -z "$KEY_PASS" ]; then
+              echo "::error::Secrets 에 UPLOAD_KEYSTORE_BASE64 와 UPLOAD_KEY_PASSWORD 를 먼저 넣어 주세요 (docs/store/업로드열쇠-만들기.md)"
+              exit 1
+            fi
+            printf '%s' "$KEY_B64" | tr -d ' \r\n' | base64 -d > "$f"
+          fi
+          echo "::add-mask::$KEY_PASS"
+          export KEY_PASS
+          alias=$(keytool -list -v -storetype PKCS12 -keystore "$f" -storepass:env KEY_PASS | sed -n 's/^Alias name: //p' | head -n1)
+          [ -n "$alias" ] || { echo "::error::열쇠를 열 수 없어요. 비밀번호와 파일을 확인해 주세요"; exit 1; }
+          {
+            echo "KEY_FILE=$f"
+            echo "KEY_ALIAS=$alias"
+            echo "KEY_PASS=$KEY_PASS"
+          } >> "$GITHUB_ENV"
+
+      - name: 패키지 설치
+        working-directory: app
+        run: npm ci
+
+      - name: 최신 화면(index.html)을 앱 안에 넣기
+        working-directory: app
+        run: npm run sync
+
+      - name: 안드로이드 프로젝트 만들기
+        working-directory: app
+        env:
+          CI: "1"
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: AAB 빌드
+        working-directory: app/android
+        run: |
+          set -o pipefail
+          for n in 1 2 3; do
+            if ./gradlew bundleRelease --no-daemon \
+                -Pandroid.injected.signing.store.file="$KEY_FILE" \
+                -Pandroid.injected.signing.store.password="$KEY_PASS" \
+                -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+                -Pandroid.injected.signing.key.password="$KEY_PASS" 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then exit 0; fi
+            grep -qiE 'could not (resolve|get|head|download)|timed out|connection reset|unknownhost|status code 5[0-9][0-9]' "$RUNNER_TEMP/gradle.log" || exit 1
+            [ "$n" -lt 3 ] || exit 1
+            echo "::warning::빌드 부품을 내려받지 못했어요. 1분 뒤 다시 해요 ($n/3)"
+            sleep 60
+          done
+
+      - name: 서명 확인
+        run: |
+          cp app/android/app/build/outputs/bundle/release/*.aab jusik-gilljabi.aab
+          ls -l jusik-gilljabi.aab
+          keytool -printcert -jarfile jusik-gilljabi.aab | grep -E 'Owner|SHA256:' | head -n2
+          want=$(keytool -list -v -storetype PKCS12 -keystore "$KEY_FILE" -storepass:env KEY_PASS | grep -m1 'SHA256:')
+          got=$(keytool -printcert -jarfile jusik-gilljabi.aab | grep -m1 'SHA256:')
+          [ "$(echo "$want" | tr -d ' \t')" = "$(echo "$got" | tr -d ' \t')" ] || { echo "::error::업로드 열쇠로 서명되지 않았어요"; exit 1; }
+          rm -f "$KEY_FILE"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.test }}
+        with:
+          name: jusik-gilljabi-aab
+          path: jusik-gilljabi.aab
+          retention-days: 30
