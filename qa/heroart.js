@@ -1,4 +1,4 @@
-// 홈 맨 위와 큰 그림 위의 글자가 잘 읽히는지, 그림 위 이름표가 캔들과 돼지를 가리지 않는지 확인해요 (약 40초)
+// 홈 맨 위와 큰 그림 위의 글자가 잘 읽히는지, 그림 위 이름표가 나침반과 캔들을 가리지 않는지 확인해요 (약 40초)
 // 글자를 숨긴 화면을 찍어서, 글자가 놓이는 자리의 실제 색과 글자색의 대비를 재요.
 // 작은 글자 4.5 이상, 큰 제목과 아이콘 3 이상. 별이나 점선 같은 아주 작은 점은 빼려고 하위 3%는 버려요.
 const {chromium}=require('playwright');const {URL}=require('./_seed.js');
@@ -15,7 +15,7 @@ const FSN=['작게','보통','크게','아주 크게'];
    H.querySelectorAll('.mstat .mrow').forEach((e,i)=>add(e,'장 시간 '+(i+1),4.5));
    H.querySelectorAll('.icon-btn svg').forEach((e,i)=>add(e,'아이콘 '+(i+1),3,e.getBoundingClientRect()));
    add(H.querySelector('.nwpic h2'),'그림 위 이름표',4.5);
-   const a=H.querySelector('.nwpic .nwt').getBoundingClientRect(),r0=H.querySelector('.nwpic .art').getBoundingClientRect(),k=Math.max(r0.width/1140,r0.height/440),e=[{left:r0.left+r0.width/2+(616-570)*k,right:r0.left+r0.width/2+(888-570)*k,top:r0.top,bottom:r0.bottom}];
+   const a=H.querySelector('.nwpic .nwt').getBoundingClientRect(),r0=H.querySelector('.nwpic .art').getBoundingClientRect(),k=Math.max(r0.width/1140,r0.height/440),R=(x0,y0,x1,y1)=>({left:r0.left+r0.width/2+(x0-570)*k,right:r0.left+r0.width/2+(x1-570)*k,top:r0.top+r0.height/2+(y0-220)*k,bottom:r0.top+r0.height/2+(y1-220)*k}),e=[R(603,137,801,382),R(760,62,977,290)];/* 나침반과 캔들이 있는 자리 */
    out.push({k:'얼굴',flag:e.some(r=>r.left<a.right&&r.right>a.left&&r.top<a.bottom&&r.bottom>a.top)?'이름표가 그림을 가려요':''});return out});
   await p.addStyleTag({content:'.hero .brandmark,.hero .brandmark *,.hero h1,.hero .date,.hero .mstat,.hero .mstat *,.nwpic h2{color:transparent!important;text-shadow:none!important}.hero .icon-btn svg,.hero .mdot,.hero .bdg{visibility:hidden!important}*{transition:none!important;animation:none!important}'});
   const png=(await p.screenshot({fullPage:false})).toString('base64');
