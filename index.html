@@ -3483,6 +3483,12 @@ function watchPicker(){
    <button type="button" class="btn pri lg" style="margin-top:18px" data-act="close">완료</button>`);
 }
 function reSettings(sel){settingsSheet();const x=document.querySelector('.sheet '+sel);if(x)x.focus()}
+function privacySheet(){const b=(t,x)=>`<div class="box"><h3>${t}</h3><p style="margin:0">${x}</p></div>`;
+  openSheet('개인정보 안내',`<button type="button" class="back" style="margin:0 0 4px;display:flex" data-act="settings">${ic('back',20)} 설정</button>
+  ${b('모으는 개인정보','이름·이메일·위치 같은 개인정보를 모으지 않아요. 회원 가입, 광고, 사용 분석이 없어요.')}
+  ${b('휴대폰 안에 저장해요','내 주식 기록, 점검 일지, 설정, 받은 뉴스 제목은 이 휴대폰 안에만 있어요. 앱을 지우면 함께 지워져요.')}
+  ${b('인터넷 접속','앱 화면, 글꼴, 뉴스, 환율을 받으려고 접속해요. 접속 주소(IP)는 그곳에 전달될 수 있지만 내 기록은 보내지 않아요.')}
+  <p class="small muted" style="margin-top:10px">전체 안내: allback100.github.io/stock-guide-app/privacy.html</p>`)}
 function settingsSheet(){
   const base=parseFloat(getComputedStyle(document.documentElement).fontSize);
   openSheet('설정',`<h3 class="sh" style="margin-top:4px">화면 모드</h3>
@@ -3498,7 +3504,8 @@ function settingsSheet(){
    <p class="small muted" style="margin-top:8px">지금 화면: ${screenKind()} · 폭 ${innerWidth}px · 기본 글자 ${Math.round(base*10)/10}px</p>
    <h3 class="sh">홈에 보일 것</h3><div class="list" style="margin-top:0">${HOMEP.map(([k,l])=>`<div class="setrow" style="box-shadow:none;background:var(--soft)"><div class="body"><div class="b">${l}</div></div><button type="button" class="switch" role="switch" aria-checked="${!hid(k)}" aria-label="홈에 ${l} 보이기" data-act="homep" data-k="${k}"></button></div>`).join('')}</div>
    <h3 class="sh">내 기록</h3><button type="button" class="btn lg" data-act="backup">${ic('book',20)} 내 기록 옮기기 (백업)</button><button type="button" class="btn ghost lg" style="margin-top:8px" data-act="onbagain">처음 안내 다시 보기</button>
-   <button type="button" class="btn ghost lg" style="margin-top:10px" data-act="resetlook">처음 설정으로 되돌리기</button>`);
+   <button type="button" class="btn ghost lg" style="margin-top:10px" data-act="resetlook">처음 설정으로 되돌리기</button>
+   <button type="button" class="btn ghost lg" style="margin-top:10px" data-act="privacy">개인정보 안내</button>`);
 }
 
 /* ───────────── 알림 발사 ───────────── */
@@ -3565,6 +3572,7 @@ document.addEventListener('click',e=>{
    case 'theme':S.theme=d.v;save();applyLook();reSettings(`[data-act=theme][data-v="${d.v}"]`);break;
    case 'pal':S.pal=d.v;save();applyLook();reSettings(`[data-act=pal][data-v="${d.v}"]`);break;
    case 'autosize':S.auto=!S.auto;save();render(true);reSettings('[data-act=autosize]');break;
+   case 'privacy':privacySheet();break;
    case 'resetlook':Object.assign(S,{theme:'auto',pal:'honey',font:1,fontSet:false,auto:true});save();render(true);reSettings('[data-act=resetlook]');toast('처음 설정으로 되돌렸어요');break;
    case 'sig':sigSheet(d.c);break;
    case 'dchart':dSheet(d.c);break;
