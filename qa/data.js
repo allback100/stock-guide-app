@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const fs=require('fs');
  const r=await p.evaluate(()=>{const {EV,SRC,TERM,CNAME,evAt}=window.__T;const ids=EV.map(e=>e.id);
   const bad=EV.filter(e=>isNaN(evAt(e))||!SRC[e.src]||!(e.one||e.nonum||(e.hi&&e.lo&&e.hi.txt&&e.lo.txt))||(e.term&&!TERM[e.term])||!CNAME[e.c]||!e.name||!e.cat).map(e=>e.id);
   const sorted=EV.every((e,i)=>!i||(EV[i-1].d+(EV[i-1].t||'00:00'))<=(e.d+(e.t||'00:00')));
-  const wk=EV.filter(e=>e.cat!=='휴장'&&e.id!=='us-ces-2027').filter(e=>{const w=new Date(e.d+'T12:00:00').getDay();return w===0||w===6}).map(e=>e.id+' '+e.d);
+  const wk=EV.filter(e=>e.cat!=='휴장'&&e.id!=='us-ces-2027'&&!/^수출입동향/.test(e.name)/* 휴일이어도 매달 1일 */).filter(e=>{const w=new Date(e.d+'T12:00:00').getDay();return w===0||w===6}).map(e=>e.id+' '+e.d);
   const bySrc={};EV.forEach(e=>{(bySrc[e.src]=bySrc[e.src]||[]).push(e.id)});
   return {n:EV.length,dup:ids.length-new Set(ids).size,bad,sorted,weekend:wk,imp3:EV.filter(e=>e.imp===3).map(e=>e.id),bySrc}});
  console.log(JSON.stringify(r,null,1));const no=r.dup||r.bad.length||!r.sorted||r.weekend.length||!r.n;if(no)console.log('BAD 일정 자료에 문제가 있어요');console.log('ERRORS:',errs.length?errs:'none');await b.close();process.exit(no||errs.length?1:0)})();
