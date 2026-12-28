@@ -1,0 +1,5 @@
+{
+  "name": "gpt-collab-qa",
+  "version": "1.0.0",
+  "description": "모든 앱 개발에서 Claude(개발)와 GPT/Codex(독립 점검)가 협업하는 공통 QA 규칙"
+}
