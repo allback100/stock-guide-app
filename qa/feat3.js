@@ -19,13 +19,13 @@ const fsz=await p.$$eval('#ixwrap .yl, #ixwrap .pl, #ixwrap .dates',x=>Math.min(
 await p.context().close();
 // 4) 홈에 보일 것
 p=await mk();await p.click('[data-act=settings]');await p.click('[data-act=homep][data-k=brief]');await p.click('[data-act=homep][data-k=mkt]');await p.click('[data-act=close]');
-ok(!(await p.$('.mstat'))&&!(await p.$('[data-act=bk]')),'brief + market status hidden');
+ok(!(await p.$('.mstat'))&&!(await p.$('.hband'))&&!!(await p.$('.sx4')),'brief + market status hidden');
 await p.reload();await p.waitForTimeout(200);ok(!(await p.$('.mstat')),'hide persists');
 await p.click('[data-act=settings]');await p.click('[data-act=homep][data-k=mkt]');await p.click('[data-act=close]');ok(!!(await p.$('.mstat')),'show again');
 await p.context().close();
 // 5) 백업 알림
 p=await mk({port:[{id:'a',c:'000010',q:1,p:70000,fx:null}]},'2026-12-21T01:00:00Z');ok(!!(await p.$('.bknudge')),'nudge when never backed up');
-await p.click('[data-act=bksnooze]');ok(!(await p.$('.bknudge')),'snooze hides');await p.context().close();
+await p.click('[data-act=hseg][data-v=todo]');await p.click('[data-act=bksnooze]');ok(!(await p.$('.bknudge')),'snooze hides');await p.context().close();
 p=await mk({port:[{id:'a',c:'000010',q:1,p:70000,fx:null}],bkAt:'2026-12-01T00:00:00Z'},'2026-12-21T01:00:00Z');ok(!(await p.$('.bknudge')),'recent backup → no nudge');await p.context().close();
 p=await mk({port:[{id:'a',c:'000010',q:1,p:70000,fx:null}],bkAt:'2026-10-01T00:00:00Z'},'2026-12-21T01:00:00Z');ok((await p.textContent('.bknudge')).includes('30일이 지났어요'),'old backup nudge');await p.context().close();
 p=await mk({},'2026-12-21T01:00:00Z');ok(!(await p.$('.bknudge')),'no records → no nudge');await p.context().close();

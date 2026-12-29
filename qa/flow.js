@@ -9,7 +9,7 @@ require('fs').mkdirSync(SH,{recursive:true});
  await p.goto(URL);await p.evaluate(()=>localStorage.setItem('jusik-gilljabi-v1',JSON.stringify({sim:true})));await p.reload();await p.waitForTimeout(300);
  await step('home render',async()=>{await p.getByRole('heading',{name:/장, 어|쉬는 날/}).waitFor()});
  await p.screenshot({path:SH+'1home.png'});
- await step('term popup from home',async()=>{await p.click('[data-act=bk][data-k=pm]');await p.locator('.brow').first().click();await p.getByRole('dialog').waitFor();await p.locator('.sheet .term').first().click();await p.getByRole('dialog').waitFor();await p.screenshot({path:SH+'2term.png'});await p.keyboard.press('Escape');});
+ await step('term popup from home',async()=>{await p.click('[data-act=briefall]');await p.click('[data-act=bk][data-k=pm]');await p.locator('#sheet .brow').first().click();await p.getByRole('dialog').waitFor();await p.locator('.sheet .term').first().click();await p.getByRole('dialog').waitFor();await p.screenshot({path:SH+'2term.png'});await p.keyboard.press('Escape');});
  await step('tab find',async()=>{await p.locator('.tabs [data-act=tab][data-tab=find]').click();await p.getByRole('heading',{name:'어떤 종목을 찾을까?'}).waitFor()});
  await step('preset value',async()=>{await p.locator('.preset',{hasText:'싸고 돈 잘 버는 회사'}).click();await p.locator('.cond').nth(2).waitFor()});
  await p.screenshot({path:SH+'3find.png',fullPage:true});

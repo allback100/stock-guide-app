@@ -7,11 +7,10 @@ const mk=async(store,onb)=>{const ctx=await b.newContext({viewport:{width:390,he
  if(store){await p.evaluate(v=>localStorage.setItem('jusik-gilljabi-v1',v),JSON.stringify(store));await p.reload()}await p.waitForTimeout(600);return p};
 // 1) 관심 종목
 let p=await mk({sim:false,onb:true,watch:['000010','BPKS','000030','NWTK','000060']});
-ok(await p.locator('.card',{hasText:'관심 종목'}).locator('.wrow').count()===4,'home shows 4 watch rows');
-const sig=await p.$eval('.wrow >> nth=2',e=>e.textContent);ok(sig.includes('청솔화학')&&/RSI 2\d · 침체/.test(sig),'signal 청솔 RSI 침체: '+sig.replace(/\s+/g,' '));
-ok((await p.textContent('[data-act=watchlist].btn.sm >> nth=1')).includes('1개 더 보기'),'more button');
-await p.click('[data-act=wseg][data-v=news]');ok(await p.locator('.card',{hasText:'관심 종목'}).locator('.iss').count()>=1,'news tab');
-await p.click('[data-act=wseg][data-v=price]');await p.click('.card [data-act=watchlist] >> nth=0');
+ok(await p.locator('#hp-mine .wrow').count()===2&&/2\.80[\s\S]*2\.35/.test(await p.innerText('#hp-mine')),'홈에는 많이 움직인 2개');ok((await p.textContent('#hp-mine [data-act=watchlist]')).includes('관심 종목 5개 보기'),'모두 보기');
+await p.click('[data-act=tonews]');ok(await p.locator('.iss').count()>=1,'소식 보기');await p.click('.tabs [data-tab=home]');
+await p.click('#hp-mine [data-act=watchlist]');
+const sig=await p.$eval('#sheet .wrow >> nth=2',e=>e.textContent);ok(sig.includes('청솔화학')&&/RSI 2\d · 침체/.test(sig),'signal 청솔 RSI 침체: '+sig.replace(/\s+/g,' '));
 ok(await p.locator('#sheet .wrow').count()===5,'sheet 5');await p.click('[data-act=wmk][data-v=us]');ok(await p.locator('#sheet .wrow').count()===2,'us filter 2');
 await p.click('[data-act=wedit]');await p.click('[data-act=wmv][data-c=BPKS][data-d="-1"]');
 ok((await p.$$eval('#sheet .wrow .wn b',x=>x.map(y=>y.textContent)))[0]==='Bluepeak Semis','move up');

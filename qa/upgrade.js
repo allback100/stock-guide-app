@@ -21,7 +21,7 @@ const oldPage=sha=>{const show=()=>execFileSync('git',['-C',R,'show',sha+':index
    for(const k of Object.keys(o)){if(JSON.stringify(o[k])===JSON.stringify(w[k]))continue;if(k==='pal')continue;diff.push(k+': '+JSON.stringify(o[k]).slice(0,80)+' → '+JSON.stringify(w[k]===undefined?null:w[k]).slice(0,80))}
    ok(!diff.length,L+'달라진 기록 '+diff.join(' | '));if(process.env.ALL||o.pal!==w.pal)done.push(L+'화면색 '+o.pal+' → '+w.pal);
    ok(w.pal===(o.pal==='ink'?'ink':'honey'),L+'화면색 '+o.pal+' → '+w.pal);
-   ok(/지금 증시 요약/.test(await p.innerText('main'))&&await p.locator('.hero [data-nw]').count()>=3,L+'홈에 뉴스 요약');
+   ok(/쉽게 설명해 줘요/.test(await p.innerText('#nwcard'))&&await p.locator('.hero [data-nw]').count()>=3,L+'홈에 뉴스 요약');
    if(seed){await p.click('.tabs [data-tab=mine]');const t=await p.innerText('main');ok(!o.port||o.port.length===w.port.length&&await p.locator('.pfrow').count()>=o.port.length,L+'내 주식 '+(o.port||[]).length+'개');if(o.notes&&o.notes.length){await p.click('[data-act=mseg][data-v=note]');ok(await p.locator('[data-act=noteopen],[data-act=revopen],.nrow,.note').count()>0||/일지|점검/.test(await p.innerText('main')),L+'일지');}void t}
    ok(errs.length===e0,L+'눌러 본 뒤 오류 '+errs.slice(e0).join(' / '));await c.close()}}
  /* 2. 새 화면 → 예전 화면(저장) → 새 화면 */

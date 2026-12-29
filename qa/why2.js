@@ -44,7 +44,7 @@ const KEY='jusik-gilljabi-v1',num=t=>parseFloat(String(t).replace(/−/g,'-').re
   await p.act('iss',{id:'m-000130'});await p.click('#sheet [data-act=why]');ok((await p.t('#sheet-t'))==='한솔배터리 흐름 분석','급등락 소식 창 → 분석');await p.click('#sheet [data-act=close]');
   await p.act('dchart',{c:'000080'});await p.click('[data-act=dper][data-p="1D"]');await p.click('#sheet [data-act=why]');ok((await p.t('#sheet-t'))==='바다조선 흐름 분석','당일 차트 → 분석');await p.click('#sheet [data-act=close]');
   // 할 일 → 분석
-  p=await mk({port:[{id:'z',c:'000130',q:5,p:170000,fx:null}]});ok((await p.t('.todo')).includes('한솔배터리 ▼ 3.40% 크게 움직였어요'),'보유 종목이 3% 넘게 움직이면 할 일에 나옴');await p.click('.todo [data-act=why]');ok((await p.t('#sheet-t'))==='한솔배터리 흐름 분석'&&(await p.t('.wymy')).includes('−27,000원'),'할 일 → 분석, 손익 '+(await p.t('.wymy')));
+  p=await mk({port:[{id:'z',c:'000130',q:5,p:170000,fx:null}]});ok((await p.t('.todo')).includes('한솔배터리 ▼ 3.40% 크게 움직였어요'),'보유 종목이 3% 넘게 움직이면 할 일에 나옴');await p.click('[data-act=hseg][data-v=todo]');await p.click('.todo [data-act=why]');ok((await p.t('#sheet-t'))==='한솔배터리 흐름 분석'&&(await p.t('.wymy')).includes('−27,000원'),'할 일 → 분석, 손익 '+(await p.t('.wymy')));
  },
  async man(){
   let p=await mk({},'2026-12-22T10:12:00+09:00');const go=()=>p.click('[data-act=wmgo]'),msg=()=>p.t('#wm-msg'),foc=()=>p.evaluate(()=>document.activeElement.id);
