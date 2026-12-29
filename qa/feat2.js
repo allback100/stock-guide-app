@@ -7,7 +7,7 @@ const mk=async(store,onb)=>{const ctx=await b.newContext({viewport:{width:390,he
  if(store){await p.evaluate(v=>localStorage.setItem('jusik-gilljabi-v1',v),JSON.stringify(store));await p.reload()}await p.waitForTimeout(600);return p};
 // 1) 관심 종목
 let p=await mk({sim:false,onb:true,watch:['000010','BPKS','000030','NWTK','000060']});
-ok(await p.locator('#hp-mine .wrow').count()===2&&/2\.80[\s\S]*2\.35/.test(await p.innerText('#hp-mine')),'홈에는 많이 움직인 2개');ok((await p.textContent('#hp-mine [data-act=watchlist]')).includes('관심 종목 5개 보기'),'모두 보기');
+ok(await p.locator('#hp-mine .wrow').count()===2&&/2\.80[\s\S]*2\.35/.test(await p.innerText('#hp-mine')),'홈에는 많이 움직인 2개');ok((await p.textContent('#hp-mine [data-act=watchlist]')).includes('관심 종목 5개'),'모두 보기');
 await p.click('[data-act=tonews]');ok(await p.locator('.iss').count()>=1,'소식 보기');await p.click('.tabs [data-tab=home]');
 await p.click('#hp-mine [data-act=watchlist]');
 const sig=await p.$eval('#sheet .wrow >> nth=2',e=>e.textContent);ok(sig.includes('청솔화학')&&/RSI 2\d · 침체/.test(sig),'signal 청솔 RSI 침체: '+sig.replace(/\s+/g,' '));
