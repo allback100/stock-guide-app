@@ -36,7 +36,7 @@ ok(EV.every(e=>e.src),'모든 일정에 출처');
  for(const [t,w] of [['2027-05-03T10:30:00+09:00','휴장 (노동절 대체공휴일)'],['2027-07-19T10:30:00+09:00','휴장 (제헌절 대체공휴일)'],['2028-01-03T09:40:00+09:00','10:00'],['2028-01-27T10:30:00+09:00','휴장 (설날)'],['2028-02-01T10:30:00+09:00','장 열림']]){p=await mk(t);const x=await p.innerText('.mstat');ok(x.includes(w),t.slice(0,10)+' '+x.split('\n')[0]);await p.context().close()}
  /* 오류 기록 */
  p=await mk('2026-12-29T10:00:00+09:00',360,{port:[{id:'a',c:'000010',q:7,p:71234,fx:null}]});await p.click('[data-act=settings]');ok((await p.innerText('#sheet [data-act=newsv]')).includes('새 소식'),'새 소식 표시');
- await p.click('[data-act=newsv]');const nv=await p.innerText('#sheet');ok(nv.includes('1.6.0')&&nv.includes('1.5.0')&&nv.includes('지금 버전'),'새로워진 점 화면');await p.click('#sheet .back');ok(!(await p.innerText('#sheet [data-act=newsv]')).includes('새 소식'),'본 뒤에는 표시가 사라짐');
+ await p.click('[data-act=newsv]');const nv=await p.innerText('#sheet');ok(nv.includes('1.7.0')&&nv.includes('1.6.0')&&nv.includes('1.5.0')&&nv.includes('지금 버전'),'새로워진 점 화면');await p.click('#sheet .back');ok(!(await p.innerText('#sheet [data-act=newsv]')).includes('새 소식'),'본 뒤에는 표시가 사라짐');
  await p.reload();await p.click('[data-act=settings]');ok(!(await p.innerText('#sheet [data-act=newsv]')).includes('새 소식'),'다시 켜도 기억');
  await p.click('[data-act=diag]');ok((await p.innerText('#sheet')).includes('기록된 오류가 없어요'),'처음에는 오류 없음');await p.click('[data-act=close]');const real=errs.length;
  await p.evaluate(()=>{for(let i=0;i<2;i++){const q=document.createElement('script');q.textContent="throw new Error('검사용 오류 <img src=x onerror=__x=1>')";document.body.append(q)}Promise.reject(new Error('검사용 약속 오류'))});await p.waitForTimeout(200);errs.length=real;

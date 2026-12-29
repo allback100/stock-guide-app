@@ -7,7 +7,7 @@ await ctx.addInitScript(([t,p])=>localStorage.setItem('jusik-gilljabi-v1',JSON.s
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.goto(URLX);await p.waitForTimeout(200);
 if(w===390){
- await p.click('.quick [data-act=calcmenu]');await p.click('.cm[data-act=fxopen]');ok((await p.textContent('#sheet-t'))==='환율 계산기','opens from home');
+ await p.click('.quick [data-act=calcmenu]');await p.click('.cm[data-act=fxopen]');ok((await p.textContent('#sheet-t'))==='계산기'&&await p.getAttribute('.cm[data-act=fxopen]','aria-pressed')==='true','opens from home');
  ok((await p.inputValue('#fx-amt'))==='100','default 100');
  ok((await p.textContent('#fx-out'))==='134,250','100 USD = 134,250 '+(await p.textContent('#fx-out')));
  ok((await p.textContent('#fx-read-to'))==='13만 4,250원','korean reading '+(await p.textContent('#fx-read-to')));

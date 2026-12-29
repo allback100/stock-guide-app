@@ -33,7 +33,7 @@ await p.click('[data-act=pfnew]');await p.fill('#pf-q','0');await p.click('[data
 await add('000010','10','74000');await add('000020','20','47000');await add('NWTK','3','390','1320');
 let hero=(await p.textContent('.pfhero')).replace(/\s+/g,' ');ok(hero.includes('3,347,538원')&&hero.includes('+123,138원 (+3.82%)')&&hero.includes('3,224,400원'),'totals '+hero);
 await add('000010','10','82800');ok((await p.textContent('.pflist')).includes('20주 · 평균 78,400원'),'merge avg 78,400');
-await p.click('.pfrow >> nth=1');await p.click('[data-act=pfavg]');ok((await p.textContent('#sheet-t'))==='투자 계산기'&&(await p.inputValue('#ic-q1'))==='20','port → avg calc prefill');
+await p.click('.pfrow >> nth=1');await p.click('[data-act=pfavg]');ok((await p.textContent('#sheet-t'))==='계산기'&&(await p.inputValue('#ic-q1'))==='20','port → avg calc prefill');
 await p.click('[data-act=close]');await p.reload();await p.waitForTimeout(150);
 ok((await p.textContent('.pfcard')).replace(/\s+/g,' ').includes('3종목'),'persist + home card');
 p.on('dialog',d=>d.accept());await p.click('.pfcard');await p.click('.pfrow >> nth=1');await p.click('[data-act=pfdel]');ok(await p.locator('.pfrow').count()===2,'delete');await p.click('.tabs [data-tab=home]');
@@ -42,12 +42,12 @@ await p.click('.hero [data-act=search]');await p.type('#sq','청솔');await p.cl
 // 4) 계산기
 await p.click('.tabs [data-tab=home]');await p.click('.quick [data-act=calcmenu]');ok(await p.locator('.cm').count()===4,'calc menu 4');
 await p.click('.cm[data-act=icavg]');await p.fill('#ic-q1','');await p.type('#ic-q1','10');await p.fill('#ic-p1','');await p.type('#ic-p1','80000');await p.fill('#ic-q2','');await p.type('#ic-q2','5');await p.fill('#ic-p2','');await p.type('#ic-p2','70000');await p.fill('#ic-now','');await p.type('#ic-now','70000');
-let res=(await p.textContent('#ic-res')).replace(/\s+/g,' ');ok(res.includes('76,667원')&&res.includes('4.17% 낮아져요')&&res.includes('본전까지 필요한 상승+9.52%'),'avg '+res.slice(0,120));
-await p.click('[data-act=icmode][data-v=ret]');await p.fill('#ic-rb','70,000');await p.type('#ic-rb','');await p.fill('#ic-rq','');await p.type('#ic-rq','10');await p.fill('#ic-rs','');await p.type('#ic-rs','77000');
-res=(await p.textContent('#ic-res')).replace(/\s+/g,' ');ok(res.includes('+70,000원')&&res.includes('+10.00%')&&res.includes('91,000원'),'ret + target table');
-await p.click('[data-act=icmode][data-v=tax]');await p.click('[data-act=ictm][data-v=kr]');await p.click('[data-act=icfee][data-v="0.015"]');await p.click('[data-act=ictax][data-v="0.20"]');
+let res=((await p.textContent('#ic-res'))+(await p.textContent('#ic-more'))).replace(/\s+/g,' ');ok(res.includes('76,667원')&&res.includes('4.17% 낮아져요')&&res.includes('본전까지 필요한 상승+9.52%'),'avg '+res.slice(0,120));
+await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(260);await p.click('.cm[data-act=icret]');await p.fill('#ic-rb','70,000');await p.type('#ic-rb','');await p.fill('#ic-rq','');await p.type('#ic-rq','10');await p.fill('#ic-rs','');await p.type('#ic-rs','77000');
+res=((await p.textContent('#ic-res'))+(await p.textContent('#ic-more'))).replace(/\s+/g,' ');ok(res.includes('+70,000원')&&res.includes('+10.00%')&&res.includes('91,000원'),'ret + target table');
+await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(260);await p.click('.cm[data-act=ictaxo]');await p.click('[data-act=ictm][data-v=kr]');await p.click('[data-act=icfee][data-v="0.015"]');await p.click('[data-act=ictax][data-v="0.20"]');
 for(const [k,v] of [['tb','70000'],['ts','77000'],['tq','10']]){await p.fill('#ic-'+k,'');await p.type('#ic-'+k,v)}
-res=(await p.textContent('#ic-res')).replace(/\s+/g,' ');ok(res.includes('+68,240원')&&res.includes('1,540원'),'tax kr '+res.slice(0,90));
+res=((await p.textContent('#ic-res'))+(await p.textContent('#ic-more'))).replace(/\s+/g,' ');ok(res.includes('+68,240원')&&res.includes('1,540원'),'tax kr '+res.slice(0,90));
 await p.click('[data-act=ictm][data-v=us]');for(const [k,v] of [['tb','100'],['ts','150'],['tq','10']]){await p.fill('#ic-'+k,'');await p.type('#ic-'+k,v)}
-res=(await p.textContent('#ic-res')).replace(/\s+/g,' ');ok(res.includes('+668,901원')&&res.includes('양도세'),'tax us '+res.slice(0,90));
+res=((await p.textContent('#ic-res'))+(await p.textContent('#ic-more'))).replace(/\s+/g,' ');ok(res.includes('+668,901원')&&res.includes('양도세'),'tax us '+res.slice(0,90));
 console.log(R.join('\n'));console.log(R.filter(x=>x.startsWith('BAD')).length,'BAD','errors',errs.length?errs:'none');await b.close();process.exit(R.some(x=>x.startsWith('BAD'))||errs.length?1:0)})();
