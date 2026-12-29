@@ -347,6 +347,7 @@ mark{background:var(--warnbg);color:inherit;border-radius:3px;padding:0 1px}
 .kc{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:4px 16px;margin-top:12px;container-type:inline-size}.krow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.krow:first-child{border-top:0}.krow .l{font-weight:700;line-height:1.3}.krow .l small{display:block;font-weight:500;color:var(--sub);font-size:.8125rem}.krow .f{display:grid;grid-auto-flow:column;gap:6px}.krow .icin{background:var(--soft);border-color:transparent;padding:0 10px}.krow .icin input{width:100%;min-height:2.75rem;color:var(--ink)}.krow .icin.q{width:5.25rem}.krow .icin.p{width:7.5rem}.krow .icin:focus-within{background:var(--card);border-color:var(--acc)}.krow .seg{margin:0}.krow.w{grid-template-columns:1fr}
 @container (max-width:19.4rem){.krow{grid-template-columns:minmax(0,1fr)}.krow .f{grid-auto-columns:minmax(0,1fr)}.krow .icin.q,.krow .icin.p{width:auto}.krow .f:has(.q+.p){grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}}
 .krow .icin:has(.kfresh),.krow .icin:has(.kfresh):focus-within{background:var(--accbg)}.fxamt .fxin:has(.kfresh){background:var(--accbg);border-radius:12px;padding:0 0 0 8px}.fxmh:has(.kfresh) .fxmin{background:color-mix(in srgb,var(--card) 55%,transparent);border-radius:12px;padding:0 8px}
+.kload{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--acc);font:inherit;font-weight:800;text-align:left;padding:4px 0;min-height:var(--lg)}.kload .pic{width:2.1rem}.kload span:nth-child(2){flex:1}.kar{display:inline-flex;transition:transform .15s}.kar.on{transform:rotate(90deg)}.kload+.krow{border-top:1px solid var(--line)}.kpick{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:2px 0 12px}
 .kch{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.kch .seg{flex:1 1 7rem}.kch .btn{flex:1 1 10.5rem;padding:4px 10px;white-space:nowrap}.kbox{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;margin-top:12px}.kbox .icgrid{margin-top:0}
 .sheet:has(#kx) .fxsec{background:var(--card);box-shadow:var(--shadow);border-radius:20px}.sheet:has(#kx) .fxbk>div{background:var(--soft)}
 .pad{display:none}.kpad .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));margin:auto -18px calc(-20px - env(safe-area-inset-bottom,0px));padding:12px 18px calc(16px + env(safe-area-inset-bottom,0px));background:var(--bg);z-index:4;box-shadow:0 -8px 16px -10px rgba(60,40,10,.25)}
@@ -2169,9 +2170,8 @@ function icBody(){const m=S.ic.mode,cur=S.ic.cur;
 }
 function icSheet(sel){
   const m=S.ic.mode,[top,more]=icCalc(),P=(S.port||[]).filter(h=>STOCK[h.c]),k=m==='tax'?['ictm','시장',[['kr','한국'],['us','미국']],S.ic.tm]:['iccur','단위',[['원','원'],['$','$']],S.ic.cur];
-  calcShell({avg:'icavg',ret:'icret',tax:'ictaxo'}[m],`<div id="ic-res" aria-live="polite">${top}</div><div class="kc">${icBody()}</div>
-   <div class="kch"><div class="seg" role="group" aria-label="${k[1]}">${k[2].map(([v,l])=>`<button type="button" data-act="${k[0]}" data-v="${v}" aria-pressed="${k[3]===v}">${l}</button>`).join('')}</div>${P.length?`<button type="button" class="btn" data-act="icload" aria-expanded="${!!S.icld}">${ic('book',18)} 내 주식 불러오기</button>`:''}</div>
-   ${P.length&&S.icld?`<div class="kbox"><div class="small muted" style="margin-bottom:8px">누르면 수량과 산 가격이 채워져요</div><div class="row wrap" style="gap:8px">${P.map(h=>`<button type="button" class="chip" data-act="icpick" data-id="${esc(h.id)}">${esc(STOCK[h.c].n)} ${nf(h.q)}주</button>`).join('')}</div></div>`:''}
+  calcShell({avg:'icavg',ret:'icret',tax:'ictaxo'}[m],`<div id="ic-res" aria-live="polite">${top}</div><div class="kc"><button type="button" class="kload" data-act="icload" aria-expanded="${!!S.icld}">${pic('bag')}<span>내 주식에서 불러오기</span><span class="kar${S.icld?' on':''}">${ic('chev',18)}</span></button>${S.icld?`<div class="kpick">${P.length?`<span class="small muted">누르면 수량과 산 가격이 채워져요</span><div class="row wrap" style="gap:8px">${P.map(h=>`<button type="button" class="chip" data-act="icpick" data-id="${esc(h.id)}">${esc(STOCK[h.c].n)} ${nf(h.q)}주</button>`).join('')}</div>`:`<span class="small muted">아직 기록한 주식이 없어요. 산 가격과 수량을 한 번 적어 두면 여기서 바로 불러와요.</span><button type="button" class="btn sm" data-act="pfnew">내 주식 기록하기</button>`}</div>`:''}${icBody()}</div>
+   <div class="kch"><div class="seg" role="group" aria-label="${k[1]}">${k[2].map(([v,l])=>`<button type="button" data-act="${k[0]}" data-v="${v}" aria-pressed="${k[3]===v}">${l}</button>`).join('')}</div></div>
    <div id="ic-more">${more}</div><p class="small muted" style="margin:8px 2px 14px">계산 결과는 참고용이에요. 투자 추천이 아니에요.</p>`,sel);
 }
 function icPick(id){const h=(S.port||[]).find(x=>x.id===id);if(!h)return;const s=STOCK[h.c],us=s.m==='us',P=v=>us?nf(v,2):nf(v),c=us?'$':'원',m=S.ic.mode;S.icld=false;
@@ -3564,7 +3564,7 @@ function privacySheet(){const b=(t,x)=>`<div class="box"><h3>${t}</h3><p style="
 /* ───────────── 새로워진 점 · 진단 정보 ───────────── */
 /* 앱을 고칠 때마다 맨 위에 한 덩어리 추가하고 CHANGELOG.md에도 같이 적어요 */
 const NEWV=[
- {v:'1.7.0',d:'2026-12-30',t:['계산기를 새로 만들었어요. 답이 맨 위에 크게 나오고, 환율·평균단가·수익률·세금을 바로 오가요','숫자를 누르면 큰 숫자판이 나와서 키보드가 답을 가리지 않아요','"내 주식 불러오기"로 수량과 산 가격을 한 번에 채워요']},
+ {v:'1.7.0',d:'2026-12-30',t:['계산기를 새로 만들었어요. 답이 맨 위에 크게 나오고, 환율·평균단가·수익률·세금을 바로 오가요','숫자를 누르면 큰 숫자판이 나와서 키보드가 답을 가리지 않아요','"내 주식에서 불러오기"로 수량과 산 가격을 한 번에 채워요']},
  {v:'1.6.0',d:'2026-12-30',t:['홈을 한 화면에 가깝게 줄였어요. 아래는 "내 종목 / 할 일" 버튼으로 바꿔 봐요','"오늘 증시 한눈에"와 "최신 뉴스 받기"를 큰 버튼으로 만들었어요','펼친 폴드와 태블릿에서는 내 종목과 할 일이 나란히 보여요']},
  {v:'1.5.0',d:'2026-12-29',t:['경제 일정을 2028년 3월까지 넣었어요. 달을 옆으로 밀어서 골라요','노동절(5월 3일)·제헌절(7월 19일) 대체공휴일 휴장을 넣었어요','한국 물가(12월 31일)와 한국 4분기 GDP(1월 21일) 날짜를 바로잡았어요','오류가 나면 기록해 두고, 진단 정보를 복사할 수 있어요','설정에 "새로워진 점"이 생겼어요']},
  {v:'1.4.2',d:'2026-12-25',t:['설정에 개인정보 안내를 넣었어요']},
@@ -3743,11 +3743,11 @@ document.addEventListener('click',e=>{
    case 'gostock':openStock(d.c);break;
    case 'mkthours':mktSheet();break;
    case 'port':S.pf={edit:null};S.mseg='hold';closeSheet();go('mine');break;
-   case 'pfnew':pfOpen('new');pfSheet('#pf-c');break;
-   case 'pfadd':pfOpen('new',d.c);pfSheet('#pf-q');break;
+   case 'pfnew':S.pfk=!!b.closest('#kx');pfOpen('new');pfSheet('#pf-c');break;
+   case 'pfadd':S.pfk=false;pfOpen('new',d.c);pfSheet('#pf-q');break;
    case 'pfedit':pfOpen(d.id);pfSheet();break;
-   case 'pfcancel':S.pf={edit:null};closeSheet();render(true);break;
-   case 'pfsave':if(pfSave()){closeSheet();if(S.tab==='mine')render(true);else{S.mseg='hold';go('mine')}}break;
+   case 'pfcancel':if(S.pfk&&S.pf.edit==='new'){S.pfk=false;S.pf={edit:null};icSheet('[data-act=icload]');break}S.pf={edit:null};closeSheet();render(true);break;
+   case 'pfsave':{const k=S.pfk&&S.pf.edit==='new',c=($('#pf-c')||{}).value;if(pfSave()){if(k){S.pfk=false;const h=S.port.find(x=>x.c===c);bgRender(true);if(h)icPick(h.id);break}closeSheet();if(S.tab==='mine')render(true);else{S.mseg='hold';go('mine')}}break}
    case 'pfdel':if(confirm('이 기록을 지울까요?')){S.port=S.port.filter(x=>x.id!==S.pf.edit);S.pf={edit:null};save();closeSheet();render(true);toast('기록을 지웠어요')}break;
    case 'sellopen':sellSheet(d.id);break;
    case 'sellsave':sellSave();break;
