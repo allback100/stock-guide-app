@@ -2,6 +2,7 @@
 const {chromium}=require('playwright');const sd=require('./_seed.js');
 let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('BAD',m)}else console.log('OK ',m)};
 const STOCKP=sd.STATES.find(x=>x[0]==='stock')[1],USP=sd.STATES.find(x=>x[0]==='stockus')[1],MKT=sd.STATES.find(x=>x[0]==='market')[1];
+const nf=v=>v.toFixed(2);
 (async()=>{const b=await chromium.launch();const errs=[];
  // 1) 한국 종목 화면
  let p=await sd.open(b,STOCKP);p.on('pageerror',e=>errs.push(e.message));
@@ -72,7 +73,7 @@ const STOCKP=sd.STATES.find(x=>x[0]==='stock')[1],USP=sd.STATES.find(x=>x[0]==='
  p=await sd.open(b,MKT);p.on('pageerror',e=>errs.push(e.message));
  const my=await p.evaluate(()=>JSON.parse(localStorage.getItem('jusik-gilljabi-v1')).my||null);
  const nC=await p.$$eval('.mcard',e=>e.length);ok(nC>=1,'market cards '+nC);
- ok(await p.$$eval('.mcard',e=>e.every(c=>c.querySelector('svg.msp')&&c.querySelectorAll('.rchip').length===3&&c.querySelector('.rbar i'))),'each card: 1-month chart, 3 change chips, range bar');
+ ok(await p.$$eval('.mcard',e=>e.every(c=>c.querySelector('svg.msp')&&c.querySelector('.st5')&&c.querySelectorAll('.rchip').length===3&&c.querySelector('.rbar i'))),'each card: 1-month chart, 3 change chips, range bar');
  // 숫자 맞는지: 1주·1개월·1년, 1년 범위 위치 (SER를 꺼내 보는 복사본으로 열어요)
  const fs=require('fs'),os=require('os'),path=require('path'),tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'c2-')),'index.html');
  {let h=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8');const i=h.lastIndexOf('</script>'),j=h.lastIndexOf('}',i);fs.writeFileSync(tmp,h.slice(0,j)+'window.SER=SER;'+h.slice(j))}
@@ -86,16 +87,11 @@ const STOCKP=sd.STATES.find(x=>x[0]==='stock')[1],USP=sd.STATES.find(x=>x[0]==='
  ok(chk.length===nC,'checked '+chk.length+' cards');await pc.close();
  const col=await p.$$eval('.rchip',e=>e.every(c=>{const v=parseFloat(c.querySelector('b').textContent);return v>0?c.classList.contains('up'):v<0?c.classList.contains('down'):true}));ok(col,'chip colors: up red / down blue');
  // 오늘 한눈에
- const rows=await p.$$eval('.drow',e=>e.map(r=>({n:r.querySelector('.dn').textContent,v:parseFloat(r.lastElementChild.textContent),u:!!r.querySelector('i.u'),w:parseFloat(r.querySelector('.dbar i').style.width)})));
- ok(rows.length===nC,'summary has a row per indicator');
- ok(rows.every((r,k)=>!k||rows[k-1].v>=r.v),'rows sorted high to low');
- ok(rows.every(r=>r.v>=0?r.u:!r.u),'bar side matches sign');
- ok(Math.max(...rows.map(r=>r.w))===50,'biggest move fills half');
- const head=await p.$eval('.dlist',e=>e.closest('.card').textContent);const U=rows.filter(r=>r.v>0).length,D=rows.filter(r=>r.v<0).length;
- ok(head.includes(`오른 ${U}개`)&&head.includes(`내린 ${D}개`),`up/down counts ${U}/${D}`);
- // 카드 누르면 지표 화면 + 기존 버튼 유지
- ok(await p.$$eval('.preset[data-act=inst]',e=>e.length)===3,'scenario buttons kept');
- await p.click('.mcard >> nth=1');ok(await p.$$eval('#ixwrap',e=>e.length)===1,'card opens indicator page');
+ const rows=await p.$$eval('.mcard .mv',e=>e.map(r=>parseFloat(r.lastElementChild.textContent.replace(/[▲ ]/g,'').replace('▼','-'))));const U=rows.filter(v=>v>0).length,D=rows.filter(v=>v<0).length;
+ const head=await p.$eval('.msum',e=>e.textContent);ok(head.includes(`오른 지표 ${U}개`)&&head.includes(`내린 지표 ${D}개`),`up/down counts ${U}/${D}`);
+ ok(head.includes(nf(Math.max(...rows.map(Math.abs)))+'%'),'biggest move shown');
+ // 누르면 펼쳐지고, 버튼을 누르면 지표 화면
+ await p.click('[data-act=mopen] >> nth=1');ok(await p.$$eval('.mdet',e=>e.filter(x=>!x.hidden).length)===1,'one row open');await p.click('.mdet:not([hidden]) [data-act=inst]');ok(await p.$$eval('#ixwrap',e=>e.length)===1,'row opens indicator page');
  await p.context().close();
  // 4) 넓은 화면 2줄, 좁은 화면 + 아주 큰 글자에서 넘침 없음
  p=await sd.open(b,MKT,{vp:{width:820,height:1180}});
@@ -107,8 +103,8 @@ const STOCKP=sd.STATES.find(x=>x[0]==='stock')[1],USP=sd.STATES.find(x=>x[0]==='
   for(const [nm,steps,extra] of [['market',MKT],['stock',STOCKP],['stock1y',STOCKP,'1Y']]){
    await q.goto(sd.URL);await q.waitForTimeout(100);for(const s of steps)await q.click(s);if(extra)await q.click(`#sxwrap [data-act=sper][data-p="${extra}"]`);
    const o=await q.evaluate(()=>{const W=document.documentElement.clientWidth,out=[];if(document.documentElement.scrollWidth>W+1)out.push('page scroll '+document.documentElement.scrollWidth);
-    document.querySelectorAll('.mcard *,#sxwrap *,.dlist *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&(r.right>W+.5||r.left<-.5))out.push((e.className&&e.className.baseVal===undefined?e.className:e.tagName)+' '+Math.round(r.left)+'-'+Math.round(r.right))});
-    document.querySelectorAll('.rchip,.drow .num,.mcard .b.num').forEach(e=>{if(e.scrollWidth>e.clientWidth+1)out.push('clipped '+e.textContent)});return out.slice(0,5)});
+    document.querySelectorAll('.mcard *,#sxwrap *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&(r.right>W+.5||r.left<-.5))out.push((e.className&&e.className.baseVal===undefined?e.className:e.tagName)+' '+Math.round(r.left)+'-'+Math.round(r.right))});
+    document.querySelectorAll('.rchip,.mcard .b.num').forEach(e=>{if(e.scrollWidth>e.clientWidth+1)out.push('clipped '+e.textContent)});return out.slice(0,5)});
    ok(o.length===0,`${vp.width}px font ${font} ${nm}: no overflow ${o.join(' | ')}`)}
   await ctx.close()}
  ok(errs.length===0,'no page errors '+errs.join(' | '));

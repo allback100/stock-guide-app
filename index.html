@@ -469,7 +469,6 @@ mark{background:var(--warnbg);color:inherit;border-radius:3px;padding:0 1px}
 .msp{display:block;width:100%;height:max(46px,2.875rem);margin-top:8px}
 .rchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .rchip{display:inline-flex;align-items:center;gap:4px;font-size:max(12px,.8125rem);padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--sub)}
-.mcard .rchip{background:var(--soft)}.card .mcard .rchip{background:var(--card)}
 .rchip.up b{color:var(--up)}.rchip.down b{color:var(--down)}
 .dlist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .drow{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;align-items:center;gap:8px;font-size:max(13px,.875rem)}
@@ -478,7 +477,15 @@ mark{background:var(--warnbg);color:inherit;border-radius:3px;padding:0 1px}
 .dbar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--sub)}
 .dbar i{position:absolute;top:0;bottom:0;border-radius:6px;min-width:2px}
 .dbar i.u{left:50%;background:var(--up)}.dbar i.d{right:50%;background:var(--down)}
-@media (min-width:640px){.mlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 흰 상자 안의 한 줄 목록: 그림 · 이름과 별 · 버튼 */
+.ibox{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:2px 16px}.irow{display:flex;align-items:center;gap:10px;padding:11px 0}.irow+.irow{border-top:1px solid var(--line)}.irow .pic,.adq .pic,.mhead .pic{width:2.5rem;flex:none}.irow .m,.adq .m,.mhead .m{flex:1;min-width:0}.irow .st5,.mhead .st5{display:block}
+.adh{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:18px 0 8px}.adh h3{margin:0}#ad>.adh:first-child{margin-top:4px}
+.sheet:has(#ad),.sheet:has(#ad) .sheet-head{background:var(--bg)}.adq{margin-top:10px}.adq>summary{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none}.adq>summary::-webkit-details-marker{display:none}.adq>summary .m>*{display:block}.adq>summary>svg{flex:none;transition:transform .15s}.adq[open]>summary>svg{transform:rotate(90deg)}.adq[open]>summary{border-bottom:1px solid var(--line);margin-bottom:4px}
+.shb{position:sticky;z-index:3;bottom:calc(-20px - env(safe-area-inset-bottom,0px));margin:16px -18px calc(-20px - env(safe-area-inset-bottom,0px));padding:12px 18px calc(18px + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -8px 16px -10px rgba(60,40,10,.25)}.shb p{margin:0 0 8px;font-size:.875rem}@media (max-height:560px){.shb{position:static;box-shadow:none}}
+.msum{padding:14px 16px}.msum h2{font-size:1.0625rem}.mcard+.mcard{border-top:1px solid var(--line)}.mhead{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:11px 0;container-type:inline-size}.mhead .m>.b{display:block}.mv{text-align:right;flex:none}.mv>span{display:block}.msw{flex:none;text-align:center;font-size:max(11px,.6875rem);line-height:1.2;color:var(--sub)}.msw .msp{display:block;width:4rem;height:1.75rem;margin:0}.mdet{background:var(--soft);border-radius:14px;padding:12px;margin-bottom:12px}.mdet .rchip{background:var(--card)}
+@container (max-width:17rem){.msw{display:none}}
+@media (min-width:640px){.mlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}.mlist .mcard:nth-child(2){border-top:0}}
+:root[data-theme=dark] .ibox{box-shadow:inset 0 0 0 1px var(--line)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ibox{box-shadow:inset 0 0 0 1px var(--line)}}
 .dchart svg{display:block;width:100%}
 .chart.dchart svg.pp{height:clamp(12rem,min(56vw,44vh),24rem)}
 .chart.dchart svg.vv{height:clamp(3rem,13vw,5rem);margin-top:4px;border-top:1px solid var(--line)}
@@ -809,6 +816,11 @@ const CONDS = [
 const COND = Object.fromEntries(CONDS.map(c=>[c.id,c]));
 /* 중요도: 주식을 처음 하는 사람이 종목을 고를 때 먼저 볼 순서 (수익이 난다는 뜻이 아니에요) */
 const CIMP={per:[5,'지금 주가가 비싼지 싼지 보는 첫 기준이에요'],roe:[5,'돈을 잘 버는 회사인지 알려 줘요'],debt:[5,'빚이 많은 회사는 어려울 때 크게 흔들려요'],cap:[4,'작은 회사일수록 주가가 크게 출렁여요'],opm:[4,'팔아서 진짜 남는 돈이 있는지 봐요'],growth:[4,'회사가 커지고 있는지 봐요'],pbr:[3,'PER과 같이 보면 비싼지 더 잘 알 수 있어요'],div:[3,'꾸준히 배당을 받고 싶을 때 봐요'],ma20:[3,'요즘 오르는 흐름인지 봐요'],foreign:[3,'한국 주식에서 큰손이 사고 있는지 봐요'],inst:[2,'외국인 순매수와 같이 보는 참고 자료예요'],vr:[2,'갑자기 관심이 몰린 종목인지 봐요'],rsi:[2,'너무 오르거나 내렸는지 보는 참고 자료예요'],high52:[2,'많이 오른 뒤라서 처음엔 조심해서 봐요']};
+const CPIC={cap:'corp',per:'calc',pbr:'pie',roe:'coin',opm:'ret',growth:'grow',debt:'cbok',div:'divcal',vr:'rhot',ma20:'ma',high52:'high52',rsi:'rsi',foreign:'glob',inst:'bank'};
+const CASK=[['ret','얼마나 잘 버는지 더 볼래요',['opm','growth']],['corp','튼튼하고 비싸지 않은지 볼래요',['cap','pbr']],['divcal','배당을 받고 싶어요',['div']],['candle','요즘 흐름이 궁금해요',['ma20','vr','rsi','high52']],['glob','큰손이 사는지 볼래요',['foreign','inst']]];
+/* 지표 중요도: 한국 주식에 영향이 큰 순서 */
+const IIMP={kospi:[5,'한국 주식 전체의 분위기예요'],usd:[5,'오르면 외국인이 한국 주식을 파는 경우가 많아요'],kosdaq:[4,'성장 기업들의 분위기예요'],wti:[4,'오르면 물가와 기업 비용이 올라요'],gold:[3,'불안할 때 오르는 편이에요'],jpy:[3,'일본과 경쟁하는 수출 기업에 영향을 줘요'],cny:[3,'중국에 수출하는 기업에 영향을 줘요'],dubai:[2,'우리나라 기름값에 영향을 줘요'],eur:[2,'유럽 여행과 수출에 영향을 줘요'],gbp:[1,'영국 여행이나 유학 때 봐요']};
+const byImp=L=>L.slice().sort((a,b)=>IIMP[b][0]-IIMP[a][0]);
 const IMPW={5:'꼭 보세요',4:'보면 좋아요',3:'알아 두면 좋아요',2:'익숙해지면 보세요',1:'나중에 봐도 돼요'};
 const st5=n=>`<span class="st5" role="img" aria-label="중요도 5점 만점에 ${n}점" style="--n:${n}"></span>`;
 
@@ -3274,42 +3286,38 @@ function wyMan(){
   openSheet(`${esc(X.name)} 흐름 분석`,`<button type="button" class="back" style="margin:0" data-act="whyman">${ic('back',20)} 숫자 고치기</button><div id="wy-tl">${wyTop(X,E,`<span class="tag">직접 넣은 숫자</span> ${t.mo}월 ${t.da}일 <b class="num">${wmHm()}</b>`)}</div><div id="wy-body">${wyBody(X,E)}</div><div class="row wrap" style="gap:8px;margin-top:14px">${wmLinks(w.n)}</div>${WYHOW()}<p class="small muted" style="margin-top:10px">넣은 숫자가 맞아야 분석도 맞아요. 투자 추천이 아니에요.</p>`);lastFocus=lf}
 
 /* ───────────── 화면: 시장 지표 ───────────── */
-/* 시장지표 목록 카드: 1개월 흐름, 1주·1개월·1년 변화, 1년 범위에서 지금 위치, 오늘 고가·저가 */
-function mCard(id){
+/* 내 지표 한 줄: 이름·별·한 달 흐름·값. 누르면 뜻, 1주·1개월·1년 변화, 1년 범위에서 지금 위치, 오늘 고가·저가가 펼쳐져요 */
+function mCard(id,op){
   const i=INST[id],a=SER[id],e=N-1,d=instData(id),M=d.M,F=v=>fmtInst(i,v),ret=k=>(a[e]/a[e-k]-1)*100;
-  const m=a.slice(-22),mn=Math.min(...m),mx=Math.max(...m),W=300,H=46,rr=mx-mn||1,f1=v=>v.toFixed(1);
-  const pts=m.map((v,k)=>f1(k/(m.length-1)*W)+','+f1(H-4-(v-mn)/rr*(H-8))).join(' '),up=m[m.length-1]>=m[0],col=up?'var(--up)':'var(--down)',bg=up?'var(--upbg)':'var(--downbg)',y0=f1(H-4-(m[0]-mn)/rr*(H-8));
+  const m=a.slice(-22),mn=Math.min(...m),mx=Math.max(...m),W=64,H=28,rr=mx-mn||1,f1=v=>v.toFixed(1);
+  const pts=m.map((v,k)=>f1(k/(m.length-1)*W)+','+f1(H-3-(v-mn)/rr*(H-6))).join(' '),col=m[m.length-1]>=m[0]?'var(--up)':'var(--down)';
   const lo=Math.min(...a),hi=Math.max(...a),pos=Math.min(Math.max((a[e]-lo)/(hi-lo||1)*100,0),100),pw=pos<20?'바닥 근처':pos>80?'꼭대기 근처':'중간쯤';
   const chip=(l,q)=>`<span class="rchip ${q>0?'up':q<0?'down':''}">${l} <b class="num">${q>0?'+':''}${nf(q,1)}%</b></span>`;
-  return `<button type="button" class="item mcard" data-act="inst" data-id="${id}">
-   <span class="row between" style="align-items:flex-start;gap:8px"><span class="wl">${iic(i)}<span style="min-width:0"><span class="b" style="display:block">${esc(i.name)}</span><span class="small muted">${i.grp}</span>${liveTag(id)}</span></span><span style="text-align:right"><span class="b num" style="display:block">${esc(F(i.v))}</span><span class="small b num ${sign(i.ch)}">${chTxt(i.ch)}</span></span></span>
-   <svg class="msp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}" fill="${bg}"/><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--sub)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-   <span class="row between small muted" style="margin-top:2px"><span>1개월 전</span><span>오늘</span></span>
+  return `<div class="mcard" data-id="${id}"><button type="button" class="mhead" data-act="mopen" data-id="${id}" aria-expanded="${op}" aria-controls="md-${id}">${iic(i)}<span class="m"><span class="b">${esc(i.name)}</span>${st5(IIMP[id][0])}${liveTag(id)}</span>
+   <span class="msw" aria-hidden="true"><svg class="msp" viewBox="0 0 ${W} ${H}"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></svg><span>한 달</span></span>
+   <span class="mv"><span class="b num">${esc(F(i.v))}</span><span class="small b num ${sign(i.ch)}">${chTxt(i.ch)}</span></span></button>
+   <div class="mdet" id="md-${id}" ${op?'':'hidden'}><p style="margin:0">${esc(IIMP[id][1])}</p>
    <span class="rchips">${chip('1주',ret(5))}${chip('1개월',ret(21))}${chip('1년',ret(N-1))}</span>
    <span class="rng"><span class="row between small"><span class="muted">1년 범위</span><span class="muted">지금 <b class="ink">${pw}</b></span></span><span class="rbar"><i style="left:${pos.toFixed(1)}%"></i></span><span class="row between small muted num" style="gap:8px;flex-wrap:wrap"><span>${esc(F(lo))}</span><span>${esc(F(hi))}</span></span></span>
    <span class="small muted num" style="display:block;margin-top:6px">오늘 고가 ${esc(F(d.H[M-1]))} · 저가 ${esc(F(d.L[M-1]))}</span>
-  </button>`;
+   <button type="button" class="btn" style="width:100%;margin-top:10px" data-act="inst" data-id="${id}">차트와 쉬운 설명 보기</button></div></div>`;
 }
-/* 오늘 한눈에: 내 지표가 어제보다 얼마나 움직였는지 가운데 선 기준 막대로 */
+/* 오늘 한눈에: 오른 지표·내린 지표 개수와 가장 크게 움직인 것 */
 function mktSum(){
   const L=S.my.map(id=>INST[id]).filter(Boolean);if(!L.length)return '';
-  const u=L.filter(i=>i.ch>0).length,dn=L.filter(i=>i.ch<0).length,mx=Math.max(...L.map(i=>Math.abs(i.ch)))||1,top=L.slice().sort((a,b)=>Math.abs(b.ch)-Math.abs(a.ch))[0];
-  const rows=L.slice().sort((a,b)=>b.ch-a.ch).map(i=>`<div class="drow"><span class="dn">${esc(i.name)}</span><span class="dbar"><i class="${i.ch>=0?'u':'d'}" style="width:${(Math.abs(i.ch)/mx*50).toFixed(1)}%"></i></span><span class="num b ${sign(i.ch)}">${i.ch>0?'+':''}${nf(i.ch,2)}%</span></div>`).join('');
-  return `<div class="card"><div class="row between wrap" style="gap:6px"><h2 style="margin:0">오늘 한눈에</h2><span class="small"><b class="up">오른 ${u}개</b> · <b class="down">내린 ${dn}개</b></span></div>
-   <p class="small muted" style="margin:6px 0 0">가장 크게 움직인 건 <b class="ink">${esc(top.name)}</b> (${top.ch>0?'+':''}${nf(top.ch,2)}%)이에요.</p>
-   <div class="dlist" role="img" aria-label="내 지표 어제보다 변화: ${L.map(i=>`${i.name} ${i.ch>0?'+':''}${nf(i.ch,2)}%`).join(', ')}">${rows}</div>
-   <p class="small muted" style="margin:6px 0 0">가운데 선에서 오른쪽(빨강)은 어제보다 오른 것, 왼쪽(파랑)은 내린 것이에요.</p></div>`;
+  const u=L.filter(i=>i.ch>0).length,dn=L.filter(i=>i.ch<0).length,top=L.slice().sort((a,b)=>Math.abs(b.ch)-Math.abs(a.ch))[0];
+  return `<div class="card msum"><h2 style="margin:0">오른 지표 <span class="up">${u}개</span>, 내린 지표 <span class="down">${dn}개</span></h2>
+   <p class="small muted" style="margin:4px 0 0">어제보다 가장 크게 움직인 건 <b class="ink">${esc(top.name)}</b> <b class="num ${sign(top.ch)}">${top.ch>0?'+':''}${nf(top.ch,2)}%</b></p></div>`;
 }
 function viewMarket(){
   if(S.inst&&INST[S.inst])return viewInst();
   const fxc=fxCalc();
-  return `<h1>오늘 시장, 어떨까?</h1>${mktSeg('market')}${mktSum()}${ksCard()}
-  <button type="button" class="sigbar fxentry" data-act="fxopen">${pic('fxc')}<span class="sigt"><b>환율 계산기</b><span class="small muted num">${esc(fxFmt(S.fx.from,fxc.a))} ${esc(FXI[S.fx.from][5])} = ${esc(fxFmt(S.fx.to,fxc.out))} ${esc(FXI[S.fx.to][5])}</span></span><span class="why">계산하기${ic('chev',16)}</span></button>
-  <div class="hscroll" style="margin-top:12px">
-   ${[['usd','환율이 오르면?','수출 기업, 해외여행, 외국인 매매에 영향'],['wti','유가가 오르면?','기름값, 항공·운송, 물가와 금리'],['gold','금값이 오르면?','불안할 때 몰리는 안전자산']].map(([id,t,d])=>`<button type="button" class="preset sc" data-act="inst" data-id="${id}" data-scn="up">${pic({usd:'glob',wti:'up',gold:'coin'}[id],'pr')}<b>${t}</b><span class="small muted">${d}</span><span class="small" style="color:var(--acc);font-weight:700">쉬운 설명 보기 →</span></button>`).join('')}
-  </div>
-  <div class="row between" style="margin-top:18px"><h2 style="margin:0">내 지표</h2><button type="button" class="btn sm" data-act="pickinst">${ic('plus',16)} 지표 추가·편집</button></div>
-  <div class="list mlist">${S.my.map(mCard).join('')}</div>`;
+  const my=byImp(S.my),op=S.mop;
+  return `<h1>오늘 시장, 어떨까?</h1>${mktSeg('market')}${mktSum()}
+  <div class="row between" style="margin-top:18px"><h2 style="margin:0">내 지표 ${my.length}개</h2><button type="button" class="btn sm" data-act="pickinst">${ic('plus',16)} 지표 추가·편집</button></div>
+  <p class="small muted" style="margin:4px 0 10px">별이 많을수록 한국 주식에 영향이 큰 지표예요. 누르면 설명이 펼쳐져요.</p>
+  <div class="ibox mlist">${my.map(id=>mCard(id,id===op)).join('')}</div>${ksCard()}
+  <button type="button" class="sigbar fxentry" style="margin-top:12px" data-act="fxopen">${pic('fxc')}<span class="sigt"><b>환율 계산기</b><span class="small muted num">${esc(fxFmt(S.fx.from,fxc.a))} ${esc(FXI[S.fx.from][5])} = ${esc(fxFmt(S.fx.to,fxc.out))} ${esc(FXI[S.fx.to][5])}</span></span><span class="why">계산하기${ic('chev',16)}</span></button>`;
 }
 function viewInst(){
   const i=INST[S.inst],scn=S.scn==='down'?'down':'up',sc=i[scn];
@@ -3485,19 +3493,22 @@ function sheetBack(){const k=shKeep,w=$('#sheet');shKeep=null;if(!k||w.hidden){c
 function condSheet(k,newId){
   const id=newId||S.conds[k][0],c=COND[id],cur=newId?c.def:S.conds[k][1],t=TERM[c.term];
   S._edit={k,id,o:cur};
-  openSheet(esc(c.label),`<div class="row wrap"><span class="tag grey">${c.cat}</span>${c.kr?'<span class="tag kr">한국 전용</span>':''}</div>
+  openSheet(esc(c.label),`${newId?`<button type="button" class="back" style="margin:0 0 4px;display:flex" data-act="addback">${ic('back',20)} 조건 목록</button>`:''}<div class="row wrap"><span class="tag grey">${c.cat}</span>${c.kr?'<span class="tag kr">한국 전용</span>':''}</div>
    <div class="impl" style="margin-top:8px">${st5(CIMP[id][0])}<b>${IMPW[CIMP[id][0]]}</b><span class="small muted">${esc(CIMP[id][1])}</span></div>
    <div class="box"><h3>이게 뭐예요?</h3><p style="margin:0">${esc(t.short)}</p><p class="small" style="margin:6px 0 0">${esc(t.ex)}</p><div style="margin-top:6px">${T(c.term,'자세한 설명')}</div></div>
    <label>기준 고르기</label><p class="small muted" style="margin:0">${esc(c.hint)}</p>
    <div class="opt" role="group" aria-label="기준">${c.o.map((o,j)=>`<button type="button" data-act="opt" data-j="${j}" aria-pressed="${j===cur}">${esc(o.l)}</button>`).join('')}</div>
    <button type="button" class="btn pri lg" style="margin-top:16px" data-act="savec">${newId?'이 조건 추가하기':'바꾸기'}</button>`);
 }
-function addMenu(){
-  const has=new Set(S.conds.map(c=>c[0]));
-  openSheet('조건 추가하기',`<p class="muted small" style="margin-top:0">별이 많을수록 먼저 보면 좋은 조건이에요. 처음이라면 별 5개부터 골라 보세요. 밑줄 친 말을 누르면 뜻이 나와요.</p>
-   ${CATS.map(cat=>`<h3 style="margin-top:16px">${cat}${cat==='수급'?' <span class="tag kr">한국 전용</span>':''}</h3>
-   <div class="list" style="margin-top:6px">${CONDS.filter(c=>c.cat===cat).map(c=>`<div class="cond" style="background:var(--bg)"><div class="body"><div class="b">${T(c.term,c.label)}</div><div class="impl">${st5(CIMP[c.id][0])}<b>${IMPW[CIMP[c.id][0]]}</b></div><div class="small muted">${esc(TERM[c.term].short)}</div></div>${has.has(c.id)?'<span class="pill ok">추가됨</span>':`<button type="button" class="btn sm" data-act="pickc" data-id="${c.id}">추가</button>`}</div>`).join('')}</div>`).join('')}
-   <p class="small muted" style="margin-top:14px">별은 초보자가 먼저 볼 순서예요. 별이 많다고 주가가 오른다는 뜻은 아니에요.</p>`);
+/* 조건 추가: 별 5개짜리 3개를 먼저 보여 주고, 나머지는 궁금한 질문을 눌러 펼쳐요. back이면 고르던 자리로 돌아와요 */
+function addMenu(back){
+  const has=new Set(S.conds.map(c=>c[0])),kp=back&&S._ad||{},n=S.conds.length?fullCount():0;
+  const row=id=>{const c=COND[id],[st,w]=CIMP[id];return `<div class="irow">${pic(CPIC[id])}<div class="m"><div class="b">${T(c.term,c.label)}</div>${st5(st)}<div class="small muted">${esc(w)}</div></div>${has.has(id)?'<span class="pill ok">추가됨</span>':`<button type="button" class="btn sm" data-act="pickc" data-id="${id}" aria-label="${esc(c.label)} 추가">추가</button>`}</div>`};
+  openSheet('조건 추가하기',`<div id="ad"><div class="adh">${st5(5)}<h3>처음이라면 이 3개</h3></div><div class="ibox">${CONDS.filter(c=>CIMP[c.id][0]===5).map(c=>row(c.id)).join('')}</div>
+   <div class="adh"><h3>더 궁금한 게 있다면</h3></div>${CASK.map(([p,t,L],k)=>`<details class="ibox adq" data-q="${k}" ${(kp.q||[]).includes(String(k))?'open':''}><summary>${pic(p)}<span class="m"><b>${t}</b><span class="small muted">${L.map(x=>esc(COND[x].label)).join(' · ')}</span></span>${ic('chev',18)}</summary>${L[0]==='foreign'?'<p class="small muted" style="margin:0 0 4px"><span class="tag kr">한국 전용</span> 한국 종목에만 있는 자료예요.</p>':''}${L.map(row).join('')}</details>`).join('')}
+   <p class="small muted" style="margin:14px 0 0">별은 초보자가 먼저 볼 순서예요. 별이 많다고 주가가 오른다는 뜻은 아니에요. 밑줄 친 말을 누르면 뜻이 나와요.</p>
+   ${S.conds.length?`<div class="shb"><p class="num">지금 조건 <b>${S.conds.length}개</b> · 맞는 종목 <b>${n}개</b></p><button type="button" class="btn pri lg" data-act="results">종목 보기</button></div>`:''}</div>`);
+  if(back){const sh=$('#sheet .sheet');sh.scrollTop=kp.y||0;const a=$('[data-act=addc]');if(a)lastFocus=a}
 }
 function alertSheet(t){
   t=t&&validTarget(t)?t:(S.my[0]||'usd');
@@ -3530,9 +3541,9 @@ function alertMsg(){
   m.style.color='var(--sub)';m.textContent=`${nameOf(a.t)}이(가) ${fmtTarget(a.t,v)} ${a.dir==='up'?'이상이':'이하가'} 되면 알려 드려요. (지금보다 ${nf((v/cur-1)*100,1)}%)`;return true;
 }
 function instPicker(){
-  openSheet('지표 추가·편집',`<p class="muted small" style="margin-top:0">시장 지표 화면에 보일 항목을 골라요. 다른 나라 환율도 추가할 수 있어요.</p>
-   ${['지수','원자재','환율'].map(g=>`<h3 style="margin-top:14px">${g}</h3><div class="row wrap">${INSTS.filter(i=>i.grp===g).map(i=>`<button type="button" class="chip" data-act="toggleinst" data-id="${i.id}" aria-pressed="${S.my.includes(i.id)}">${esc(i.name)}</button>`).join('')}</div>`).join('')}
-   <button type="button" class="btn pri lg" style="margin-top:18px" data-act="close">완료</button>`);
+  openSheet('지표 추가·편집',`<div id="ad"><p class="muted small" style="margin:0">켜 둔 지표만 시장 화면에 나와요. 별이 많은 것부터 켜 보세요.</p>
+   ${['지수','환율','원자재'].map(g=>`<div class="adh"><h3>${g}</h3></div><div class="ibox">${byImp(INSTS.filter(i=>i.grp===g).map(i=>i.id)).map(id=>`<div class="irow">${iic(INST[id])}<div class="m"><div class="b">${esc(INST[id].name)}</div>${st5(IIMP[id][0])}<div class="small muted">${esc(IIMP[id][1])}</div></div><button type="button" class="switch" role="switch" data-act="toggleinst" data-id="${id}" aria-checked="${S.my.includes(id)}" aria-label="${esc(INST[id].name)} 시장 화면에 보이기"></button></div>`).join('')}</div>`).join('')}
+   <div class="shb"><button type="button" class="btn pri lg" data-act="close">완료</button></div></div>`);
 }
 function briefSheet(id){
   const x=BRI[id];if(!x)return;const B=BRIEF[x.k],dr=bv(x.dir);
@@ -3573,6 +3584,7 @@ function privacySheet(){const b=(t,x)=>`<div class="box"><h3>${t}</h3><p style="
 /* ───────────── 새로워진 점 · 진단 정보 ───────────── */
 /* 앱을 고칠 때마다 맨 위에 한 덩어리 추가하고 CHANGELOG.md에도 같이 적어요 */
 const NEWV=[
+ {v:'1.8.0',d:'2026-12-30',t:['조건마다 중요도를 별 5개로 알려 줘요. 처음이라면 별 5개짜리 3개부터 골라 보세요','조건 추가는 궁금한 질문을 눌러서 골라요. 여러 개를 이어서 넣을 수 있어요','내 지표가 한 줄씩 보여요. 누르면 설명과 변화가 펼쳐져요']},
  {v:'1.7.0',d:'2026-12-30',t:['계산기를 새로 만들었어요. 답이 맨 위에 크게 나오고, 환율·평균단가·수익률·세금을 바로 오가요','숫자를 누르면 큰 숫자판이 나와서 키보드가 답을 가리지 않아요','"내 주식에서 불러오기"로 수량과 산 가격을 한 번에 채워요','앱 안의 버튼 모양을 하나로 맞췄어요. 가장 중요한 버튼은 늘 같은 진한 색이에요']},
  {v:'1.6.0',d:'2026-12-30',t:['홈을 한 화면에 가깝게 줄였어요. 아래는 "내 종목 / 할 일" 버튼으로 바꿔 봐요','"오늘 증시 한눈에"와 "최신 뉴스 받기"를 큰 버튼으로 만들었어요','펼친 폴드와 태블릿에서는 내 종목과 할 일이 나란히 보여요']},
  {v:'1.5.0',d:'2026-12-29',t:['경제 일정을 2028년 3월까지 넣었어요. 달을 옆으로 밀어서 골라요','노동절(5월 3일)·제헌절(7월 19일) 대체공휴일 휴장을 넣었어요','한국 물가(12월 31일)와 한국 4분기 GDP(1월 21일) 날짜를 바로잡았어요','오류가 나면 기록해 두고, 진단 정보를 복사할 수 있어요','설정에 "새로워진 점"이 생겼어요']},
@@ -3713,12 +3725,13 @@ document.addEventListener('click',e=>{
    case 'preset':{const p=PRESETS.find(x=>x.id===d.id);S.conds=p.r.map(x=>x.slice());S.preset=p.id;if(p.kr)S.mkt='kr';S.tab='find';S.fv='build';save();render(true);if(b.closest('.card'))scrollTo(0,0);toast(`"${p.name}" 조건을 적용했어요`);break}
    case 'mkt':S.mkt=d.m;save();render(true);break;
    case 'addc':addMenu();break;
-   case 'pickc':condSheet(null,d.id);break;
+   case 'pickc':S._ad={y:$('#sheet .sheet').scrollTop,q:[...document.querySelectorAll('#ad details[open]')].map(x=>x.dataset.q)};condSheet(null,d.id);break;
+   case 'addback':addMenu(true);break;
    case 'editc':condSheet(+d.k);break;
    case 'delc':S.conds.splice(+d.k,1);S.preset=null;save();render(true);break;
    case 'opt':S._edit.o=+d.j;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));break;
-   case 'savec':{const E=S._edit;if(E.k===null)S.conds.push([E.id,E.o]);else S.conds[E.k]=[E.id,E.o];S.preset=null;save();closeSheet();render(true);toast(E.k===null?'조건을 추가했어요':'조건을 바꿨어요');break}
-   case 'results':S.fv='results';render();scrollTo(0,0);break;
+   case 'savec':{const E=S._edit;if(E.k===null)S.conds.push([E.id,E.o]);else S.conds[E.k]=[E.id,E.o];S.preset=null;save();closeSheet();render(true);if(E.k===null)addMenu(true);toast(E.k===null?'조건을 추가했어요':'조건을 바꿨어요');break}
+   case 'results':if(!$('#sheet').hidden)closeSheet();S.fv='results';render();scrollTo(0,0);break;
    case 'fv':S.fv=d.v;render();scrollTo(0,0);break;
    case 'partial':S.partial=!S.partial;render(true);break;
    case 'stock':openStock(d.c);break;
@@ -3818,10 +3831,11 @@ document.addEventListener('click',e=>{
    case 'iper':S.dper=d.p;render(true);{const x=document.querySelector(`[data-act=iper][data-p="${d.p}"]`);if(x)x.focus({preventScroll:true})}break;
    case 'ima':{const m=+d.m;S.dma=S.dma.includes(m)?S.dma.filter(x=>x!==m):[...S.dma,m].sort((a,b)=>a-b);save();render(true);const x=document.querySelector(`[data-act=ima][data-m="${m}"]`);if(x)x.focus({preventScroll:true});break}
    case 'inst':S.tab='market';S.inst=d.id;S.scn=d.scn||'up';render();scrollTo(0,0);break;
+   case 'mopen':{const on=b.getAttribute('aria-expanded')!=='true';S.mop=on?d.id:null;document.querySelectorAll('.mcard').forEach(x=>{const y=on&&x.dataset.id===d.id;x.querySelector('.mhead').setAttribute('aria-expanded',y);x.querySelector('.mdet').hidden=!y});break}
    case 'instback':S.inst=null;render();scrollTo(0,0);break;
    case 'scn':S.scn=d.s;render(true);break;
    case 'pickinst':instPicker();break;
-   case 'toggleinst':{const i=S.my.indexOf(d.id);if(i>=0){if(S.my.length===1){toast('최소 1개는 남겨 주세요');break}S.my.splice(i,1)}else S.my.push(d.id);b.setAttribute('aria-pressed',S.my.includes(d.id));save();break}
+   case 'toggleinst':{const i=S.my.indexOf(d.id);if(i>=0){if(S.my.length===1){toast('최소 1개는 남겨 주세요');break}S.my.splice(i,1)}else S.my.push(d.id);b.setAttribute('aria-checked',S.my.includes(d.id));save();break}
    case 'newalert':alertSheet(d.t);break;
    case 'al-dir':S._al.dir=d.d;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));alertFill(true);break;
    case 'al-q':{const cur=curVal(S._al.t),dec=S._al.t.startsWith('s:')?(STOCK[S._al.t.slice(2)].m==='us'?2:0):INST[S._al.t].dec;$('#al-v').value=(cur*(1+(+d.p)/100)).toFixed(dec);alertMsg();break}

@@ -9,12 +9,12 @@ for(const [iso,want] of [['2027-05-05T01:00:00Z','한국 오늘 휴장 (어린�
 let p=await mk(null,'2027-11-25T03:00:00Z');ok((await p.textContent('.mstat')).includes('11/26(금) 밤 23:30'),'US Thanksgiving skipped: '+(await p.textContent('.mstat')).replace(/\s+/g,' '));
 await p.click('.mstat');ok((await p.textContent('#sheet')).includes('추수감사절'),'hours sheet lists extra holiday');await p.context().close();
 // 2) 정보 창: 손가락 반대쪽
-p=await mk();await p.click('.tabs [data-act=tab][data-tab=market]');await p.click('.item[data-act=inst][data-id=kospi]');
+p=await mk();await p.click('.tabs [data-act=tab][data-tab=market]');await p.evaluate(()=>{if(document.querySelector('[data-act=mopen][data-id=kospi]').getAttribute('aria-expanded')!=='true')document.querySelector('[data-act=mopen][data-id=kospi]').click()});await p.click('.mdet [data-act=inst][data-id=kospi]');
 const cb=await (await p.$('#ixwrap .chart.dchart')).boundingBox();
 await p.mouse.move(cb.x+cb.width*.9,cb.y+60);let tb=await (await p.$('#ixwrap .tip')).boundingBox();ok(tb.x+tb.width<cb.x+cb.width*.9,'finger right → tip does not cover finger');
 await p.mouse.move(cb.x+cb.width*.1,cb.y+60);tb=await (await p.$('#ixwrap .tip')).boundingBox();ok(tb.x>cb.x+cb.width*.1,'finger left → tip does not cover finger');
 // 3) 눈금 글자 12px 이상 (가장 작은 글자 크기 설정에서)
-await p.context().close();p=await mk({font:0},null,360);await p.click('.tabs [data-act=tab][data-tab=market]');await p.click('.item[data-act=inst][data-id=kospi]');
+await p.context().close();p=await mk({font:0},null,360);await p.click('.tabs [data-act=tab][data-tab=market]');await p.evaluate(()=>{if(document.querySelector('[data-act=mopen][data-id=kospi]').getAttribute('aria-expanded')!=='true')document.querySelector('[data-act=mopen][data-id=kospi]').click()});await p.click('.mdet [data-act=inst][data-id=kospi]');
 const fsz=await p.$$eval('#ixwrap .yl, #ixwrap .pl, #ixwrap .dates',x=>Math.min(...x.map(e=>parseFloat(getComputedStyle(e).fontSize))));ok(fsz>=12,'axis text ≥12px: '+fsz);
 await p.context().close();
 // 4) 홈에 보일 것
