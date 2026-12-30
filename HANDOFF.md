@@ -1,17 +1,17 @@
 # 이어받기 (2026-12-30, 주식 길잡이 2.0.1)
 
-브랜치 `claude/gpt-qa-2.0.1` (이 PC에만 있음). 커밋은 이 저장소의 기존 이름(`Claude <noreply@anthropic.com>`)을 `git -c`로 그때만 넣는다. **main 합치기는 곧 배포라서 사용자 승인 없이는 하지 않는다** (전체 규칙이 CLAUDE.md의 "묻지 말고 합친다"보다 먼저).
+2.0.1은 main에 합쳐 배포한다(2026-12-31 사용자 승인). 커밋은 이 저장소의 기존 이름(`Claude <noreply@anthropic.com>`)을 `git -c`로 그때만 넣는다. **main 합치기는 곧 배포라서 다음에도 사용자 승인 없이는 하지 않는다** (전체 규칙이 CLAUDE.md의 "묻지 말고 합친다"보다 먼저).
 
 ## 끝난 것
 - GPT 1차 점검 17건, 폭 320 화면 겹침, GPT 2차 재검토 8건 수정 (`index.html`)
 - `qa/gptfix.js` 80개 통과, `CHANGELOG.md`·새로워진 점(2.0.1)·`app/page.js` 맞춤
 - GPT 점검은 작업당 최대 2회를 다 씀
 
+- 전체 회귀 검사와 `samescreen` 비교 끝남 (결과는 `QA_HISTORY.md` 2.0.1). 2026-12-31 사용자가 main 배포를 승인함
+
 ## 남은 것
-1. **전체 회귀 검사**: 2차 수정 뒤에는 `syntax`와 `gptfix`만 돌렸다. `qa/run.js feat`, 그리고 `matrix.js`를 `SCREENS=home,hometodo,mine,note,cal,alert,settings,icavg,icret,ictax,hold2,addopen,more,find`로 돌린다. 1차 수정 뒤에는 five2, coach, feat, feat2, calc, dchart, condalert, heroart, why, wrapchk까지 통과하고 중단했다
-2. 합치기 전 `samescreen.js`로 안 바꾼 화면 비교
-3. `app/app.json`의 version·versionCode는 그대로(2.0.0 / 17). 새 APK를 낼 때 올린다
-4. 사용자 승인 → main 합치기 → CLAUDE.md의 "합친 뒤" 순서
+1. `app/app.json`의 version·versionCode는 그대로(2.0.0 / 17). 새 APK를 낼 때 올린다. APK 만들기는 아직 안 함
+2. 실제 휴대폰과 TalkBack 확인
 
 ## 이 PC에서 검사할 때
 - 프로젝트에 playwright가 없다. 다른 폴더에 설치해 `NODE_PATH`로 쓰고, 설치된 크롬을 `channel:'chrome'`으로 연다
