@@ -13,7 +13,7 @@ await p.evaluate(()=>window.dispatchEvent(new MessageEvent('message',{data:JSON.
 await p.click('[data-act=settings]');await p.click('#sheet [data-act=backup]');ok((await p.textContent('[data-act=bksave]')).includes('공유'),'앱에서는 "공유해서 보관하기"');
 await p.click('[data-act=bksave]');const m=await p.evaluate(()=>window.__msgs.find(x=>x.type==='backup:share'));ok(m&&m.text.startsWith('JGB1:'),'backup:share 메시지');
 await p.click('[data-act=close]');
-await p.click('.tabs [data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');await p.click('[data-act=dchart]');
+await p.click('.tabs [data-tab=find]');await p.click('[data-act=results]');await p.click('[data-act=partial]');await p.click('.item[data-act=stock] >> nth=0');await p.click('[data-act=stab][data-v=chart]');await p.click('[data-act=dchart]');
 const back=()=>p.evaluate(BACK);
 await back();ok(await p.evaluate(()=>document.getElementById('sheet').hidden),'뒤로: 창 닫기');
 const ti=()=>p.evaluate(()=>document.getElementById('sheet').hidden?'닫힘':document.getElementById('sheet-t').textContent),press=(a,o={})=>p.evaluate(([a,o])=>{const b=document.createElement('button');b.dataset.act=a;Object.assign(b.dataset,o);document.body.append(b);b.click();b.remove()},[a,o]);

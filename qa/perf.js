@@ -18,7 +18,7 @@ await t('캘린더 탭','main [data-act=tab][data-tab=cal]',150);
 await t('달력으로 보기','[data-act=calv][data-v=grid]',150);
 await t('달력 날짜 누르기','.cgc.has',150);
 await t('내 주식','.tabs [data-tab=mine]',150);await t('점검 일지','[data-act=mseg][data-v=note]',150);await t('사기 전 점검 열기','[data-act=ccnew]',150);await p.keyboard.press('Escape');
-await p.click('.tabs [data-tab=find]');await p.evaluate(()=>{const x=document.createElement('button');x.dataset.act='stock';x.dataset.c='000010';document.body.append(x);x.click();x.remove()});await p.waitForTimeout(60);
+await p.click('.tabs [data-tab=find]');await p.evaluate(()=>{const x=document.createElement('button');x.dataset.act='stock';x.dataset.c='000010';document.body.append(x);x.click();x.remove()});await p.waitForTimeout(60);await t('종목 차트 열기','[data-act=stab][data-v=chart]',300);
 await t('종목 차트 1년 (캔들 250개)','#sxwrap [data-act=sper][data-p="1Y"]',300);
 await t('종목 차트 10일선 켜기','#sxwrap [data-act=sma][data-m="10"]',300);
 await t('종목 차트 기간 이동','#sxwrap [data-act=wmove][data-d="-1"]',300);

@@ -24,7 +24,7 @@ const r=await p.evaluate(()=>{const T=window.__T,out=[];
 for(const x of r){ok(!x.e.length,x.n+' '+x.e.join(','))}
 console.log('data: stocks',r.length,'bad',r.filter(x=>x.e.length).length);
 // 2) 화면 동작 (한국 종목)
-const go=async c=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.evaluate(c=>{const x=document.createElement('button');x.dataset.act='stock';x.dataset.c=c;document.body.append(x);x.click();x.remove()},c);await p.click('[data-act=dchart]')};
+const go=async c=>{await p.click('.tabs [data-act=tab][data-tab=find]');await p.evaluate(c=>{const x=document.createElement('button');x.dataset.act='stock';x.dataset.c=c;document.body.append(x);x.click();x.remove()},c);await p.click('[data-act=stab][data-v=chart]');await p.click('[data-act=dchart]')};
 await go('000010');
 const q=sel=>p.$$eval('#sheet '+sel,e=>e.length);
 ok(await q('.chart.dchart')===2,'kr 2 charts');
@@ -48,12 +48,12 @@ for(const t of ['vprofile','align','fhold','cumnet']){const n=await p.$$eval(`.t
 await p.click('.term[data-id=cumnet]');ok((await p.textContent('#sheet-t')).includes('누적 순매수'),'term sheet opens');
 // 저장: 이동평균선 선택이 다시 열어도 남는지
 const URL='file://'+path.resolve(__dirname,'../index.html');const p3=await b.newPage();p3.on('pageerror',e=>errs.push(e.message));await p3.goto(URL);
-await p3.click('.tabs [data-act=tab][data-tab=find]');await p3.evaluate(()=>{const x=document.createElement('button');x.dataset.act='stock';x.dataset.c='000010';document.body.append(x);x.click();x.remove()});await p3.click('[data-act=dchart]');
+await p3.click('.tabs [data-act=tab][data-tab=find]');await p3.evaluate(()=>{const x=document.createElement('button');x.dataset.act='stock';x.dataset.c='000010';document.body.append(x);x.click();x.remove()});await p3.click('[data-act=stab][data-v=chart]');await p3.click('[data-act=dchart]');
 await p3.click('[data-act=dma][data-m="10"]');await p3.reload();
 const saved=await p3.evaluate(()=>JSON.parse(localStorage.getItem('jusik-gilljabi-v1')).dma);ok(JSON.stringify(saved)==='[5,10,20,60,120]','dma saved after reload '+JSON.stringify(saved));
 // 잘못된 저장값
 const p2=await b.newPage();p2.on('pageerror',e=>errs.push(e.message));await p2.addInitScript(()=>localStorage.setItem('jusik-gilljabi-v1',JSON.stringify({dma:[7,'x',240,5,5]})));await p2.goto(URL);
-await p2.click('.tabs [data-act=tab][data-tab=find]');await p2.evaluate(()=>{const x=document.createElement('button');x.dataset.act='stock';x.dataset.c='000030';document.body.append(x);x.click();x.remove()});await p2.click('[data-act=dchart]');
+await p2.click('.tabs [data-act=tab][data-tab=find]');await p2.evaluate(()=>{const x=document.createElement('button');x.dataset.act='stock';x.dataset.c='000030';document.body.append(x);x.click();x.remove()});await p2.click('[data-act=stab][data-v=chart]');await p2.click('[data-act=dchart]');
 ok(await p2.$$eval('#sheet .dchart svg.pp polyline',e=>e.length)===2,'bad saved dma filtered to [5,240]');
 // 미국 종목
 await p.click('[data-act=close]');await p.click('[data-act=close]').catch(()=>{});

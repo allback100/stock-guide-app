@@ -27,7 +27,7 @@ ok(['2027-05-03','2027-07-19','2028-01-26','2028-01-27','2028-01-28','2028-03-01
 ok(EV.every(e=>e.src),'모든 일정에 출처');
 (async()=>{const b=await chromium.launch(),errs=[];
  const mk=async(now,w=360,store={})=>{const c=await b.newContext({viewport:{width:w,height:800},locale:'ko-KR',timezoneId:'Asia/Seoul',permissions:['clipboard-read','clipboard-write']});await c.clock.setFixedTime(new Date(now));await c.addInitScript(s=>{if(!localStorage.getItem('jusik-gilljabi-v1'))localStorage.setItem('jusik-gilljabi-v1',JSON.stringify({onb:true,...s}))},store);const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);return p};
- const cal=async p=>{await p.click('.tabs [data-tab=market]');await p.click('main [data-act=tab][data-tab=cal]')};
+ const cal=async p=>{await p.click('.tabs [data-tab=market]');await p.click('main [data-act=tab][data-tab=cal]');await p.click('[data-act=calf]')};
  for(const [now,m,n] of [['2026-12-29T10:00:00+09:00','2026-12',16],['2027-06-10T10:00:00+09:00','2027-06',11],['2028-01-05T10:00:00+09:00','2028-01',4],['2028-05-01T10:00:00+09:00','2028-03',1]])for(const w of [280,360,412,820]){
   const p=await mk(now,w,w===280?{font:3}:{});await cal(p);const r=await p.evaluate(()=>{const a=document.querySelector('.mons [aria-pressed=true]'),q=a.getBoundingClientRect(),v=a.parentNode.getBoundingClientRect();return {m:a.dataset.m,n:document.querySelectorAll('.mons button').length,vis:q.left>=v.left-1&&q.right<=v.right+1,over:document.documentElement.scrollWidth>innerWidth}});
   ok(r.m===m&&r.n===n&&r.vis&&!r.over,`달 고르기 ${now.slice(0,10)} 폭 ${w}: ${JSON.stringify(r)}`);await p.context().close()}

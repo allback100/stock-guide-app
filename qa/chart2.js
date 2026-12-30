@@ -1,7 +1,7 @@
 // 종목 화면 차트(캔들·이동평균선·최고/최저·기간 조절)와 시장지표 카드(오늘 한눈에·1년 범위) 검사
 const {chromium}=require('playwright');const sd=require('./_seed.js');
 let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('BAD',m)}else console.log('OK ',m)};
-const STOCKP=sd.STATES.find(x=>x[0]==='stock')[1],USP=sd.STATES.find(x=>x[0]==='stockus')[1],MKT=sd.STATES.find(x=>x[0]==='market')[1];
+const CT='[data-act=stab][data-v=chart]',STOCKP=[...sd.STATES.find(x=>x[0]==='stock')[1],CT],USP=[...sd.STATES.find(x=>x[0]==='stockus')[1],CT],MKT=sd.STATES.find(x=>x[0]==='market')[1];
 const nf=v=>v.toFixed(2);
 (async()=>{const b=await chromium.launch();const errs=[];
  // 1) 한국 종목 화면

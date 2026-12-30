@@ -50,5 +50,5 @@ const KEY='jusik-gilljabi-v1',num=t=>parseFloat(String(t).replace(/−/g,'-').re
  // 11) 망가진 저장값
  p=await mk({port,notes:[{id:1},{id:'x',c:'없음',at:'x'},{...sd.NOTES[0],why:['zzz'],bad:['zzz'],stop:'abc'}],sold:[{id:'s'}],rules:{on:'x',v:{max:999},cap:-5}});await p.click('.tabs [data-tab=mine]');await p.click('[data-act=mseg][data-v=note]');ok(await p.$$eval('.note',e=>e.length)===1,'망가진 일지는 거름');await p.click('[data-act=mseg][data-v=rule]');ok(await p.$eval('[data-act=rulev][data-k=max][aria-pressed=true]',e=>e.dataset.v)==='30','망가진 원칙은 기본값');
  // 12) 체질: 점수 범위
- for(const x of ['000010','000050','000060','LMNM']){await p.click('[data-act=search] >> nth=0');await p.fill('#sq',x);await p.click('#sres .srow');const B=await p.$$eval('.bodyl b',e=>e.map(y=>+y.textContent));ok(B.length===5&&B.every(y=>y>=0&&y<=5),`체질 ${x} ${B.join(' ')}`)}
+ for(const x of ['000010','000050','000060','LMNM']){await p.click('[data-act=search] >> nth=0');await p.fill('#sq',x);await p.click('#sres .srow');const B=await p.$$eval('.yq .y5',e=>e.map(y=>y.querySelectorAll('i.on').length));ok(B.length===5&&B.every(y=>y>=0&&y<=5),`체질 ${x} ${B.join(' ')}`)}
  ok(!errs.length,'화면 오류 없음 '+errs.join('|'));console.log(bad,'BAD');await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('BAD',e.message.split('\n').slice(0,4).join(' '));process.exit(1)});
