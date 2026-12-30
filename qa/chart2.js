@@ -91,7 +91,7 @@ const nf=v=>v.toFixed(2);
  const head=await p.$eval('.msum',e=>e.textContent);ok(head.includes(`오른 지표 ${U}개`)&&head.includes(`내린 지표 ${D}개`),`up/down counts ${U}/${D}`);
  ok(head.includes(nf(Math.max(...rows.map(Math.abs)))+'%'),'biggest move shown');
  // 누르면 펼쳐지고, 버튼을 누르면 지표 화면
- await p.click('[data-act=mopen] >> nth=1');ok(await p.$$eval('.mdet',e=>e.filter(x=>!x.hidden).length)===1,'one row open');await p.click('.mdet:not([hidden]) [data-act=inst]');ok(await p.$$eval('#ixwrap',e=>e.length)===1,'row opens indicator page');
+ await p.click('[data-act=mopen] >> nth=1');ok(await p.$$eval('.mdet',e=>e.filter(x=>!x.hidden).length)===1,'one row open');await p.click('.mdet:not([hidden]) [data-act=inst]');ok(await p.$$eval('.ixc svg polyline',e=>e.length)===1,'row opens indicator page with chart');
  await p.context().close();
  // 4) 넓은 화면 2줄, 좁은 화면 + 아주 큰 글자에서 넘침 없음
  p=await sd.open(b,MKT,{vp:{width:820,height:1180}});

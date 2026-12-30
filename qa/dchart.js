@@ -61,9 +61,9 @@ await go('NWTK');ok(await q('.chart.dchart')===1,'us 1 chart');ok((await p.textC
 await p.mouse.move(bb.x+bb.width/2,bb.y+40);const tu=await p.$eval('#sheet .chart.dchart .tip',t=>t.textContent).catch(()=>'');ok(tu&&!tu.includes('외국인'),'us tooltip without flows');
 // 3) 시장지표 자세한 차트
 const p4=await b.newPage({viewport:{width:390,height:844}});p4.on('pageerror',e=>errs.push(e.message));await p4.goto(URL);
-await p4.click('.tabs [data-act=tab][data-tab=market]');await p4.evaluate(()=>{if(document.querySelector('[data-act=mopen][data-id=kospi]').getAttribute('aria-expanded')!=='true')document.querySelector('[data-act=mopen][data-id=kospi]').click()});await p4.click('.mdet [data-act=inst][data-id=kospi]');
+await p4.click('.tabs [data-act=tab][data-tab=market]');await p4.evaluate(()=>{if(document.querySelector('[data-act=mopen][data-id=kospi]').getAttribute('aria-expanded')!=='true')document.querySelector('[data-act=mopen][data-id=kospi]').click()});await p4.click('.mdet [data-act=inst][data-id=kospi]');await p4.click('[data-act=itab][data-v=chart]');
 const q4=sel=>p4.$$eval(sel,e=>e.length);
-ok(await q4('.chart.dchart[data-ix=kospi]')===2,'inst chart + investor chart');
+const tab=v=>p4.click(`[data-act=itab][data-v=${v}]`);ok(await q4('.chart.dchart[data-ix=kospi]')===1,'inst chart');await tab('nums');ok(await q4('.chart.dchart[data-ix=kospi] svg.ii')===1,'investor chart');await tab('chart');
 ok(await p4.$eval('[data-act=iper][aria-pressed=true]',e=>e.dataset.p)==='1W','default period 1W');
 ok(+(await p4.$eval('.chart.dchart',e=>e.dataset.n))===5,'1W = 5 candles window');
 await p4.click('[data-act=iper][data-p="3M"]');
@@ -71,11 +71,11 @@ ok(await q4('.chart.dchart svg.pp polyline')===4,'inst candle mode: 4 MA lines')
 ok(await q4('.chart.dchart svg.pp rect')===66,'inst 3M 66 candles');
 ok(await q4('.chart.dchart svg.vv rect')===66,'kospi volume bars');
 ok(await q4('.chart.dchart svg.rr polyline')===1,'rsi panel');
-ok(await q4('.rtab tbody tr')===10,'recent 10 rows');
+await tab('nums');ok(await q4('.rtab tbody tr')===10,'recent 10 rows');ok(await q4('.nums>div')>=9,'period numbers + MA');await tab('chart');
 ok(await q4('.pz .evm')>=1,'event markers '+(await q4('.pz .evm')));
 await p4.click('[data-act=itog][data-k=candle]');ok(await q4('.chart.dchart svg.pp polyline')===5,'line mode: price + 4 MA');
 await p4.click('[data-act=itog][data-k=candle]');
-await p4.click('[data-act=itog][data-k=bb]');ok(await q4('.chart.dchart svg.pp polygon')===1&&!!(await p4.$('.term[data-id=bband]')),'bollinger on');
+await p4.click('[data-act=itog][data-k=bb]');ok(await q4('.chart.dchart svg.pp polygon')===1,'bollinger on');await tab('nums');ok(!!(await p4.$('.term[data-id=bband]')),'bollinger numbers');await tab('chart');
 await p4.click('[data-act=itog][data-k=rsi]');ok(await q4('.chart.dchart svg.rr')===0,'rsi off');
 await p4.click('[data-act=itog][data-k=ev]');ok(await q4('.pz .evm')===0,'events off');
 await p4.click('[data-act=itog][data-k=ev]');await p4.click('[data-act=itog][data-k=rsi]');
@@ -88,10 +88,10 @@ const ib=await (await p4.$('.chart.dchart')).boundingBox();await p4.mouse.move(i
 const it=await p4.$eval('.chart.dchart .tip',t=>t.textContent).catch(()=>'');ok(it.startsWith('2026.12.18')&&['240일선','시가','외국인','밴드 상단','RSI'].every(w=>it.includes(w)),'inst tooltip '+it.split('\n')[0]);
 // 값 검산: 지금 값, 기간 수익률
 const chk=await p4.evaluate(()=>{const t=document.querySelector('.chart.dchart').getAttribute('aria-label');return t});ok(/기간 [+-]?[\d.]+%/.test(chk),'aria '+chk);
-await p4.click('[data-act=instback]');await p4.evaluate(()=>{if(document.querySelector('[data-act=mopen][data-id=usd]').getAttribute('aria-expanded')!=='true')document.querySelector('[data-act=mopen][data-id=usd]').click()});await p4.click('.mdet [data-act=inst][data-id=usd]');
-ok(await q4('.chart.dchart svg.vv')===0&&await q4('.rtab thead th')===3,'usd no volume/investor');
+await p4.click('[data-act=instback]');await p4.evaluate(()=>{if(document.querySelector('[data-act=mopen][data-id=usd]').getAttribute('aria-expanded')!=='true')document.querySelector('[data-act=mopen][data-id=usd]').click()});await p4.click('.mdet [data-act=inst][data-id=usd]');await p4.click('[data-act=itab][data-v=chart]');
+ok(await q4('.chart.dchart svg.vv')===0,'usd no volume');await tab('nums');ok(await q4('.rtab thead th')===3&&await q4('svg.ii')===0,'usd no investor');
 // 4) 기간 끌기·벌리기·당일
-await p4.click('[data-act=instback]');await p4.evaluate(()=>{if(document.querySelector('[data-act=mopen][data-id=kospi]').getAttribute('aria-expanded')!=='true')document.querySelector('[data-act=mopen][data-id=kospi]').click()});await p4.click('.mdet [data-act=inst][data-id=kospi]');await p4.click('[data-act=iper][data-p="1M"]');
+await p4.click('[data-act=instback]');await p4.evaluate(()=>{if(document.querySelector('[data-act=mopen][data-id=kospi]').getAttribute('aria-expanded')!=='true')document.querySelector('[data-act=mopen][data-id=kospi]').click()});await p4.click('.mdet [data-act=inst][data-id=kospi]');await p4.click('[data-act=itab][data-v=chart]');await p4.click('[data-act=iper][data-p="1M"]');
 await p4.evaluate(()=>document.querySelector('#ixwrap .navb').scrollIntoView({block:'center'}));
 const wst=()=>p4.$eval('#ixwrap .chart.dchart',c=>({n:+c.dataset.n,end:+c.dataset.end}));
 let w0=await wst(),bx=await (await p4.$('#ixwrap .navw')).boundingBox();
