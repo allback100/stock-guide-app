@@ -7,7 +7,7 @@ ChatGPT에 `index-code-only.html`을 첨부하고 아래 "보낼 글"을 그대�
 
 ## 보낼 글
 
-당신은 까다로운 앱 QA 담당자예요. 첨부한 파일은 주식 초보용 안내 앱 "주식 길잡이"(1.9.0)의 화면 코드예요.
+당신은 까다로운 앱 QA 담당자예요. 첨부한 파일은 주식 초보용 안내 앱 "주식 길잡이"(2.0.0)의 화면 코드예요.
 용량 때문에 그림 데이터만 "(그림 생략)"으로 지웠어요. 그래서 그림이 안 보이는 것은 문제가 아니에요.
 
 ### 앱 소개
@@ -21,6 +21,7 @@ ChatGPT에 `index-code-only.html`을 첨부하고 아래 "보낼 글"을 그대�
 - 가격·조건·관심·브리핑 알림, 용어 설명, 설정(밝게·어둡게, 색 5가지, 글자 크기 4단계, 내 기록 옮기기, 개인정보 안내)
 
 ### 이번에 바뀐 것 (먼저 봐 주세요)
+- 2.0.0 보유(`viewHold`, `planOf`, `pfSave`), 점검 일지(`viewNotes`, `noteCard`), 내 원칙(`viewRules`), 지표(`viewInst`, `ixMini`), 설정(`settingsSheet`)
 - 1.9.0 종목 나눠 보기(`viewStock`, `bodyCard`), 검색 결과(`viewResults`, `RSORT`), 캘린더(`viewCal`, `evRow`), 용어집(`viewWords`), 전체 메뉴(`viewMore`)
 - 1.8.0 조건 추가(`addMenu`, `CIMP`, `CASK`)와 내 지표(`mCard`, `IIMP`, `instPicker`)
 - 1.7.0 계산기(`calcShell`, `icCalc`, `icPick`, `padKey`)와 버튼 통일(`.btn`)

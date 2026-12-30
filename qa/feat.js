@@ -32,7 +32,7 @@ const add=async(c,q,pr,fx)=>{await p.click('[data-act=pfnew]');await p.selectOpt
 await p.click('[data-act=pfnew]');await p.fill('#pf-q','0');await p.click('[data-act=pfsave]');ok((await p.textContent('#pf-msg')).includes('1주 이상'),'validation');await p.click('[data-act=pfcancel]');
 await add('000010','10','74000');await add('000020','20','47000');await add('NWTK','3','390','1320');
 let hero=(await p.textContent('.pfhero')).replace(/\s+/g,' ');ok(hero.includes('3,347,538원')&&hero.includes('+123,138원 (+3.82%)')&&hero.includes('3,224,400원'),'totals '+hero);
-await add('000010','10','82800');ok((await p.textContent('.pflist')).includes('20주 · 평균 78,400원'),'merge avg 78,400');
+await add('000010','10','82800');await p.click('.pfrow[aria-label^="한빛반도체"]');ok(await p.inputValue('#pf-q')==='20'&&await p.inputValue('#pf-p')==='78,400','merge avg 78,400');await p.click('[data-act=pfcancel]');
 await p.click('.pfrow >> nth=1');await p.click('[data-act=pfavg]');ok((await p.textContent('#sheet-t'))==='계산기'&&(await p.inputValue('#ic-q1'))==='20','port → avg calc prefill');
 await p.click('[data-act=close]');await p.reload();await p.waitForTimeout(150);
 ok((await p.textContent('.pfcard')).replace(/\s+/g,' ').includes('3종목'),'persist + home card');

@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const {open}=require('./_seed');
 (async()=>{const b=await chromium.launch();const p=await open(b,[]);const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
 const t=async(label,sel,lim)=>{await p.waitForTimeout(60);const ms=await p.evaluate(s=>{const e=document.querySelector(s);const t0=performance.now();e.click();return performance.now()-t0},sel);R.push([label,ms,lim]);};const R=[];
 await t('홈 → 시장지표 탭','.tabs [data-tab=market]',150);
-await t('코스피 열기 (일주일)','.item[data-act=inst][data-id=kospi]',300);
+await t('코스피 열기 (일주일)','[data-act=mopen][data-id=kospi]',150);await t('코스피 화면','.mdet [data-act=inst][data-id=kospi]',300);await t('코스피 차트','[data-act=itab][data-v=chart]',300);
 await t('1년 캔들 250개','#ixwrap [data-act=iper][data-p="1Y"]',300);
 await t('기간 한 칸 이동','#ixwrap [data-act=wmove][data-d="-1"]',300);
 await t('당일','#ixwrap [data-act=iper][data-p="1D"]',300);
