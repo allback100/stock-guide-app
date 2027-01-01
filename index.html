@@ -190,6 +190,7 @@ input,select{font:inherit;font-size:max(16px,1rem);width:100%;min-height:var(--l
 /* push + toast */
 .push{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 16px));background:var(--pushbg);color:var(--ink);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:12px 14px;z-index:60;display:flex;gap:12px;align-items:flex-start}
 .push[hidden],.toast[hidden]{display:none}
+.pushb{flex:1;min-width:0;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;display:flex;flex-direction:column}
 .push .ic{width:2.375rem;height:2.375rem;border-radius:12px;background:var(--hero1);color:var(--lime);display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
 .toast{position:fixed;bottom:calc(5.25rem + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tipbg);color:var(--tipfg);border-radius:12px;padding:10px 16px;font-size:.875rem;z-index:50;max-width:calc(100% - 32px)}
 .thumb{width:4.5rem;height:3rem;flex:none;padding:2px}
@@ -1280,7 +1281,7 @@ function screenKind(){const w=innerWidth,h=innerHeight;return w<600?(h<520?'작�
 function load(d=RAW=readRec()){
   const conds=Array.isArray(d.conds)?d.conds.filter(validCond):null;
   const my=Array.isArray(d.my)?d.my.filter(id=>INST[id]):null;
-  const alerts=Array.isArray(d.alerts)?d.alerts.filter(a=>a&&typeof a.id==='string'&&validTarget(a.t)&&(a.dir==='up'||a.dir==='down')&&Number.isFinite(a.v)):[];
+  const alerts=Array.isArray(d.alerts)?d.alerts.filter(a=>a&&typeof a.id==='string'&&validTarget(a.t)&&(a.dir==='up'||a.dir==='down')&&Number.isFinite(a.v)).map(a=>({...a,on:a.on===true})):[];/* on은 버튼 값에 그대로 들어가서 참·거짓만 남겨요 */
   return {conds:conds&&conds.length?conds:[['cap',1],['per',1],['roe',1]],my:my&&my.length?my:DEF_MY.slice(),alerts,rem:Array.isArray(d.rem)?d.rem.filter(id=>typeof id==='string'&&EVI[id]):[],mkt:['kr','us','all'].includes(d.mkt)?d.mkt:'all',font:[0,1,2,3].includes(d.font)?d.font:1,fontSet:d.fontSet===true,auto:d.auto!==false,theme:['auto','light','dark'].includes(d.theme)?d.theme:'auto',pal:PALS.some(p=>p.id===d.pal)?d.pal:'honey',sim:d.sim===true,rules:loadRules(d.rules),notes:loadNotes(d.notes),mw:loadMw(d.mw),mwr:loadMr(d.mwr),sold:loadSold(d.sold),
    watch:Array.isArray(d.watch)?[...new Set(d.watch.filter(c=>typeof c==='string'&&STOCK[c]))].slice(0,30):DEF_WATCH.slice(),
    itypes:Object.fromEntries(ITYPES.map(([k])=>[k,d.itypes&&typeof d.itypes[k]==='boolean'?d.itypes[k]:true])),
@@ -1288,9 +1289,9 @@ function load(d=RAW=readRec()){
    onb:d.onb===true,seenv:typeof d.seenv==='string'&&/^\d+\.\d+\.\d+$/.test(d.seenv)?d.seenv:'',bkSnz:typeof d.bkSnz==='string'&&!isNaN(Date.parse(d.bkSnz))?d.bkSnz:null,hide:Array.isArray(d.hide)?d.hide.filter(k=>['mkt','todo','pf','brief','watch','ev','term'].includes(k)):[],
    bkAt:typeof d.bkAt==='string'&&!isNaN(Date.parse(d.bkAt))?d.bkAt:null,
    recent:Array.isArray(d.recent)?[...new Set(d.recent.filter(c=>typeof c==='string'&&STOCK[c]))].slice(0,8):[],
-   port:Array.isArray(d.port)?d.port.filter(x=>x&&typeof x.id==='string'&&STOCK[x.c]&&Number.isInteger(x.q)&&x.q>0&&x.q<1e9&&Number.isFinite(x.p)&&x.p>0).slice(0,50).map(x=>({id:x.id.slice(0,40),c:x.c,q:x.q,p:x.p,fx:STOCK[x.c].m==='us'?(Number.isFinite(x.fx)&&x.fx>100?x.fx:1342.5):null,...(x.plan===true?{plan:true,stop:Number.isFinite(x.stop)&&x.stop>0&&x.stop<1e12?x.stop:null,tgt:Number.isFinite(x.tgt)&&x.tgt>0&&x.tgt<1e12?x.tgt:null}:{})})):[],
+   port:Array.isArray(d.port)?d.port.filter(x=>x&&typeof x.id==='string'&&STOCK[x.c]&&Number.isInteger(x.q)&&x.q>0&&x.q<1e9&&Number.isFinite(x.p)&&x.p>0).slice(0,50).map(x=>({id:x.id.slice(0,40),c:x.c,q:x.q,p:x.p,fx:STOCK[x.c].m==='us'?(Number.isFinite(x.fx)&&x.fx>100?x.fx:1342.5):null,...(x.plan===true?{plan:true,stop:posN(x.stop),tgt:posN(x.tgt)}:{})})):[],
    ic:(()=>{const x=d.ic&&typeof d.ic==='object'?d.ic:{},D={mode:'avg',cur:'원',q1:'10',p1:'80,000',q2:'5',p2:'70,000',now:'70,000',rb:'70,000',rq:'10',rs:'77,000',tm:'kr',tb:'70,000',ts:'77,000',tq:'10',fee:'0.015',tax:'0.20'},o={};
-     for(const k in D)o[k]=typeof x[k]==='string'&&(k==='mode'?['avg','ret','tax'].includes(x[k]):k==='cur'?['원','$'].includes(x[k]):k==='tm'?['kr','us'].includes(x[k]):/^[\d,]{0,17}(\.\d{0,3})?$/.test(x[k]))?x[k]:D[k];return o})(),
+     for(const k in D)o[k]=typeof x[k]==='string'&&(k==='mode'?['avg','ret','tax'].includes(x[k]):k==='cur'?['원','$'].includes(x[k]):k==='tm'?['kr','us'].includes(x[k]):/^[\d,]{0,17}(\.\d{0,3})?$/.test(x[k]))?x[k]:D[k];const R=x.raw&&typeof x.raw==='object'?x.raw:{};o.raw=Object.fromEntries(['p1','rb','tb'].filter(k=>Array.isArray(R[k])&&R[k][0]===o[k]&&posN(R[k][1])&&Math.abs(R[k][1]-fxNum(o[k]))<=.5).map(k=>[k,[o[k],R[k][1]]]));return o})(),
    fx:(()=>{const ok=c=>['KRW','USD','JPY','EUR','CNY','GBP'].includes(c),x=d.fx&&typeof d.fx==='object'?d.fx:{},from=ok(x.from)?x.from:'USD',to=ok(x.to)&&x.to!==from?x.to:(from==='KRW'?'USD':'KRW'),num=(v,dec,def)=>typeof v==='string'&&(dec?/^[\d,]{0,17}(\.\d{0,2})?$/:/^[\d,]{0,17}$/).test(v)?v:def;
      return {from,to,amt:num(x.amt,1,'100'),mode:['two','multi','us'].includes(x.mode)?x.mode:'two',pref:[0,.5,.8,.9].includes(x.pref)?x.pref:0,kamt:num(x.kamt,0,'1,000,000'),sc:typeof x.sc==='string'&&STOCK[x.sc]&&STOCK[x.sc].m==='us'?x.sc:'NWTK',qty:num(x.qty,0,'10'),pick:null}})(),
    dma:Array.isArray(d.dma)?MAS.filter(m=>d.dma.includes(m)):[5,20,60,120],calv:d.calv==='grid'?'grid':'list',
@@ -2170,7 +2171,8 @@ function pfSave(){
 }
 
 /* ───────────── 투자 계산기 (평균단가 · 수익률·목표가 · 세금·수수료) ───────────── */
-const icn=k=>fxNum(S.ic[k]);
+/* 장부에서 불러온 산 가격은 반올림해 보여 주니, 칸을 안 고쳤으면 원래 값으로 계산해요 */
+const icn=k=>{const r=(S.ic.raw||{})[k];return r&&r[0]===S.ic[k]?r[1]:fxNum(S.ic[k])};
 const icIn=(k,unit,label,cls)=>`<span class="fxin icin ${cls}"><input id="ic-${k}" data-ic="${k}" data-dec="${unit==='주'?0:2}" class="num" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="${label}" value="${esc(S.ic[k]||'')}"><span class="icu">${unit}</span></span>`;
 const icRow=(l,sm,f,w='')=>`<div class="krow ${w}"><span class="l">${l}${sm?`<small>${sm}</small>`:''}</span><span class="f">${f}</span></div>`;
 const wn=(v,d=0)=>`${v<0?'−':''}${nf(Math.abs(v),d)}`,wc=v=>wn(v,S.ic.cur==='$'?2:0)+esc(S.ic.cur);
@@ -2212,8 +2214,9 @@ function icSheet(sel){
    <div class="kch"><div class="seg" role="group" aria-label="${k[1]}">${k[2].map(([v,l])=>`<button type="button" data-act="${k[0]}" data-v="${v}" aria-pressed="${k[3]===v}">${l}</button>`).join('')}</div></div>
    <div id="ic-more">${more}</div><p class="small muted" style="margin:8px 2px 14px">계산 결과는 참고용이에요. 투자 추천이 아니에요.</p>`,sel);
 }
-function icPick(id){const h=(S.port||[]).find(x=>x.id===id);if(!h)return;const s=STOCK[h.c],us=s.m==='us',P=v=>us?nf(v,2):nf(v),c=us?'$':'원',m=S.ic.mode;S.icld=false;
-  Object.assign(S.ic,m==='avg'?{cur:c,q1:nf(h.q),p1:P(h.p),q2:'',p2:P(s.p),now:P(s.p)}:m==='ret'?{cur:c,rq:nf(h.q),rb:P(h.p),rs:P(s.p)}:{tm:us?'us':'kr',fee:us?'0.07':'0.015',tq:nf(h.q),tb:P(h.p),ts:P(s.p)});save();icSheet('[data-act=icload]');toast(`${s.n} 기록을 채웠어요`)}
+function icFill(h){const s=STOCK[h.c],us=s.m==='us',P=v=>us?nf(v,2):nf(v),c=us?'$':'원',m=S.ic.mode;S.ic.raw={...S.ic.raw,[m==='avg'?'p1':m==='ret'?'rb':'tb']:[P(h.p),h.p]};
+  Object.assign(S.ic,m==='avg'?{cur:c,q1:nf(h.q),p1:P(h.p),q2:'',p2:P(s.p),now:P(s.p)}:m==='ret'?{cur:c,rq:nf(h.q),rb:P(h.p),rs:P(s.p)}:{tm:us?'us':'kr',fee:us?'0.07':'0.015',tq:nf(h.q),tb:P(h.p),ts:P(s.p)});save()}
+function icPick(id){const h=(S.port||[]).find(x=>x.id===id);if(!h)return;S.icld=false;icFill(h);icSheet('[data-act=icload]');toast(`${STOCK[h.c].n} 기록을 채웠어요`)}
 /* ───────────── 계산기 공통 틀 ───────────── */
 const KTAB=[['fxopen','fxc','환율'],['icavg','mix','평균단가'],['icret','ret','수익률'],['ictaxo','tax','세금']];
 /* 숫자판: 폰 키보드 대신 떠서 답을 가리지 않아요. 칸을 누르면 나오고, 처음 누른 숫자는 있던 값을 새로 바꿔요 */
@@ -2243,7 +2246,7 @@ function padKey(k){const t=padIn();if(!t)return;
   t.value=v;try{t.setSelectionRange(a,a)}catch(_){}t.dispatchEvent(new Event('input',{bubbles:true}))}
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='sq'){S.sq=t.value;$('#sres').innerHTML=searchBody(t.value)}
-  else if(t.dataset&&t.dataset.ic){S.ic[t.dataset.ic]=liveFmt(t,+t.dataset.dec);const [a,b]=icCalc();$('#ic-res').innerHTML=a;$('#ic-more').innerHTML=b}
+  else if(t.dataset&&t.dataset.ic){if(S.ic.raw)delete S.ic.raw[t.dataset.ic];S.ic[t.dataset.ic]=liveFmt(t,+t.dataset.dec);const [a,b]=icCalc();$('#ic-res').innerHTML=a;$('#ic-more').innerHTML=b}
   else if(['pf-q','pf-p','pf-fx','pf-st','pf-tg'].includes(t.id)){const v=liveFmt(t,t.id==='pf-q'?0:2);S.pf[{'pf-q':'q','pf-p':'p','pf-fx':'fx','pf-st':'st','pf-tg':'tg'}[t.id]]=v}
   else if(/^cc-(q|p|stop|tgt)$/.test(t.id)){const k=t.id.slice(3);S.cc[k]=liveFmt(t,k==='q'?0:STOCK[S.cc.c].m==='us'?2:0);$('#cc-live').innerHTML=ccLive()}
   else if(t.id==='cc-cap'||t.id==='rl-cap'){S.rules.cap=Math.min(Math.round(fxNum(liveFmt(t,0))),9e12);save();if(t.id==='cc-cap')$('#cc-live').innerHTML=ccLive()}
@@ -2318,34 +2321,38 @@ function bkParse(txt){try{txt=String(txt||'').trim();let j;if(txt.startsWith(BK_
   return j&&j.app==='jusik-gilljabi'&&j.data&&typeof j.data==='object'&&['port','notes','sold','watch','alerts','calerts','conds'].some(k=>Array.isArray(j.data[k]))&&bkLost(j.data)>=0?j:null}catch(e){return null}}
 /* 이 앱이 읽지 못해 버리게 될 기록 수. 하나라도 있으면 지금 기록을 지우고 바꾸지 않아요 */
 const bkLost=d=>{const c=load(d);return ['port','notes','sold','watch','alerts','calerts'].reduce((n,k)=>n+(d[k]===undefined?0:Array.isArray(d[k])?Math.max(0,d[k].length-c[k].length):1),0)};
+/* 앱이 내보낸 백업에는 이 목록이 늘 모두 있어요(비어 있어도). 하나라도 없으면 온전하지 않으니 바꾸기를 막아요.
+   일지·판 기록은 예전 버전 백업에 없으니, 지금 적어 둔 것이 있을 때만 따져요 */
+const bkPart=d=>!['conds','my','alerts','rem','watch','calerts','port'].every(k=>Array.isArray(d[k]))||['notes','sold'].some(k=>!Array.isArray(d[k])&&S[k].length>0);
 const bkCount=d=>({port:Array.isArray(d.port)?d.port.length:0,watch:Array.isArray(d.watch)?d.watch.length:0,alerts:Array.isArray(d.alerts)?d.alerts.length:0,calerts:Array.isArray(d.calerts)?d.calerts.length:0,rem:Array.isArray(d.rem)?d.rem.length:0,notes:Array.isArray(d.notes)?d.notes.length:0});
 function bkSheet(){
-  const c=bkCount({notes:S.notes,port:S.port,watch:S.watch,alerts:S.alerts,calerts:S.calerts,rem:S.rem}),at=S.bkAt?new Date(S.bkAt):null,old=!at||(Date.now()-at)>30*864e5,inc=S._bk,lost=inc?bkLost(inc.data):0;
+  const c=bkCount({notes:S.notes,port:S.port,watch:S.watch,alerts:S.alerts,calerts:S.calerts,rem:S.rem}),at=S.bkAt?new Date(S.bkAt):null,old=!at||(Date.now()-at)>30*864e5,inc=S._bk,lost=inc?bkLost(inc.data):0,part=inc?bkPart(inc.data):false;
   openSheet('내 기록 옮기기',`<p class="muted hp" style="margin-top:0">${pic('backup')}<span>휴대폰을 바꾸거나 앱을 지워도 기록을 살릴 수 있어요.</span></p>
    <div class="card" style="margin-top:4px;box-shadow:none;background:var(--soft)"><b>지금 저장된 기록</b>
     ${[['내 주식 장부',c.port+'종목'],['점검 일지',c.notes+'개'],['관심 종목',c.watch+'개'],['가격 알림 · 조건 알림',`${c.alerts}개 · ${c.calerts}개`],['일정 알림',c.rem+'개'],['설정 (화면색·글자 크기)','✓']].map(([a,b])=>`<div class="row between bkr"><span>${a}</span><b class="num">${b}</b></div>`).join('')}</div>
-   <div class="box ${old?'bkwarn':''}"><b>${at?`마지막 백업: ${ymd(at)}`:'마지막 백업: 아직 없어요'}</b><div class="small" style="margin-top:2px">${old?'기록은 이 휴대폰 안에만 있어요. 한 달에 한 번 내보내 두세요.':'잘 보관하고 있어요.'}</div></div>
+   <div class="box ${old?'bkwarn':''}"><b>${at?`마지막 백업: ${ymd(at)}`:'마지막 백업: 아직 없어요'}</b><div class="small" style="margin-top:2px">${old?'기록은 이 휴대폰 안에만 있어요. 한 달에 한 번 내보내 두세요.':'내보낸 파일이나 코드가 잘 있는지 가끔 확인하세요.'}</div></div>
    <h3 class="sh">내보내기</h3>
    <div class="row wrap" style="gap:8px"><button type="button" class="btn pri" data-act="bksave">${window.ReactNativeWebView?'공유해서 보관하기':'파일로 저장'}</button><button type="button" class="btn" data-act="bkcopy">기록 코드 복사</button></div>
    <p class="small muted" style="margin:6px 0 0">${window.ReactNativeWebView?'카카오톡 나에게 보내기, 메모, 드라이브 등에 보관해요.':'파일(.json)을 내려받아요.'} 기록 코드는 긴 글자 묶음이에요. 메모에 붙여 두면 돼요.</p>
    <textarea id="bk-out" class="bkta" readonly hidden aria-label="기록 코드"></textarea>
    <h3 class="sh">불러오기</h3>
-   ${inc?`<div class="box"><b>불러올 기록 (${ymd(new Date(inc.at))} 저장)</b><div class="small" style="margin-top:4px">${(n=>`내 주식 ${n.port}종목 · 관심 종목 ${n.watch}개 · 가격 알림 ${n.alerts}개 · 조건 알림 ${n.calerts}개`)(bkCount(load(inc.data)))}</div>${lost?`<p class="small b" style="margin:8px 0 0;color:var(--no)">읽을 수 없는 기록이 ${lost}개 있어서 '모두 바꾸기'는 할 수 없어요. 합치기를 하면 읽을 수 있는 것만 더해요.</p>`:''}
-     <div class="row wrap" style="gap:8px;margin-top:10px"><button type="button" class="btn pri" data-act="bkapply" data-m="merge">지금 기록에 합치기</button>${lost?'':`<button type="button" class="btn ghost" data-act="bkapply" data-m="replace">모두 바꾸기</button>`}<button type="button" class="btn ghost" data-act="bkcancel">취소</button></div>
+   ${inc?`<div class="box"><b>불러올 기록 (${ymd(new Date(inc.at))} 저장)</b><div class="small" style="margin-top:4px">${(n=>`내 주식 ${n.port}종목 · 관심 종목 ${n.watch}개 · 가격 알림 ${n.alerts}개 · 조건 알림 ${n.calerts}개`)(bkCount(load({watch:[],...inc.data})))}</div>${lost?`<p class="small b" style="margin:8px 0 0;color:var(--no)">읽을 수 없는 기록이 ${lost}개 있어서 '모두 바꾸기'는 할 수 없어요. 합치기를 하면 읽을 수 있는 것만 더해요.</p>`:part?`<p class="small b" style="margin:8px 0 0;color:var(--no)">빠진 항목이 있는 백업이라 '모두 바꾸기'는 할 수 없어요. 합치기를 하면 들어 있는 것만 더해요.</p>`:''}
+     <div class="row wrap" style="gap:8px;margin-top:10px"><button type="button" class="btn pri" data-act="bkapply" data-m="merge">지금 기록에 합치기</button>${lost||part?'':`<button type="button" class="btn ghost" data-act="bkapply" data-m="replace">모두 바꾸기</button>`}<button type="button" class="btn ghost" data-act="bkcancel">취소</button></div>
      <p class="small muted" style="margin:8px 0 0">합치기는 지금 기록을 지우지 않고 없는 것만 더해요. 바꾸기는 지금 기록을 지우고 불러온 기록으로 바꿔요.</p></div>`
    :`<div class="row wrap" style="gap:8px"><label class="btn" for="bk-file" style="cursor:pointer">파일에서 불러오기</label><input type="file" id="bk-file" accept=".json,.txt,application/json,text/plain" class="sr"></div>
     <label for="bk-code" style="margin-top:12px">또는 기록 코드 붙여 넣기</label><textarea id="bk-code" class="bkta" placeholder="JGB1:로 시작하는 코드"></textarea>
     <button type="button" class="btn" style="margin-top:8px" data-act="bkpaste">코드로 불러오기</button><p class="small" id="bk-msg" style="margin:6px 0 0;color:var(--no)"></p>`}
-   <p class="small muted" style="margin-top:12px">기록 코드와 파일에는 비밀번호나 개인 정보가 들어가지 않아요. 장부·관심 종목·알림·설정만 들어가요.</p>`);
+   <p class="small muted" style="margin-top:12px">기록 코드와 파일에는 장부·판 기록·점검 일지와 직접 적은 메모, 관심 종목·알림·설정이 들어가요. 누구나 풀어 볼 수 있으니 나만 보는 곳에 보관하세요.</p>`);
 }
 /* 지금 기록은 하나도 자르지 않고, 남은 자리에만 더해요 */
 const addTo=(cur,add,n)=>[...cur,...add.slice(0,Math.max(0,n-cur.length))];
 function bkApply(mode){
-  const inc=S._bk&&S._bk.data;if(!inc||mode==='replace'&&bkLost(inc))return;const cur=bkRaw();let out;
+  const inc=S._bk&&S._bk.data;if(!inc||mode==='replace'&&(bkLost(inc)||bkPart(inc)))return;const cur=bkRaw();let out;
   if(mode==='replace')out=inc;
   else{out=Object.assign({},cur);const uni=(k,n)=>{const c=cur[k]||[];out[k]=addTo(c,(Array.isArray(inc[k])?inc[k]:[]).filter((x,i,a)=>!c.includes(x)&&a.indexOf(x)===i),n)};uni('watch',30);uni('recent',8);uni('rem',200);uni('my',10);
-    const byId=(k,n,key='id')=>{const have=new Set((cur[k]||[]).map(x=>x&&x[key]));out[k]=addTo(cur[k]||[],(Array.isArray(inc[k])?inc[k]:[]).filter(x=>x&&!have.has(x[key])),n)};byId('alerts',100);byId('calerts',10);byId('port',50,'c');byId('notes',200);byId('sold',300);if(!cur.rules&&inc.rules)out.rules=inc.rules}
-  out.onb=true;out.bkAt=new Date().toISOString();
+    const byId=(k,n,key='id',ok=()=>true)=>{const have=new Set((cur[k]||[]).map(x=>x&&x[key]));out[k]=addTo(cur[k]||[],(Array.isArray(inc[k])?inc[k]:[]).filter(x=>x&&!have.has(x[key])&&ok(x)),n)};
+    /* 이미 가진 종목은 지금 계획을 따르니, 점검이 만든 예전 알림은 더하지 않아요 */const own=new Set((cur.port||[]).map(x=>x&&'s:'+x.c));byId('alerts',100,'id',a=>!own.has(a.t)||!autoAl(a));byId('calerts',10);byId('port',50,'c');byId('notes',200);byId('sold',300);if(!cur.rules&&inc.rules)out.rules=inc.rules}
+  out.onb=true;out.bkAt=mode==='replace'?S._bk.at:cur.bkAt;/* 불러온 것은 내보낸 것이 아니에요 */
   if(!writeRec(out)){toast(SAVE_MSG);return}
   S._bk=null;location.reload();
 }
@@ -2416,7 +2423,7 @@ function checkCondAlerts(){
     if(!add.length&&!outs.length)return;
     const d=new Date();a.hist.unshift({at:`${d.getMonth()+1}/${d.getDate()} ${pd(d.getHours())}:${pd(d.getMinutes())}`,add,out:outs});a.hist=a.hist.slice(0,10);
     const body=[add.length?`새로 맞는 종목: ${nmList(add)}`:'',outs.length?`조건에서 빠진 종목: ${nmList(outs)}`:''].filter(Boolean).join(' · ');
-    showPush(`조건 알림 · ${a.name}`,body);native({type:'condalert:fired',id:a.id,name:a.name,add,out:outs,title:`조건 알림 · ${a.name}`,body});
+    showPush(`조건 알림 · ${a.name}`,body,'cond');native({type:'condalert:fired',id:a.id,name:a.name,add,out:outs,title:`조건 알림 · ${a.name}`,body});
   });
   if(changed){save();syncCA()}
   return changed;
@@ -2728,7 +2735,7 @@ function loadRules(x){x=x&&typeof x==='object'?x:{};const on={},v={};RULES.forEa
 const okDate=s=>typeof s==='string'&&!isNaN(Date.parse(s));
 const posN=v=>Number.isFinite(v)&&v>0?v:null;
 function loadNotes(a){return Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&STOCK[x.c]&&okDate(x.at)&&posN(x.p)&&Number.isInteger(x.q)&&x.q>0&&['wait','buy','skip'].includes(x.st)).slice(0,200).map(x=>({id:x.id.slice(0,40),c:x.c,at:x.at,q:x.q,p:x.p,fx:posN(x.fx),stop:posN(x.stop),tgt:posN(x.tgt),why:Array.isArray(x.why)?x.why.filter(k=>WHYT[k]):[],memo:typeof x.memo==='string'?x.memo.slice(0,60):'',bad:Array.isArray(x.bad)?x.bad.filter(k=>RULE[k]):[],n:Number.isInteger(x.n)?x.n:0,st:x.st,due:okDate(x.due)?x.due:null,rev:x.rev&&okDate(x.rev.at)?{at:x.rev.at,ok:x.rev.ok===true,txt:typeof x.rev.txt==='string'?x.rev.txt.slice(0,80):''}:null})):[]}
-function loadSold(a){return Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&STOCK[x.c]&&okDate(x.at)&&Number.isInteger(x.q)&&x.q>0&&posN(x.p)&&posN(x.b)&&Number.isFinite(x.pl)).slice(0,300).map(x=>({id:x.id.slice(0,40),c:x.c,at:x.at,q:x.q,p:x.p,b:x.b,pl:Math.round(x.pl),r:Number.isFinite(x.r)?x.r:0})):[]}
+function loadSold(a){return Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&STOCK[x.c]&&okDate(x.at)&&Number.isInteger(x.q)&&x.q>0&&posN(x.p)&&posN(x.b)&&Number.isFinite(x.pl)).slice(0,300).map(x=>({id:x.id.slice(0,40),c:x.c,at:x.at,q:x.q,p:x.p,b:x.b,pl:x.pl,r:Number.isFinite(x.r)?x.r:0})):[]}
 const uid=k=>k+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 
 function ccOpen(c,from){
@@ -2738,17 +2745,18 @@ function ccOpen(c,from){
 const priceIn=(s,v=s.p)=>s.m==='us'?nf(v,2):nf(Math.round(v));
 /* 지금 적은 값으로 금액·비중·잃을 돈을 계산해요. q를 주면 그 수량으로 계산해요 */
 function ccCalc(q0){
-  const x=S.cc,s=STOCK[x.c],r=s.m==='us'?fxRate('USD'):1,q=q0==null?fxNum(x.q):q0,p=fxNum(x.p),stop=fxNum(x.stop),tgt=fxNum(x.tgt),t=pfCalc(),own=t.rows.find(y=>y.h.c===x.c),have=own?own.val:0,buy=q*p*r,known=S.rules.cap>0||t.v>0,tot=Math.max(S.rules.cap,t.v+buy);
-  return {s,r,q,p,stop,tgt,own,have,buy,known,tot,w:tot?(have+buy)/tot*100:0,loss:stop>0&&stop<p?q*(p-stop)*r:null,gain:tgt>p?q*(tgt-p)*r:null}}
+  const x=S.cc,s=STOCK[x.c],r=s.m==='us'?fxRate('USD'):1,q=q0==null?fxNum(x.q):q0,p=fxNum(x.p),t=pfCalc(),own=t.rows.find(y=>y.h.c===x.c),w0=own&&planOf(x.c)||{},stop=fxNum(x.stop)||w0.stop||0,tgt=fxNum(x.tgt)||w0.tgt||0,/* 안 적은 칸은 전에 정한 계획이 그대로 남아요 */have=own?own.val:0,buy=q*p*r,Q=q+(own?own.h.q:0),cost=buy+(own?own.cost:0),/* 손절·목표는 가진 것 모두에 적용되니 합쳐서 계산해요 */known=S.rules.cap>0||t.v>0,tot=Math.max(S.rules.cap,t.v+buy);
+  return {s,r,q,p,stop,tgt,w0,own,have,buy,known,tot,w:tot?(have+buy)/tot*100:0,loss:stop>0&&stop<p?cost-Q*stop*r:null,gain:tgt>p?Q*tgt*r-cost:null}}
 /* 비중·손실 원칙을 모두 지키는 가장 많은 수량 (두 조건 모두 수량이 늘수록 커져서 이분 탐색) */
 function ccFit(){const c=ccCalc();if(!c.known||!(c.p>0))return null;
   const pass=q=>{const y=ccCalc(q);return (!ruleOn('max')||y.w<=ruleV('max')+1e-9)&&(!ruleOn('loss')||y.loss==null||y.loss/y.tot*100<=ruleV('loss')+1e-9)};
+  if(c.q>0&&pass(c.q))return null;/* 지금 수량이 원칙에 맞으면 줄이라고 하지 않아요 */
   if(!pass(1))return 0;let lo=1,hi=1;while(pass(hi)&&hi<1e8)hi*=2;if(hi>=1e8)return null;lo=hi/2;while(hi-lo>1){const m=Math.floor((lo+hi)/2);if(pass(m))lo=m;else hi=m}return lo}
 function ccEval(){
   const c=ccCalc(),s=c.s,a=SER['s:'+s.c],x=S.cc,out=[],add=(id,st,d)=>{if(ruleOn(id))out.push({id,st,d})};
   add('max',!c.known?'na':c.w>ruleV('max')?'no':'ok',!c.known?'투자에 쓸 전체 돈을 적으면 비중을 계산해요.':`산 뒤 비중 ${nf(c.w,1)}% · 내 기준 ${ruleV('max')}%`);
   add('stop',c.stop>0&&c.stop<c.p?'ok':'no',c.stop>0&&c.stop<c.p?`${fmtStock(s,c.stop)}까지 내리면 팔기 (${nf((c.stop/c.p-1)*100,1)}%)`:'얼마까지 내리면 팔지 아직 안 정했어요.');
-  add('loss',c.loss==null||!c.known?'na':c.loss/c.tot*100>ruleV('loss')?'no':'ok',c.loss==null?'손절 가격을 정하면 계산해요.':!c.known?'투자에 쓸 전체 돈을 적으면 계산해요.':`손절하면 약 ${nf(Math.round(c.loss))}원, 전체의 ${nf(c.loss/c.tot*100,1)}% · 내 기준 ${ruleV('loss')}%`);
+  add('loss',c.loss==null||!c.known?'na':c.loss/c.tot*100>ruleV('loss')?'no':'ok',c.loss==null?'손절 가격을 정하면 계산해요.':!c.known?'투자에 쓸 전체 돈을 적으면 계산해요.':c.loss<=0?'가진 것까지 모두 합치면 손절해도 잃는 돈이 없어요.':`손절하면 ${c.own?'가진 것까지 모두 ':''}약 ${nf(Math.round(c.loss))}원, 전체의 ${nf(c.loss/c.tot*100,1)}% · 내 기준 ${ruleV('loss')}%`);
   const real=x.why.some(k=>k!=='up'&&k!=='tip');
   add('fomo',real?'ok':'no',!x.why.length?'사려는 이유를 아직 안 골랐어요.':real?x.why.map(k=>WHYT[k]).join(' · '):'이유가 추천이나 상승뿐이에요. 회사 자체의 이유를 하나 더 찾아보세요.');
   const m=(s.p/a[N-23]-1)*100;add('run',m>ruleV('run')?'no':'ok',`최근 한 달 ${m>0?'+':''}${nf(m,1)}% · 내 기준 +${ruleV('run')}%`);
@@ -2763,8 +2771,8 @@ function ccLive(){
   if(S.cc.step===1){if(!(c.q>0&&c.p>0))return '<p class="small muted" style="margin:0">몇 주를 살지 적으면 금액과 비중을 계산해요.</p>';
     const na=c.own?(c.own.h.q*c.own.h.p+c.q*c.p)/(c.own.h.q+c.q):null;
     return `<div class="icgrid" style="margin-top:0"><div><span class="small muted">필요한 돈</span><b class="num">${nf(Math.round(c.buy))}원</b></div><div><span class="small muted">산 뒤 이 종목 비중</span><b class="num ${c.known&&ruleOn('max')&&c.w>ruleV('max')?'no-t':''}">${c.known?nf(c.w,1)+'%':'-'}</b></div>${na?`<div><span class="small muted">새 평균단가</span><b class="num">${esc(fmtStock(c.s,s2(c.s,na)))}</b></div><div><span class="small muted">모두 합쳐</span><b class="num">${nf(c.own.h.q+c.q)}주</b></div>`:''}</div>`}
-  const rr=c.loss&&c.gain?c.gain/c.loss:null;
-  return `<div class="icgrid" style="margin-top:0"><div><span class="small muted">손절하면 잃는 돈</span><b class="num down">${c.loss==null?'-':'−'+nf(Math.round(c.loss))+'원'}</b></div><div><span class="small muted">목표에 닿으면 버는 돈</span><b class="num up">${c.gain==null?'-':'+'+nf(Math.round(c.gain))+'원'}</b></div></div>
+  const rr=c.loss>0&&c.gain>0?c.gain/c.loss:null,won=v=>`${v>0?'+':v<0?'−':''}${nf(Math.abs(Math.round(v)))}원`;
+  return `<div class="icgrid" style="margin-top:0"><div><span class="small muted">${c.loss<0?'손절해도 버는 돈':'손절하면 잃는 돈'}</span><b class="num ${c.loss<0?'up':'down'}">${c.loss==null?'-':won(-c.loss)}</b></div><div><span class="small muted">${c.gain<0?'목표에 닿아도 잃는 돈':'목표에 닿으면 버는 돈'}</span><b class="num ${c.gain<0?'down':'up'}">${c.gain==null?'-':won(c.gain)}</b></div></div>${c.own?`<p class="small muted" style="margin:8px 0 0">이미 가진 ${nf(c.own.h.q)}주까지 합친 금액이에요.${c.w0.stop&&!fxNum(S.cc.stop)||c.w0.tgt&&!fxNum(S.cc.tgt)?' 비워 둔 칸은 전에 정한 가격으로 계산했어요.':''}</p>`:''}
    ${rr?`<p class="small" style="margin:8px 0 0">${rr>=2?`벌 돈이 잃을 돈의 ${nf(rr,1)}배예요.`:rr>=1?`벌 돈이 잃을 돈의 ${nf(rr,1)}배예요. 보통 2배는 되게 잡아요.`:`<b class="no-t">잃을 돈이 벌 돈보다 커요.</b> 목표나 손절 가격을 다시 정해 보세요.`}</p>`:''}
    ${fit!=null&&c.q>fit?`<div class="row between wrap" style="margin-top:8px;gap:8px"><span class="small">${fit>0?`내 원칙에 맞는 수량은 <b class="num">최대 ${nf(fit)}주</b>예요.`:'1주만 사도 내 원칙을 넘어요.'}</span>${fit>0?`<button type="button" class="btn sm" data-act="ccfit" data-q="${fit}">${nf(fit)}주로 줄이기</button>`:''}</div>`:''}`}
 const s2=(s,v)=>s.m==='us'?Math.round(v*100)/100:Math.round(v);
@@ -2797,11 +2805,9 @@ function ccSheet(sel){
     <button type="button" class="btn ghost" data-act="ccstep" data-s="${2}">계획 고치기</button>`}
   openSheet('사기 전 점검',ccDots(x.step)+body);lastFocus=lf&&document.contains(lf)?lf:null;const sh=$('#sheet .sheet');if(keep)sh.scrollTop=keep;const f=sel&&sh.querySelector(sel);if(f)f.focus({preventScroll:true})}
 /* 손절·목표가 말이 되는지. 이미 가진 종목이면 안 적은 칸은 예전 계획이 남으니, 합친 결과로 봐요 */
-function ccBad(){const c=ccCalc(),s=c.s,w=c.own&&planOf(s.c)||{};
-  if(c.stop>=c.p)return ['stop','손절 가격은 살 가격보다 낮게 적어 주세요.'];
-  if(c.tgt>0&&c.tgt<=c.p)return ['tgt','목표 가격은 살 가격보다 높게 적어 주세요. 안 정했으면 비워 두세요.'];
-  if(c.tgt>0&&!c.stop&&w.stop>=c.tgt)return ['stop',`전에 정한 손절 가격(${fmtStock(s,w.stop)})이 새 목표보다 높아요. 손절 가격도 새로 적어 주세요.`];
-  if(c.stop>0&&!c.tgt&&w.tgt&&w.tgt<=c.stop)return ['tgt',`전에 정한 목표 가격(${fmtStock(s,w.tgt)})이 새 손절보다 낮아요. 목표 가격도 새로 적어 주세요.`];
+function ccBad(){const c=ccCalc(),s=c.s;
+  if(c.stop>=c.p)return ['stop',fxNum(S.cc.stop)?'손절 가격은 살 가격보다 낮게 적어 주세요.':`전에 정한 손절 가격(${fmtStock(s,c.stop)})이 살 가격보다 낮지 않아요. 손절 가격을 새로 적어 주세요.`];
+  if(c.tgt>0&&c.tgt<=c.p)return ['tgt',fxNum(S.cc.tgt)?'목표 가격은 살 가격보다 높게 적어 주세요. 안 정했으면 비워 두세요.':`전에 정한 목표 가격(${fmtStock(s,c.tgt)})이 살 가격보다 높지 않아요. 목표 가격을 새로 적어 주세요.`];
   return null}
 function ccStep(n){const x=S.cc;if(n>1){const c=ccCalc(),m=$('#cc-msg');if(!(c.q>0)||c.q%1||c.q>=1e9){if(m)m.textContent='몇 주를 살지 1 이상의 정수로 적어 주세요.';const e=$('#cc-q');if(e)e.focus();return}if(!(c.p>0)){if(m)m.textContent='살 가격을 적어 주세요.';const e=$('#cc-p');if(e)e.focus();return}
     if(n>2){const b=ccBad();if(b){if(m)m.textContent=b[1];const e=$('#cc-'+b[0]);if(e)e.focus();return}}}x.step=n;ccSheet()}
@@ -2819,15 +2825,17 @@ function addPort(c,q,p,fx){S.port=S.port||[];const s=STOCK[c],h=S.port.find(x=>x
 function ccDo(st){
   const c=ccCalc(),x=S.cc,s=c.s,R=ccEval(),us=s.m==='us',old=x.id&&S.notes.find(n=>n.id===x.id);
   if(st!=='skip'){const b=ccBad();if(b){x.step=2;ccSheet('#cc-'+b[0]);$('#cc-msg').textContent=b[1];return}}/* 다시 연 점검은 그새 가격이 바뀌었을 수 있어요 */
-  const own=S.port.find(y=>y.c===s.c),was=own&&planOf(s.c)||{};
+  const own=S.port.find(y=>y.c===s.c);
   if(st==='buy'&&own&&own.q+c.q>=1e9){toast('한 종목은 모두 합쳐 10억 주보다 적게 적어 주세요');return}
   if(st==='buy'&&!addPort(s.c,c.q,c.p,us?c.r:null)){toast('내 주식은 50종목까지 기록할 수 있어요');return}
   const n={id:old?old.id:uid('n'),c:s.c,at:nowReal().toISOString(),q:c.q,p:c.p,fx:us?c.r:null,stop:c.stop>0&&c.stop<c.p?c.stop:null,tgt:c.tgt>c.p?c.tgt:null,why:x.why.slice(),memo:x.memo.trim().slice(0,60),bad:R.filter(r=>r.st==='no').map(r=>r.id),n:R.filter(r=>r.st!=='na').length,st,due:st==='wait'?new Date(nowReal().getTime()+864e5).toISOString():null,rev:null};
   S.notes=[n,...S.notes.filter(y=>y.id!==n.id)].slice(0,200);
-  if(st==='buy')setPlan(s.c,n.stop||was.stop||null,n.tgt||was.tgt||null);/* 새로 정한 계획이 먼저, 안 적은 것은 예전 계획 그대로 */
-  if(st==='buy'){const al=(dir,v)=>{if(v&&!S.alerts.some(a=>a.t==='s:'+s.c&&a.dir===dir&&a.v===v&&!a.fired))S.alerts.unshift({id:uid('a'),t:'s:'+s.c,dir,v,on:true,pl:true})};al('down',n.stop);al('up',n.tgt);native({type:'alerts:sync',alerts:S.alerts})}
+  const ns=fxNum(x.stop)&&n.stop,nt=fxNum(x.tgt)&&n.tgt;/* 이번에 적은 것만 알림을 만들어요 */
+  if(st==='buy')setPlan(s.c,n.stop,n.tgt);/* 새로 정한 계획이 먼저, 안 적은 것은 예전 계획 그대로 */
+  if(st==='buy'){const al=(dir,v)=>{if(v&&!S.alerts.some(a=>a.t==='s:'+s.c&&a.dir===dir&&a.v===v&&!a.fired))S.alerts.unshift({id:uid('a'),t:'s:'+s.c,dir,v,on:true,pl:true})};al('down',ns);al('up',nt);native({type:'alerts:sync',alerts:S.alerts})}
+  const pt=[['down',ns,'손절'],['up',nt,'목표']].filter(y=>y[1]).map(([dir,v,l])=>[l,S.alerts.some(a=>a.t==='s:'+s.c&&a.dir===dir&&a.v===v&&!a.fired&&a.on)]),on=pt.filter(y=>y[1]).map(y=>y[0]).join('·'),off=pt.filter(y=>!y[1]).map(y=>y[0]).join('·');
   S.cc=null;S._ccs=0;save();syncChk();closeSheet();S.mseg=st==='buy'?'hold':'note';go('mine');
-  toast(st==='buy'?`내 주식에 기록했어요${n.stop||n.tgt?`. ${[n.stop&&'손절',n.tgt&&'목표'].filter(Boolean).join('·')} 알림도 만들었어요`:''}`:st==='wait'?'내일 이 시간에 다시 물어볼게요':'안 사기로 한 것도 좋은 결정이에요. 나중에 비교해 드릴게요')}
+  toast(st==='buy'?`내 주식에 기록했어요${on?`. ${on} 알림도 만들었어요`:''}${off?`. ${off} 알림은 꺼져 있어요`:''}`:st==='wait'?'내일 이 시간에 다시 물어볼게요':'안 사기로 한 것도 좋은 결정이에요. 나중에 비교해 드릴게요')}
 /* 앱(새 APK)에 '하루 뒤 다시 보기' 알림을 예약해 달라고 보내요. 예전 APK는 모르는 메시지라 그냥 넘어가요 */
 function syncChk(){native({type:'checks:sync',items:S.notes.filter(n=>n.st==='wait'&&n.due).map(n=>({id:n.id,title:'하루가 지났어요. 아직도 사고 싶나요?',body:`${STOCK[n.c].n} 사기 전 점검을 다시 확인해 보세요.`,at:n.due}))})}
 const noteRet=n=>(STOCK[n.c].p/n.p-1)*100;
@@ -2856,8 +2864,8 @@ function viewMine(){const g=S.mseg||'hold';return `<h1>내 주식, 잘 있을까
 /* 눌러서 펼치는 칸. data-k로 다시 그려도 펼친 상태를 기억해요 */
 const xfold=(k,p,t,sub,body,x='')=>`<details class="ibox xfd" data-k="${k}"><summary>${pic(p)}<span class="m"><b>${t}</b><span class="small muted">${sub}</span></span>${x}${ic('chev',18)}</summary><div class="xfb">${body}</div></details>`;
 function viewHold(){
-  const t=pfCalc(),sp=S.sold.reduce((x,y)=>x+y.pl,0),won2=v=>`${v>0?'+':v<0?'−':''}${nf(Math.abs(v))}원`,bar=`<div class="cta stb"><button type="button" class="btn pri lg" data-act="ccnew">${ic('shield',20)}<span>사기 전 점검</span></button><button type="button" class="btn ibt" data-act="pfnew">${ic('plus',18)}<span>산 기록</span></button></div>`;
-  const soldBox=S.sold.length?xfold('sold','win',`판 기록 ${S.sold.length}개`,`번 돈 <b class="num ${sign(sp)}">${won2(sp)}</b>`,`${S.sold.slice(0,50).map(x=>`<div class="row between soldr"><span><b>${esc(STOCK[x.c].n)}</b><span class="small muted num" style="display:block">${ymd(new Date(x.at))} · ${nf(x.q)}주 · ${esc(fmtStock(STOCK[x.c],x.p))}에 팔았어요</span></span><span class="row" style="gap:4px"><span class="num b ${sign(x.pl)}">${won2(x.pl)}</span><button type="button" class="icon-btn sm" data-act="solddel" data-id="${x.id}" aria-label="${esc(STOCK[x.c].n)} 판 기록 지우기">${ic('x',16)}</button></span></div>`).join('')}<p class="small muted" style="margin:8px 0 0">수수료와 세금은 빼지 않은 금액이에요.</p>`):'';
+  const t=pfCalc(),sp=Math.round(S.sold.reduce((x,y)=>x+y.pl,0)),won2=v=>(v=Math.round(v),`${v>0?'+':v<0?'−':''}${nf(Math.abs(v))}원`),bar=`<div class="cta stb"><button type="button" class="btn pri lg" data-act="ccnew">${ic('shield',20)}<span>사기 전 점검</span></button><button type="button" class="btn ibt" data-act="pfnew">${ic('plus',18)}<span>산 기록</span></button></div>`;
+  const soldBox=S.sold.length?xfold('sold','win',`판 기록 ${S.sold.length}개`,`번 돈 <b class="num ${sign(sp)}">${won2(sp)}</b>`,`${S.sold.slice(0,50).map(x=>`<div class="row between soldr"><span><b>${esc(STOCK[x.c].n)}</b><span class="small muted num" style="display:block">${ymd(new Date(x.at))} · ${nf(x.q)}주 · ${esc(fmtStock(STOCK[x.c],x.p))}에 팔았어요</span></span><span class="row" style="gap:4px"><span class="num b ${sign(Math.round(x.pl))}">${won2(x.pl)}</span><button type="button" class="icon-btn sm" data-act="solddel" data-id="${x.id}" aria-label="${esc(STOCK[x.c].n)} 판 기록 지우기">${ic('x',16)}</button></span></div>`).join('')}<p class="small muted" style="margin:8px 0 0">수수료와 세금은 빼지 않은 금액이에요.</p>`):'';
   if(!t.rows.length)return `<div class="card" style="text-align:center;padding:22px 18px 26px">${pic('bag','l')}<h2 style="margin:0 0 4px">아직 기록이 없어요</h2><p class="muted">산 가격과 수량만 적으면 수익률, 쏠림, 위기 때 줄어들 돈까지 계산해 드려요.</p></div>${soldBox}${bar}`;
   const L=t.rows.slice().sort((a,b)=>b.val-a.val),dv=t.rows.reduce((x,r)=>x+r.val*(r.s.div||0)/100,0),H=pfHealth(t),no=H.filter(x=>x[0]==='no'),np=ruleOn('stop')?L.filter(r=>{const n=planOf(r.s.c);return !n||!n.stop}):[],k=S.crs||'m20',ls=t.v-t.rows.reduce((x,r)=>x+crsRow(r,k),0);
   return `<div class="fxhero pfhero" style="margin-top:12px"><div class="fxmlab">지금 평가 금액</div><div class="pfv num">${nf(Math.round(t.v))}원</div><div class="pfpl num ${t.pl>0?'u':t.pl<0?'d':''}">${plTxt(t.pl,t.r)}</div><div class="small" style="opacity:.9">산 금액 ${nf(Math.round(t.c))}원 · ${t.rows.length}종목${dv>=1?` · 1년 예상 배당 약 ${nf(Math.round(dv))}원`:''}</div></div>
@@ -2902,7 +2910,7 @@ function sellSheet(id){const h=S.port.find(x=>x.id===id);if(!h)return;const s=ST
 function sellCalc(){const h=S.port.find(x=>x.id===S.sell.id),s=STOCK[h.c],us=s.m==='us',q=fxNum(S.sell.q),p=fxNum(S.sell.p),b=h.p*(us?h.fx||fxRate('USD'):1),n=p*(us?fxRate('USD'):1);return {h,s,q,p,pl:(n-b)*q,r:(n/b-1)*100}}
 function sellLive(){const c=sellCalc();return c.q>0&&c.p>0?`<div class="row between"><span class="small muted">번 돈 (세금·수수료 빼기 전)</span><b class="num ${sign(c.pl)}">${plTxt(Math.round(c.pl),c.r)}</b></div>`:'<p class="small muted" style="margin:0">수량과 가격을 적으면 번 돈을 계산해요.</p>'}
 function sellSave(){const c=sellCalc(),m=$('#sl-msg');if(!(c.q>0)||c.q%1||c.q>c.h.q){m.textContent=`수량은 1주부터 ${nf(c.h.q)}주까지 적을 수 있어요.`;$('#sl-q').focus();return}if(!(c.p>0)){m.textContent='판 가격을 적어 주세요.';$('#sl-p').focus();return}
-  S.sold=[{id:uid('s'),c:c.h.c,at:nowReal().toISOString(),q:c.q,p:c.p,b:c.h.p,pl:Math.round(c.pl),r:c.r},...S.sold].slice(0,300);
+  S.sold=[{id:uid('s'),c:c.h.c,at:nowReal().toISOString(),q:c.q,p:c.p,b:c.h.p,pl:c.pl,r:c.r},...S.sold].slice(0,300);
   if(c.q===c.h.q){moveAlerts(c.h.c);S.port=S.port.filter(x=>x.id!==c.h.id)}else c.h.q-=c.q;S.pf={edit:null};save();closeSheet();render(true);toast(c.pl>=0?'기록했어요. 수고했어요':'기록했어요. 돌아보기에 배운 점을 남겨 보세요')}
 function revSheet(id,sel){const n=S.notes.find(x=>x.id===id);if(!n)return;if(!S.rev||S.rev.id!==id)S.rev={id,ok:n.rev?n.rev.ok:null,txt:n.rev?n.rev.txt:''};const r=noteRet(n),s=STOCK[n.c];
   openSheet('돌아보기',`<div class="box" style="margin-top:0"><b>${esc(s.n)}</b> · ${n.st==='buy'?'샀어요':'안 샀어요'}<div class="small muted num">${ymd(new Date(n.at))} ${esc(fmtStock(s,n.p))} → 지금 ${esc(fmtStock(s))} (${r>0?'+':''}${nf(r,1)}%)</div>${n.why.length?`<div class="small">이유: ${n.why.map(k=>WHYT[k]).join(' · ')}</div>`:''}${n.memo?`<div class="small">“${esc(n.memo)}”</div>`:''}</div>
@@ -3649,6 +3657,7 @@ function privacySheet(){const b=(t,x)=>`<div class="box"><h3>${t}</h3><p style="
 /* ───────────── 새로워진 점 · 진단 정보 ───────────── */
 /* 앱을 고칠 때마다 맨 위에 한 덩어리 추가하고 CHANGELOG.md에도 같이 적어요 */
 const NEWV=[
+ {v:'2.0.2',d:'2026-12-31',t:['다른 사람이 만든 백업을 불러와도 숨은 코드가 실행되지 않게 막았어요','계산기로 불러온 주식의 원금과 손익이 내 주식과 똑같아요','더 살 때 손절하면 잃는 돈을 이미 가진 주식까지 합쳐 보여 줘요','위에서 내려오는 알림을 눌러서 열거나 바로 닫을 수 있어요']},
  {v:'2.0.1',d:'2026-12-30',t:['손절·목표 가격만 고쳐도 산 가격이 바뀌던 문제를 고쳤어요','더 사거나 다 팔고 다시 살 때 손절·목표 가격이 뒤섞이지 않아요','계산기에서 달러는 센트까지 보여요. 가격을 빼먹으면 알려 줘요','망가진 백업이 지금 기록을 지우지 못하게 막고, 저장이 안 되면 알려 줘요']},
  {v:'2.0.0',d:'2026-12-30',t:['내 주식에서 확인할 점이 먼저 나와요. 손절·목표 가격을 기록에 바로 적을 수 있어요','점검 일지는 한 줄씩, 내 원칙은 세 묶음으로 나눴어요','지표는 열자마자 차트와 쉬운 설명이 나와요','설정에서 자주 바꾸는 것을 위로 모았어요']},
  {v:'1.9.0',d:'2026-12-30',t:['종목 화면을 한눈에·차트·조건과 소식으로 나눴어요. 어떤 회사인지 질문 다섯 개로 먼저 보여요','검색 결과에서 PER·ROE를 바로 비교하고 순서를 바꿀 수 있어요','캘린더 맨 위에 가장 가까운 중요한 일정이 나와요','용어집은 처음 볼 것부터 차례로, 전체 메뉴는 한 화면에 보여요']},
@@ -3693,10 +3702,11 @@ function settingsSheet(){
 
 /* ───────────── 알림 발사 ───────────── */
 let pushT;
-function showPush(title,body){
-  const p=$('#push');p.innerHTML=`<div class="ic">길</div><div><div class="small muted">주식 길잡이 · 지금</div><div class="b">${esc(title)}</div><div class="small">${esc(body)}</div></div>`;
+function showPush(title,body,seg='price'){
+  const p=$('#push');p.dataset.s=seg;p.innerHTML=`<div class="ic">길</div><button type="button" class="pushb" data-act="pushgo"><span class="small muted">주식 길잡이 · 지금</span><span class="b">${esc(title)}</span><span class="small">${esc(body)}</span></button><button type="button" class="icon-btn" data-act="pushx" aria-label="이 알림 닫기">${ic('x',20)}</button>`;
   p.hidden=false;clearTimeout(pushT);pushT=setTimeout(()=>p.hidden=true,6000);
 }
+$('#push').addEventListener('focusin',()=>clearTimeout(pushT));/* 키보드로 들어오면 저절로 닫지 않아요 */
 let toastT;function toast(m){const t=$('#toast');t.textContent=saveBad?SAVE_MSG:m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
 function checkAlerts(){
   let hit=false;
@@ -3782,7 +3792,9 @@ document.addEventListener('click',e=>{
    case 'ca-outtog':{const A=S.calerts.find(x=>x.id===d.id);if(!A)break;A.out=!A.out;save();syncCA();render(true);break}
    case 'ca-del':S.calerts=S.calerts.filter(x=>x.id!==d.id);save();syncCA();render(true);toast('조건 알림을 지웠어요');break;
    case 'ca-view':{const A=S.calerts.find(x=>x.id===d.id);if(!A)break;S.conds=A.conds.map(x=>x.slice());S.mkt=A.mkt;S.preset=null;S.partial=false;save();S.tab='find';S.fv='results';render();scrollTo(0,0);break}
-   case 'testca':showPush('조건 알림 · 싸고 돈 잘 버는 회사','새로 맞는 종목: 한빛반도체 — 눌러서 조건 체크 결과를 확인해 보세요');break;
+   case 'testca':showPush('조건 알림 · 싸고 돈 잘 버는 회사','새로 맞는 종목: 한빛반도체 — 눌러서 조건 알림을 확인해 보세요','cond');break;
+   case 'pushx':$('#push').hidden=true;break;
+   case 'pushgo':{const p=$('#push');p.hidden=true;closeSheet();S.aseg=p.dataset.s;go('alert');break}
    case 'sigalert':{alertSheet('s:'+d.c);S._al.dir=d.d;document.querySelectorAll('[data-act=al-dir]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===d.d));alertFill(false);$('#al-v').value=d.v;alertMsg();break}
    case 'preset':{const p=PRESETS.find(x=>x.id===d.id);S.conds=p.r.map(x=>x.slice());S.preset=p.id;if(p.kr)S.mkt='kr';S.tab='find';S.fv='build';save();render(true);if(b.closest('.card'))scrollTo(0,0);toast(`"${p.name}" 조건을 적용했어요`);break}
    case 'mkt':S.mkt=d.m;save();render(true);break;
@@ -3813,13 +3825,13 @@ document.addEventListener('click',e=>{
    case 'onbdone':onbFinish(!!d.skip);break;
    case 'onbagain':S._onb={pick:[]};onbSheet(1);break;
    case 'backup':S._bk=null;bkSheet();break;
-   case 'bksave':{const code=bkCode();S.bkAt=new Date().toISOString();save();
+   case 'bksave':{S.bkAt=new Date().toISOString();save();const code=bkCode();
      if(window.ReactNativeWebView)native({type:'backup:share',title:'주식 길잡이 기록',text:code});
      else{const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([bkJson()],{type:'application/json'}));a2.download=`주식길잡이-기록-${ymd(new Date()).replace(/\./g,'')}.json`;document.body.append(a2);a2.click();a2.remove()}
      toast('기록을 내보냈어요');bkSheet();break}
-   case 'bkcopy':{const code=bkCode(),ta=$('#bk-out');S.bkAt=new Date().toISOString();save();
+   case 'bkcopy':{save();const code=bkCode(),ta=$('#bk-out');
      const shown=()=>{ta.hidden=false;ta.value=code;ta.focus();ta.select();toast('코드를 길게 눌러 복사해 주세요')};
-     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>toast('기록 코드를 복사했어요. 메모에 붙여 두세요'),shown);else shown();break}
+     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>{S.bkAt=new Date().toISOString();save();toast('기록 코드를 복사했어요. 메모에 붙여 두세요')},shown);else shown();break}
    case 'bkpaste':bkLoadText(($('#bk-code')||{}).value);break;
    case 'bkapply':if(d.m==='replace'&&!confirm('지금 기록을 지우고 불러온 기록으로 바꿀까요?'))break;bkApply(d.m);break;
    case 'bkcancel':S._bk=null;bkSheet();break;
@@ -3869,7 +3881,7 @@ document.addEventListener('click',e=>{
    case 'revok':S.rev.ok=d.v==='1';revSheet(S.rev.id,`[data-act=revok][data-v="${d.v}"]`);break;
    case 'revsave':{const n=S.notes.find(x=>x.id===S.rev.id);if(S.rev.ok==null){$('#rv-msg').textContent='계획대로 했는지 골라 주세요.';break}n.rev={at:nowReal().toISOString(),ok:S.rev.ok,txt:S.rev.txt.trim().slice(0,80)};S.rev=null;save();closeSheet();if(S.tab==='mine')render(true);else{S.mseg='note';go('mine')}toast('돌아보기를 저장했어요');break}
    case 'stockback':{const r=S.ret||{tab:'find'};S.ret=null;S.tab=r.tab;S.inst=r.inst||null;S.fv='build';render();scrollTo(0,r.y||0);break}
-   case 'pfavg':{const x=S.port.find(y=>y.id===d.id),s=STOCK[x.c],us=s.m==='us';Object.assign(S.ic,{mode:'avg',cur:us?'$':'원',q1:nf(x.q),p1:us?nf(x.p,2):nf(x.p),q2:'',p2:us?nf(s.p,2):nf(s.p),now:us?nf(s.p,2):nf(s.p)});save();icSheet('#ic-q2');break}
+   case 'pfavg':S.ic.mode='avg';icFill(S.port.find(y=>y.id===d.id));icSheet('#ic-q2');break;
    case 'calcmenu':calcMenu();break;
    case 'pad':padKey(d.k);break;
    case 'icavg':case 'icret':case 'ictaxo':S.ic.mode={icavg:'avg',icret:'ret',ictaxo:'tax'}[a];save();icSheet(b.closest('#kx')?`[data-act=${a}]`:'');break;
@@ -3986,7 +3998,7 @@ function start(d){
   if(!S.onb&&(!navigator.webdriver||window.__ONB))setTimeout(()=>{if($('#sheet').hidden)onbSheet(1)},400);
   setInterval(tick,2500);
   setTimeout(()=>{if(checkCondAlerts())bgRender()},1500);
-  nwLoad();native({type:'ready'});loadLive();nwGo(true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)nwGo()});addEventListener('online',()=>nwGo(true));syncChk();syncWatch();syncBrief();syncCA();
+  nwLoad();native({type:'ready'});loadLive();nwGo(true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)nwGo()});addEventListener('online',()=>nwGo(true));syncRem();syncChk();syncWatch();syncBrief();syncCA();
   darkMQ.addEventListener('change',()=>{if(S.theme==='auto')applyLook()});
   addEventListener('resize',()=>{if(!$('#sheet').hidden&&$('#sheet-t')&&$('#sheet-t').textContent==='설정')settingsSheet()});
 }

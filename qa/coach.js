@@ -17,7 +17,7 @@ const KEY='jusik-gilljabi-v1',num=t=>parseFloat(String(t).replace(/−/g,'-').re
  await p.click('.tabs [data-tab=home]');await p.click('.quick [data-act=ccnew]');await p.click('[data-act=ccstep][data-s="2"]');ok((await txt(p,'#cc-msg')).includes('1 이상'),'수량 비우면 안내');
  await p.selectOption('#cc-c','000010');await p.fill('#cc-q','30');let g=await p.$$eval('#cc-live b',e=>e.map(x=>x.textContent));
  const P=78400,TOT=3347538,buy=30*P,W=(10*P+buy)/(TOT+buy)*100;ok(num(g[0])===buy,'필요한 돈 '+g[0]);ok(near(num(g[1]),W,.06),`비중 ${g[1]} (계산 ${W.toFixed(1)}%)`);ok(num(g[2])===(740000+buy)/40,'새 평균단가 '+g[2]);
- await p.click('[data-act=ccstep][data-s="2"]');await p.click('[data-act=ccq][data-w=stop][data-v="-10"]');await p.click('[data-act=ccq][data-w=tgt][data-v="20"]');g=await p.$$eval('#cc-live b',e=>e.map(x=>x.textContent));ok(num(g[0])===-30*7840&&num(g[1])===30*15680,`손절 ${g[0]} · 목표 ${g[1]}`);
+ await p.click('[data-act=ccstep][data-s="2"]');await p.click('[data-act=ccq][data-w=stop][data-v="-10"]');await p.click('[data-act=ccq][data-w=tgt][data-v="20"]');g=await p.$$eval('#cc-live b',e=>e.map(x=>x.textContent));ok(num(g[0])===40*70560-(10*74000+30*78400)&&num(g[1])===40*94080-(10*74000+30*78400),`손절 ${g[0]} · 목표 ${g[1]}`);
  // 원칙에 맞는 최대 수량을 하나씩 세어 비교
  let best=0;for(let q=1;q<200;q++){const t=TOT+q*P;if((10*P+q*P)/t*100<=30&&q*7840/t*100<=2)best=q}ok(+(await p.$eval('[data-act=ccfit]',e=>e.dataset.q))===best,`최대 수량 ${best}주`);
  await p.click('[data-act=ccstep][data-s="3"]');let v=await txt(p,'.sheet');ok(v.includes('한 종목에 몰지 않기')&&v.includes('아직 안 골랐어요'),'비중 초과·이유 없음이 걸림');

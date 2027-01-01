@@ -205,7 +205,7 @@ export default function App() {
   // 앱 밖 주소(공시 원문 등)는 휴대폰 브라우저로 열어요.
   const onNav = useCallback((req) => {
     const u = req.url || '';
-    if (u.startsWith(BASE_URL) || u.startsWith('about:') || u.startsWith('data:') || u.startsWith('https://fonts.')) return true;
+    if (u.startsWith(BASE_URL) || u.startsWith('about:') || u.startsWith('data:') || u.startsWith('https://fonts.googleapis.com/')) return true;
     Linking.openURL(u).catch(() => {});
     return false;
   }, []);
