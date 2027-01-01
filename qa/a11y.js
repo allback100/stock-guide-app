@@ -4,7 +4,7 @@ const EXTRA=[['search',['[data-act=search]']],['calc',['[data-act=calcmenu]','.c
 (async()=>{const b=await chromium.launch();let n=0,bad=[];
 /* 대조 확인: 일부러 문제를 넣었을 때 잡는지 먼저 봐요 */
 const CTRL=process.env.CTRL;
-for(const [name,steps] of [...(CTRL?[['대조',[]]]:[]),...STATES,...EXTRA]){const p=await open(b,steps);n++;
+for(const [name,steps] of [...(CTRL?[['대조',[]]]:[]),...STATES,...EXTRA]){const p=await open(b,steps,{nopush:true});n++;
  if(name==='대조')await p.evaluate(()=>{document.getElementById('main').insertAdjacentHTML('afterbegin','<button style="width:40px;height:40px"></button><i id="tabs"></i><img src="x">')});
  const r=await p.evaluate(()=>{const o=[];const nm=e=>(e.getAttribute('aria-label')||e.textContent||'').trim()||(e.title||'');
   const vis=e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&!e.closest('[hidden]')};

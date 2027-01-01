@@ -74,13 +74,14 @@ async function syncScheduled(prefix, want) {
   }
   if (!want.length || !(await canNotify())) return;
   const have = new Set(all.map((n) => n.identifier));
-  for (const w of want) if (!have.has(w.identifier)) await Notifications.scheduleNotificationAsync(w);
+  // 곧 울릴 것: 이미 예약돼 있으면 그대로 두고, 새로 예약하지는 않아요 (지난 시각이 되면 오류)
+  for (const w of want) if (!have.has(w.identifier) && !(w.trigger.date <= Date.now() + 5000)) await Notifications.scheduleNotificationAsync(w);
 }
 
 function syncReminders(items) {
   const now = Date.now();
   const want = (Array.isArray(items) ? items : [])
-    .filter((it) => it && typeof it.id === 'string' && Date.parse(it.at) > now + 5000)
+    .filter((it) => it && typeof it.id === 'string' && Date.parse(it.at) > now)
     .map((it) => ({
       identifier: `rem-${it.id}-${Date.parse(it.at)}`,
       content: { title: '30분 뒤 발표돼요', body: String(it.title || '경제 일정') },
@@ -93,7 +94,7 @@ function syncReminders(items) {
 function syncChecks(items) {
   const now = Date.now();
   const want = (Array.isArray(items) ? items : [])
-    .filter((it) => it && typeof it.id === 'string' && Date.parse(it.at) > now + 5000)
+    .filter((it) => it && typeof it.id === 'string' && Date.parse(it.at) > now)
     .map((it) => ({
       identifier: `chk-${it.id}-${Date.parse(it.at)}`,
       content: { title: String(it.title || '아직도 사고 싶나요?'), body: String(it.body || '') },

@@ -1,0 +1,46 @@
+name: 전체 검사
+# PC 대신 깨끗한 컴퓨터에서 나눠 돌려요. 배포하지 않아요
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/gpt-qa-**']
+permissions:
+  contents: read
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qa:
+    name: ${{ matrix.g }} ${{ matrix.s }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { TZ: Asia/Seoul, LANG: ko_KR.UTF-8 }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { g: feat, s: 1/4 }
+          - { g: feat, s: 2/4 }
+          - { g: feat, s: 3/4 }
+          - { g: feat, s: 4/4 }
+          - { g: screens, s: 1/3 }
+          - { g: screens, s: 2/3 }
+          - { g: screens, s: 3/3 }
+          - { g: dev, s: 1/5 }
+          - { g: dev, s: 2/5 }
+          - { g: dev, s: 3/5 }
+          - { g: dev, s: 4/5 }
+          - { g: dev, s: 5/5 }
+          - { g: perf, s: 1/1 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          sudo locale-gen ko_KR.UTF-8 && sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          cd qa && npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
+      - run: node qa/run.js ${{ matrix.g }}
+        env: { SHARD: '${{ matrix.s }}' }
+      - if: failure()
+        run: tail -n 40 /tmp/jusik-qa/*.txt

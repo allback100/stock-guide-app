@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 const URL='file://'+require('path').resolve(__dirname,'../index.html');const SH=(d=>(require('fs').mkdirSync(d,{recursive:true}),d))(require('os').tmpdir()+'/sg-shots/');
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
+(async()=>{const b=require('./_seed.js').at(await chromium.launch());const p=await(await b.newContext({viewport:{width:390,height:844}})).newPage();
  const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
  let fail=0;const step=async(n,f)=>{try{await f();console.log('OK  ',n)}catch(e){fail++;console.log('FAIL',n,e.message.split('\n')[0])}};
  await p.goto(URL);

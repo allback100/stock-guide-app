@@ -1,7 +1,7 @@
 // 1.9.0 다섯 화면: 종목 나눠 보기 · 검색 결과(순서·알림·일부만) · 캘린더 · 용어집 · 전체 메뉴 (약 20초)
 const {chromium}=require('playwright');const fs=require('fs'),os=require('os'),path=require('path');const q=require('./_seed.js');let bad=0,n=0;const ok=(c,m)=>{n++;if(!c){bad++;console.log('BAD',m)}};
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'fv-')),'index.html');{let h=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8');const i=h.lastIndexOf('</script>'),j=h.lastIndexOf('}',i);fs.writeFileSync(tmp,h.slice(0,j)+'window.__T={EV,STOCK,STOCKS,bodyScore,TERMS,evAt};'+h.slice(j))}q.URL='file://'+tmp;
-(async()=>{const b=await chromium.launch();const R=['.tabs [data-tab=find]','[data-act=results]'];const main=p=>p.innerText('main');
+(async()=>{const b=q.at(await chromium.launch());const R=['.tabs [data-tab=find]','[data-act=results]'];const main=p=>p.innerText('main');
 await Promise.all([
 async()=>{/* 종목: 모든 종목의 막대와 말 */const p=await q.open(b,['.tabs [data-tab=find]']);const r=await p.evaluate(()=>{const o=[];for(const s of __T.STOCKS){const x=document.createElement('button');x.dataset.act='stock';x.dataset.c=s.c;document.body.append(x);x.click();x.remove();const B=__T.bodyScore(s),Y=[...document.querySelectorAll('.yq')];if(Y.length!==5){o.push(s.n+' 줄 '+Y.length);continue}
    Y.forEach((y,k)=>{const on=y.querySelectorAll('i.on').length,w=y.querySelector('.yw').textContent,want=Math.round(B[k][1]);if(on!==want)o.push(s.n+k+' 칸 '+on+'≠'+want);const na=k===0&&s.per==null;if(na?w!=='모름':(want===3)!==(w==='보통'))o.push(s.n+k+' 말 '+w)});

@@ -18,7 +18,7 @@ const oldPage=sha=>{const show=()=>execFileSync('git',['-C',R,'show',sha+':index
    const canSave=await p.evaluate(()=>typeof save==='function'&&(save(),true));ok(canSave,L+'예전 앱에서 저장');const o=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY),e0=errs.length;
    page=NEW;await p.reload();await p.waitForTimeout(400);ok(errs.length===e0,L+'새 앱 오류 '+errs.slice(e0).join(' / '));
    await p.evaluate(()=>save());const w=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY),diff=[];
-   for(const k of Object.keys(o)){if(JSON.stringify(o[k])===JSON.stringify(w[k]))continue;if(k==='pal')continue;diff.push(k+': '+JSON.stringify(o[k]).slice(0,80)+' → '+JSON.stringify(w[k]===undefined?null:w[k]).slice(0,80))}
+   for(const k of Object.keys(o)){if(k==='ic'&&w.ic&&o.ic&&!o.ic.raw&&!Object.keys(w.ic.raw||{}).length)delete w.ic.raw;/* 2.0.2에서 생긴 빈 칸 */if(JSON.stringify(o[k])===JSON.stringify(w[k]))continue;if(k==='pal')continue;diff.push(k+': '+JSON.stringify(o[k]).slice(0,80)+' → '+JSON.stringify(w[k]===undefined?null:w[k]).slice(0,80))}
    ok(!diff.length,L+'달라진 기록 '+diff.join(' | '));if(process.env.ALL||o.pal!==w.pal)done.push(L+'화면색 '+o.pal+' → '+w.pal);
    ok(w.pal===(o.pal==='ink'?'ink':'honey'),L+'화면색 '+o.pal+' → '+w.pal);
    ok(/오늘 증시 한눈에/.test(await p.innerText('#nwcard'))&&await p.locator('.hero [data-nw]').count()>=3,L+'홈에 뉴스 요약');

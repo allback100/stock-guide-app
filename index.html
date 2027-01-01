@@ -124,7 +124,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .daychip .d3{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--imp)}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .nums>div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
-.nums b{display:block;font-size:1.05rem}b.num,span.num.b,.statr>b{white-space:nowrap;flex:none}.nums{container-type:inline-size}@container (max-width:17.5rem){.nums>div{padding:10px 4px}.nums b{font-size:.9375rem;letter-spacing:-.03em}}@container (max-width:14rem){.nums b{font-size:.8125rem}}
+.nums b{display:block;font-size:1.05rem}b.num,span.num.b,.statr>b{white-space:nowrap;flex:none}.nums b.num{white-space:normal}.nums{container-type:inline-size}@container (max-width:17.5rem){.nums>div{padding:10px 4px}.nums b{font-size:.9375rem;letter-spacing:-.03em}}@container (max-width:14rem){.nums b{font-size:.8125rem}}
 .ok-t{color:var(--ok);font-weight:700}.no-t{color:var(--no);font-weight:700}
 .pill.ok{background:var(--okbg);color:var(--ok)}.pill.no{background:var(--nobg);color:var(--no)}.pill.na{background:var(--nabg);color:var(--na)}
 /* lists */
@@ -1291,7 +1291,7 @@ function load(d=RAW=readRec()){
    recent:Array.isArray(d.recent)?[...new Set(d.recent.filter(c=>typeof c==='string'&&STOCK[c]))].slice(0,8):[],
    port:Array.isArray(d.port)?d.port.filter(x=>x&&typeof x.id==='string'&&STOCK[x.c]&&Number.isInteger(x.q)&&x.q>0&&x.q<1e9&&Number.isFinite(x.p)&&x.p>0).slice(0,50).map(x=>({id:x.id.slice(0,40),c:x.c,q:x.q,p:x.p,fx:STOCK[x.c].m==='us'?(Number.isFinite(x.fx)&&x.fx>100?x.fx:1342.5):null,...(x.plan===true?{plan:true,stop:posN(x.stop),tgt:posN(x.tgt)}:{})})):[],
    ic:(()=>{const x=d.ic&&typeof d.ic==='object'?d.ic:{},D={mode:'avg',cur:'원',q1:'10',p1:'80,000',q2:'5',p2:'70,000',now:'70,000',rb:'70,000',rq:'10',rs:'77,000',tm:'kr',tb:'70,000',ts:'77,000',tq:'10',fee:'0.015',tax:'0.20'},o={};
-     for(const k in D)o[k]=typeof x[k]==='string'&&(k==='mode'?['avg','ret','tax'].includes(x[k]):k==='cur'?['원','$'].includes(x[k]):k==='tm'?['kr','us'].includes(x[k]):/^[\d,]{0,17}(\.\d{0,3})?$/.test(x[k]))?x[k]:D[k];const R=x.raw&&typeof x.raw==='object'?x.raw:{};o.raw=Object.fromEntries(['p1','rb','tb'].filter(k=>Array.isArray(R[k])&&R[k][0]===o[k]&&posN(R[k][1])&&Math.abs(R[k][1]-fxNum(o[k]))<=.5).map(k=>[k,[o[k],R[k][1]]]));return o})(),
+     for(const k in D)o[k]=typeof x[k]==='string'&&(k==='mode'?['avg','ret','tax'].includes(x[k]):k==='cur'?['원','$'].includes(x[k]):k==='tm'?['kr','us'].includes(x[k]):/^[\d,]{0,17}(\.\d{0,3})?$/.test(x[k]))?x[k]:D[k];const R=x.raw&&typeof x.raw==='object'?x.raw:{};o.raw=Object.fromEntries(['p1','rb','tb'].filter(k=>Array.isArray(R[k])&&R[k][0]===o[k]&&posN(R[k][1])&&nf(R[k][1],(k==='tb'?o.tm==='us':o.cur==='$')?2:0)===o[k]).map(k=>[k,[o[k],R[k][1]]]));return o})(),
    fx:(()=>{const ok=c=>['KRW','USD','JPY','EUR','CNY','GBP'].includes(c),x=d.fx&&typeof d.fx==='object'?d.fx:{},from=ok(x.from)?x.from:'USD',to=ok(x.to)&&x.to!==from?x.to:(from==='KRW'?'USD':'KRW'),num=(v,dec,def)=>typeof v==='string'&&(dec?/^[\d,]{0,17}(\.\d{0,2})?$/:/^[\d,]{0,17}$/).test(v)?v:def;
      return {from,to,amt:num(x.amt,1,'100'),mode:['two','multi','us'].includes(x.mode)?x.mode:'two',pref:[0,.5,.8,.9].includes(x.pref)?x.pref:0,kamt:num(x.kamt,0,'1,000,000'),sc:typeof x.sc==='string'&&STOCK[x.sc]&&STOCK[x.sc].m==='us'?x.sc:'NWTK',qty:num(x.qty,0,'10'),pick:null}})(),
    dma:Array.isArray(d.dma)?MAS.filter(m=>d.dma.includes(m)):[5,20,60,120],calv:d.calv==='grid'?'grid':'list',
@@ -3657,7 +3657,7 @@ function privacySheet(){const b=(t,x)=>`<div class="box"><h3>${t}</h3><p style="
 /* ───────────── 새로워진 점 · 진단 정보 ───────────── */
 /* 앱을 고칠 때마다 맨 위에 한 덩어리 추가하고 CHANGELOG.md에도 같이 적어요 */
 const NEWV=[
- {v:'2.0.2',d:'2026-12-31',t:['다른 사람이 만든 백업을 불러와도 숨은 코드가 실행되지 않게 막았어요','계산기로 불러온 주식의 원금과 손익이 내 주식과 똑같아요','더 살 때 손절하면 잃는 돈을 이미 가진 주식까지 합쳐 보여 줘요','위에서 내려오는 알림을 눌러서 열거나 바로 닫을 수 있어요']},
+ {v:'2.0.2',d:'2026-12-31',t:['다른 사람이 만든 백업을 불러와도 숨은 코드가 실행되지 않게 막았어요','계산기로 불러온 산 가격을 반올림하지 않고 계산해요. 미국 주식은 환율 변동을 빼고 계산해요','더 살 때 손절하면 잃는 돈을 이미 가진 주식까지 합쳐 보여 줘요','위에서 내려오는 알림을 눌러서 열거나 바로 닫을 수 있어요']},
  {v:'2.0.1',d:'2026-12-30',t:['손절·목표 가격만 고쳐도 산 가격이 바뀌던 문제를 고쳤어요','더 사거나 다 팔고 다시 살 때 손절·목표 가격이 뒤섞이지 않아요','계산기에서 달러는 센트까지 보여요. 가격을 빼먹으면 알려 줘요','망가진 백업이 지금 기록을 지우지 못하게 막고, 저장이 안 되면 알려 줘요']},
  {v:'2.0.0',d:'2026-12-30',t:['내 주식에서 확인할 점이 먼저 나와요. 손절·목표 가격을 기록에 바로 적을 수 있어요','점검 일지는 한 줄씩, 내 원칙은 세 묶음으로 나눴어요','지표는 열자마자 차트와 쉬운 설명이 나와요','설정에서 자주 바꾸는 것을 위로 모았어요']},
  {v:'1.9.0',d:'2026-12-30',t:['종목 화면을 한눈에·차트·조건과 소식으로 나눴어요. 어떤 회사인지 질문 다섯 개로 먼저 보여요','검색 결과에서 PER·ROE를 바로 비교하고 순서를 바꿀 수 있어요','캘린더 맨 위에 가장 가까운 중요한 일정이 나와요','용어집은 처음 볼 것부터 차례로, 전체 메뉴는 한 화면에 보여요']},
@@ -3887,8 +3887,8 @@ document.addEventListener('click',e=>{
    case 'icavg':case 'icret':case 'ictaxo':S.ic.mode={icavg:'avg',icret:'ret',ictaxo:'tax'}[a];save();icSheet(b.closest('#kx')?`[data-act=${a}]`:'');break;
    case 'icload':S.icld=!S.icld;icSheet('[data-act=icload]');break;
    case 'icpick':icPick(d.id);break;
-   case 'iccur':S.ic.cur=d.v;save();icSheet(`[data-act=iccur][data-v="${d.v}"]`);break;
-   case 'ictm':S.ic.tm=d.v;S.ic.fee=d.v==='us'?'0.07':'0.015';save();icSheet(`[data-act=ictm][data-v="${d.v}"]`);break;
+   case 'iccur':if(S.ic.cur!==d.v&&S.ic.raw){delete S.ic.raw.p1;delete S.ic.raw.rb}S.ic.cur=d.v;save();icSheet(`[data-act=iccur][data-v="${d.v}"]`);break;
+   case 'ictm':if(S.ic.tm!==d.v&&S.ic.raw)delete S.ic.raw.tb;S.ic.tm=d.v;S.ic.fee=d.v==='us'?'0.07':'0.015';save();icSheet(`[data-act=ictm][data-v="${d.v}"]`);break;
    case 'icfee':S.ic.fee=d.v;save();icSheet(`[data-act=icfee][data-v="${d.v}"]`);break;
    case 'ictax':S.ic.tax=d.v;save();icSheet(`[data-act=ictax][data-v="${d.v}"]`);break;
    case 'itog':{const k=d.k,key={candle:'icandle',bb:'ibb',rsi:'irsi',ev:'iev'}[k];if(!key)break;const cur=k==='bb'?!!S.ibb:S[key]!==false;S[key]=!cur;render(true);const x=document.querySelector(`[data-act=itog][data-k="${k}"]`);if(x)x.focus({preventScroll:true});break}

@@ -1,6 +1,6 @@
 // 뉴스가 늦게 올 때와 쓰는 중에 겹치는 일 (약 35초): 창을 열어 둠, 다른 탭, 글 적는 중, 아래를 읽는 중, 폴드 펼치기, 새로 받기 여러 번
 const {chromium}=require('playwright');const {net,HOME,NOW}=require('./_news.js');const {STORE}=require('./_seed.js');
-(async()=>{const b=await chromium.launch();let n=0,bad=0;const errs=[];const ok=(c,m)=>{n++;if(!c){bad++;console.log('BAD',m)}else if(process.env.ALL)console.log('OK  ',m)};
+(async()=>{const b=require('./_seed.js').at(await chromium.launch());let n=0,bad=0;const errs=[];const ok=(c,m)=>{n++;if(!c){bad++;console.log('BAD',m)}else if(process.env.ALL)console.log('OK  ',m)};
  /* wait: 언론사가 답하기까지 걸리는 시간 */
  const open=async(wait,vp={width:390,height:800})=>{const c=await b.newContext({viewport:vp,locale:'ko-KR',timezoneId:'Asia/Seoul'});await net(c,'ok');c._w=wait;await c.route(/newsis\.com/,async r=>{await new Promise(x=>setTimeout(x,c._w));return r.fallback()});await c.addInitScript(s=>{if(!localStorage.getItem('jusik-gilljabi-v1'))localStorage.setItem('jusik-gilljabi-v1',JSON.stringify(s))},STORE);const p=await c.newPage();p.c=c;p.on('pageerror',e=>errs.push(e.message));await p.goto(HOME);return p};
  const real=p=>p.evaluate(()=>/5,223\.44/.test(document.querySelector('.hero').innerText)&&/5,223\.44/.test(document.querySelector('#nwcard').innerText));
