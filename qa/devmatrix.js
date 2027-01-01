@@ -2,7 +2,7 @@ const {chromium,devices:D}=require('playwright');
 const GROUP=+process.argv[2];
 const URL='file://'+require('path').resolve(__dirname,'../index.html');
 (async()=>{
- const b=await chromium.launch();let total=0,bad=[];const errs=[];
+ const b=require('./_seed.js').at(await chromium.launch());let total=0,bad=[];const errs=[];
  const screens=[
   ['home',async p=>{}],
   ['find',async p=>{await p.click('.tabs [data-act=tab][data-tab=find]')}],
