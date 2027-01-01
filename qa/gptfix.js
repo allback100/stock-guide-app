@@ -1,13 +1,14 @@
 // GPT 점검(2.0.0 · 2.0.1)에서 재현된 것이 다시 생기지 않는지 (약 40초). ONLY=이름 이면 그것만
-// 앱 안의 함수를 부르려고, 읽는 통로 한 줄만 넣은 사본을 임시 폴더에 만들어 열어요. 원본은 그대로예요
-const {chromium}=require('playwright'),fs=require('fs'),os=require('os'),path=require('path'),q=require('./_seed.js');
-const src=fs.readFileSync(process.env.FILE||path.resolve(__dirname,'../index.html'),'utf8'),copy=path.join(os.tmpdir(),`sg-gptfix-${process.pid}.html`);
-fs.writeFileSync(copy,src.replace(/^let S;/m,'let S;window.__ev=c=>eval(c);'));q.URL='file://'+copy;
+// 앱 안의 함수를 부르려고, 읽는 통로 한 줄만 넣은 사본을 이 컴퓨터 안에서만 열어요. 원본은 그대로예요
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),q=require('./_seed.js');
+const src=fs.readFileSync(process.env.FILE||path.resolve(__dirname,'../index.html'),'utf8'),page=src.replace(/^let S;/m,'let S;window.__ev=c=>eval(c);');
+/* 파일로 열면 바쁠 때 다시 읽은 뒤 저장 공간이 통째로 비어 보여요(크롬). 실제처럼 웹 주소로 열어요 */
+const srv=require('http').createServer((r,w)=>{const ok=r.url==='/';w.writeHead(ok?200:404,{'content-type':'text/html; charset=utf-8'});w.end(ok?page:'')});
 let bad=0,n=0;const ok=(c,m,v)=>{n++;if(!c){bad++;console.log('BAD',m,v===undefined?'':JSON.stringify(v))}else console.log('OK ',m)};
 const H=`var fill=(k,v)=>{const e=document.querySelector(k);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},pick=c=>{const e=document.querySelector('#pf-c');e.value=c;e.dispatchEvent(new Event('change',{bubbles:true}))},db=()=>JSON.parse(localStorage.getItem(KEY)),txt=s=>s.replace(/<[^>]*>/g,' ').replace(/\\s+/g,' '),toastT=()=>document.querySelector('#toast').textContent,msg=k=>document.querySelector(k).textContent;`;
 const NOTE={id:'n',c:'000010',at:'2026-12-10T01:00:00Z',q:10,p:10000,fx:null,stop:9000,tgt:12000,why:[],memo:'',bad:[],n:9,st:'buy',due:null,rev:null};
 const port=(x={})=>({id:'a',c:'000010',q:10,p:78400,...x}),plan={plan:true,stop:70000,tgt:90000},man=(v,x={})=>al(v,{id:'amjsuv0'+String(v).slice(0,2),...x}),al=(v,x={})=>({id:'amjsuv0ab'+String(v).slice(0,3),t:'s:000010',dir:'down',v,on:true,...x});
-(async()=>{const b=await chromium.launch();
+(async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));q.URL=`http://127.0.0.1:${srv.address().port}/`;const b=await chromium.launch();
 const T=async(name,store,f,vp)=>{let p;try{p=await q.open(b,[],{store:{sim:false,onb:true,...store},vp});await p.waitForFunction(()=>window.__ev&&document.querySelector('.tabs [data-tab]'),null,{timeout:8000});await f(s=>p.evaluate(c=>window.__ev(c),H+s),p);ok(!p.errs.length,name+': 오류 없음',p.errs)}catch(e){ok(false,name,e.message.slice(0,200))}finally{if(p)await p.context().close()}};
 const L=[
 ['앱 켜기',{conds:[['constructor',0],['per',1]],port:[port({c:'constructor'}),port({id:'b'})],watch:['toString','000020'],alerts:[al(1,{t:'s:constructor'})]},async ev=>{const r=await ev(`({c:S.conds,p:S.port.length,w:S.watch,a:S.alerts.length})`);ok(r.c.length===1&&r.p===1&&r.w.length===1&&r.a===0,'모르는 이름은 버리고 나머지는 살림',r)}],
@@ -68,4 +69,4 @@ const L=[
 ['배너 키보드',{},async(ev,p)=>{await ev(`showPush('가','나','cond');0`);await p.focus('#push [data-act=pushgo]');await p.waitForTimeout(6300);ok(await p.locator('#push').isVisible(),'초점이 있으면 안 닫힘');await p.keyboard.press('Enter');ok(await p.locator('#push').isHidden()&&(await ev(`S.tab`))==='alert','엔터로 열림')}],
 ...[280,320,390].map(w=>['홈 총액 '+w,{...q.STORE,font:3,fontSet:true},async(ev,p)=>{const r=await p.$eval('.pfcard',e=>{const a=e.querySelector('.big'),R=document.createRange();R.selectNodeContents(a);const x=R.getBoundingClientRect(),y=e.querySelector(':scope>b.num').getBoundingClientRect(),c=e.getBoundingClientRect();return {gap:y.top>=x.bottom-2||y.left-x.right>=4,fit:x.right<=c.right+.5&&y.right<=c.right+.5,x:[x.left,x.right,x.top],y:[y.left,y.right,y.top]}});ok(r.gap&&r.fit,'총액과 수익률이 안 붙음',r)},{width:w,height:640}])];
 let i=0;await Promise.all([0,1,2].map(async()=>{while(i<L.length){const l=L[i++];if(!process.env.ONLY||l[0].includes(process.env.ONLY))await T(...l)}}));
-await b.close();fs.unlinkSync(copy);console.log(`${bad} BAD · 확인 ${n}개`);process.exit(bad?1:0)})();
+await b.close();srv.close();console.log(`${bad} BAD · 확인 ${n}개`);process.exit(bad?1:0)})();
